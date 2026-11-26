@@ -1,5 +1,6 @@
 package com.fitplan.config;
 
+import com.fitplan.service.AccountService;
 import com.fitplan.service.AdminService;
 import com.fitplan.web.TokenSupport;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,7 +39,24 @@ public class AdminGuard implements HandlerInterceptor {
             return false;
         }
         request.setAttribute("fitplan.admin", session);
+        // 首次登录还没改密：只放行看自己、改密、退出，其余管理操作一律拒绝
+        if (AccountService.mustChangePassword(session) && !passwordChangePath(request.getRequestURI())) {
+            forbidden(response);
+            return false;
+        }
         return true;
+    }
+
+    private static boolean passwordChangePath(String uri) {
+        return uri.endsWith("/api/admin/me")
+            || uri.endsWith("/api/admin/auth/change-password")
+            || uri.endsWith("/api/admin/auth/logout");
+    }
+
+    private static void forbidden(HttpServletResponse response) throws IOException {
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"error\":\"首次登录要先修改密码\"}");
     }
 
     private static void notFound(HttpServletResponse response) throws IOException {

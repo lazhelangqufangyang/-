@@ -21,12 +21,14 @@ public class SessionController {
 
     @GetMapping("/api/session")
     public Map<String, Object> session(HttpServletRequest request) {
-        Map<String, Object> user = account.requireUser(TokenSupport.bearer(request), "没有有效会话");
+        // 这个接口要能在「还没改密」的时候回答，前端靠 mustChangePassword 决定跳不跳改密页
+        Map<String, Object> user = account.requireUserAllowPending(TokenSupport.bearer(request), "没有有效会话");
         AccountService.Handle handle = AccountService.handleOf(user);
         Map<String, Object> out = new LinkedHashMap<>();
         // 支付宝账号只回 uid 后四位，账号密码登录回登录名：全量 uid 不出后端
         out.put("kind", handle.kind());
         out.put("handle", handle.label());
+        out.put("mustChangePassword", AccountService.mustChangePassword(user));
         out.put("plan", account.planState(user));
         out.put("planExpiresAt", JsonUtil.iso(user.get("plan_expires_at")));
         out.put("createdAt", JsonUtil.iso(user.get("created_at")));

@@ -110,10 +110,24 @@ public class AccountService {
 
     private Map<String, Object> passwordUserRow(String loginName) {
         List<Map<String, Object>> rows = jdbc.queryForList(
-            "SELECT id, alipay_uid, login_name, password_hash, plan, plan_expires_at, created_at, last_login_at"
+            "SELECT id, alipay_uid, login_name, password_hash, must_change_password,"
+                + " plan, plan_expires_at, created_at, last_login_at"
                 + " FROM users WHERE login_name = ? LIMIT 1",
             loginName);
         return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    /** 改密要先拿旧散列比对；只在后端内部用，不随会话行一起流通 */
+    public String passwordHashOf(long userId) {
+        List<String> rows = jdbc.queryForList(
+            "SELECT password_hash FROM users WHERE id = ? LIMIT 1", String.class, userId);
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    /** 改密成功就落下标记：下一次请求起不再被强制跳改密页 */
+    public void changePassword(long userId, String passwordHash) {
+        jdbc.update("UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?",
+            passwordHash, userId);
     }
 
     public void touchLogin(long userId) {
@@ -163,20 +177,42 @@ public class AccountService {
             return null;
         }
         List<Map<String, Object>> rows = jdbc.queryForList(
-            "SELECT u.id, u.alipay_uid, u.login_name, u.plan, u.plan_expires_at, u.created_at, u.last_login_at"
+            "SELECT u.id, u.alipay_uid, u.login_name, u.must_change_password,"
+                + " u.plan, u.plan_expires_at, u.created_at, u.last_login_at"
                 + " FROM sessions s JOIN users u ON u.id = s.user_id"
                 + " WHERE s.token_hash = ? AND s.expires_at > NOW() LIMIT 1",
             hashToken(token));
         return rows.isEmpty() ? null : rows.get(0);
     }
 
-    /** 认会话：令牌不对就 401，接口里不用再重复写这句。 */
+    /** 认会话：令牌不对就 401；首次登录还没改密的账号除改密/会话接口外一律 403。 */
     public Map<String, Object> requireUser(String token, String why) {
+        Map<String, Object> row = requireUserAllowPending(token, why);
+        if (mustChangePassword(row)) {
+            throw new ApiException(403, "首次登录要先修改密码。");
+        }
+        return row;
+    }
+
+    /** 查会话、读自己的登录态、改密本身不能要求「已经改过密」，否则第一步就走不下去 */
+    public Map<String, Object> requireUserAllowPending(String token, String why) {
         Map<String, Object> row = sessionUser(token);
         if (row == null) {
             throw new ApiException(401, why);
         }
         return row;
+    }
+
+    /** 库里是 TINYINT，不同驱动可能回 Integer / Boolean / 字符串，统一在这里认 */
+    public static boolean mustChangePassword(Map<String, Object> row) {
+        Object value = row == null ? null : row.get("must_change_password");
+        if (value instanceof Number number) {
+            return number.intValue() != 0;
+        }
+        if (value instanceof Boolean flag) {
+            return flag;
+        }
+        return value != null && ("1".equals(String.valueOf(value)) || "true".equalsIgnoreCase(String.valueOf(value)));
     }
 
     public static long userIdOf(Map<String, Object> row) {

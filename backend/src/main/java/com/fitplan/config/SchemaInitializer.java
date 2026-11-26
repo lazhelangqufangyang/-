@@ -75,6 +75,7 @@ public class SchemaInitializer {
                 jdbc.execute(statement);
             }
             upgradeUsers();
+            upgradePasswordFlags();
             upgradeOrders();
             upgradeMealLogs();
             log.info("[fitplan-api] 建表就位（{}）", schema.toAbsolutePath());
@@ -108,6 +109,27 @@ public class SchemaInitializer {
                 + " COMMENT '支付宝 user_id，只用来认人，页面只显示后四位；账号密码注册的账号这一列空着'");
         }
         log.info("[fitplan-api] users 表的账号密码列已就位");
+    }
+
+    /**
+     * 首次加这一列时，把已有的密码账号全部标成「下次登录先改密」。
+     * 只加列的那一次会 UPDATE，之后新注册的账号默认 0，不会反复被标。
+     * 只认密码账号：支付宝账号没有可改的口令。
+     */
+    private void upgradePasswordFlags() {
+        if (columnType("users", "must_change_password") == null) {
+            jdbc.execute("ALTER TABLE users ADD COLUMN must_change_password TINYINT(1) NOT NULL DEFAULT 0"
+                + " COMMENT '首次登录后必须先改密码' AFTER password_hash");
+            int n = jdbc.update("UPDATE users SET must_change_password = 1"
+                + " WHERE password_hash IS NOT NULL AND password_hash <> ''");
+            log.info("[fitplan-api] users 补 must_change_password，{} 个密码账号标记为首次改密", n);
+        }
+        if (columnType("admin_users", "must_change_password") == null) {
+            jdbc.execute("ALTER TABLE admin_users ADD COLUMN must_change_password TINYINT(1) NOT NULL DEFAULT 0"
+                + " COMMENT '首次登录后必须先改密码' AFTER password_hash");
+            int n = jdbc.update("UPDATE admin_users SET must_change_password = 1");
+            log.info("[fitplan-api] admin_users 补 must_change_password，{} 个管理员标记为首次改密", n);
+        }
     }
 
     /**

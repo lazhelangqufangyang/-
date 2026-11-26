@@ -27,12 +27,14 @@ public class AdminService {
         this.props = props;
     }
 
-    /** 口令少于 12 位视为没配好：宁可不启用，也不要一个能被猜到的管理入口 */
+    /**
+     * 口令为空视为没配好：宁可不启用，也不要一个空口令的管理入口。
+     * 初始口令允许 123456 这种短口令，但首次登录会被强制改密（admin_users.must_change_password）。
+     */
     public boolean enabled() {
         FitplanProperties.Admin admin = props.getAdmin();
         return !FitplanProperties.isBlank(admin.getLogin())
-            && !FitplanProperties.isBlank(admin.getPassword())
-            && admin.getPassword().trim().length() >= 12;
+            && !FitplanProperties.isBlank(admin.getPassword());
     }
 
     public String configuredLogin() {
@@ -59,7 +61,7 @@ public class AdminService {
         FitplanProperties.Admin admin = props.getAdmin();
         if (!enabled()) {
             if (!FitplanProperties.isBlank(admin.getLogin()) || !FitplanProperties.isBlank(admin.getPassword())) {
-                log.warn("[fitplan-api] 管理员配置不完整或密码少于 12 位，管理端不启用");
+                log.warn("[fitplan-api] 管理员配置不完整，管理端不启用");
             }
             return;
         }
@@ -69,7 +71,8 @@ public class AdminService {
             if (existing != null && existing > 0) {
                 return;
             }
-            jdbc.update("INSERT INTO admin_users (login_name, password_hash) VALUES (?, ?)",
+            // 初始口令来自配置文件，登录后必须改掉才能进管理端
+            jdbc.update("INSERT INTO admin_users (login_name, password_hash, must_change_password) VALUES (?, ?, 1)",
                 configuredLogin(), PasswordHash.create(admin.getPassword()));
             log.info("[fitplan-api] 管理员账号已种子：{}", configuredLogin());
         } catch (DataAccessException e) {
@@ -79,9 +82,15 @@ public class AdminService {
 
     public Map<String, Object> adminRow(String loginName) {
         List<Map<String, Object>> rows = jdbc.queryForList(
-            "SELECT id, login_name, password_hash, disabled FROM admin_users WHERE login_name = ? LIMIT 1",
+            "SELECT id, login_name, password_hash, must_change_password, disabled"
+                + " FROM admin_users WHERE login_name = ? LIMIT 1",
             loginName);
         return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    public void changePassword(long adminId, String passwordHash) {
+        jdbc.update("UPDATE admin_users SET password_hash = ?, must_change_password = 0 WHERE id = ?",
+            passwordHash, adminId);
     }
 
     public void touchLogin(long adminId) {
@@ -102,7 +111,7 @@ public class AdminService {
             return null;
         }
         List<Map<String, Object>> rows = jdbc.queryForList(
-            "SELECT a.id, a.login_name, s.expires_at FROM admin_sessions s"
+            "SELECT a.id, a.login_name, a.must_change_password, s.expires_at FROM admin_sessions s"
                 + " JOIN admin_users a ON a.id = s.admin_id"
                 + " WHERE s.token_hash = ? AND s.expires_at > NOW() AND a.disabled = 0 LIMIT 1",
             AccountService.hashToken(token));

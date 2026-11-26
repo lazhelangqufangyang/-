@@ -6,6 +6,7 @@ import com.fitplan.service.AccountService;
 import com.fitplan.service.JsonUtil;
 import com.fitplan.service.LoginGuard;
 import com.fitplan.service.PasswordHash;
+import com.fitplan.service.PasswordPolicy;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -23,8 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class PasswordAuthController {
 
     private static final Pattern LOGIN_NAME = Pattern.compile("[\\p{L}\\p{N}._-]{3,32}");
-    private static final int PASSWORD_MIN = 8;
-    private static final int PASSWORD_MAX = 64;
     private static final String BAD_CREDENTIALS = "账号或密码不对。再试三次会冷十分钟。";
 
     private final AccountService account;
@@ -38,7 +37,7 @@ public class PasswordAuthController {
     @PostMapping("/api/auth/register")
     public Map<String, Object> register(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
         String loginName = loginNameOf(body);
-        String password = passwordOf(body);
+        String password = PasswordPolicy.forNew(JsonUtil.text(body, "password"), "密码");
         String key = key(request, loginName);
         if (guard.blocked(key)) {
             throw new ApiException(429, "试的次数太多了，" + guard.retryAfterSeconds(key) + " 秒之后再来。");
@@ -53,13 +52,13 @@ public class PasswordAuthController {
         }
         guard.passed(key);
         // 刚插进去的一行 plan 就是表上的默认值 free，不必再读一遍库
-        return issued(userId, loginName, "free");
+        return issued(userId, loginName, "free", false);
     }
 
     @PostMapping("/api/auth/login")
     public Map<String, Object> login(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
         String loginName = loginNameOf(body);
-        String password = passwordOf(body);
+        String password = PasswordPolicy.forLogin(JsonUtil.text(body, "password"));
         String key = key(request, loginName);
         if (guard.blocked(key)) {
             throw new ApiException(429,
@@ -74,15 +73,39 @@ public class PasswordAuthController {
         long userId = AccountService.userIdOf(row);
         account.touchLogin(userId);
         guard.passed(key);
-        return issued(userId, loginName, account.planState(row));
+        return issued(userId, loginName, account.planState(row), AccountService.mustChangePassword(row));
     }
 
-    private Map<String, Object> issued(long userId, String loginName, String plan) {
+    /** 登录后强制改密：带着当前会话换新散列，令牌不换，改完继续用 */
+    @PostMapping("/api/auth/change-password")
+    public Map<String, Object> changePassword(HttpServletRequest request, @RequestBody(required = false) JsonNode body) {
+        Map<String, Object> user = account.requireUserAllowPending(TokenSupport.bearer(request), "没有有效会话");
+        long userId = AccountService.userIdOf(user);
+        String current = JsonUtil.text(body, "currentPassword");
+        if (current == null || current.isEmpty()) {
+            throw new ApiException(400, "要填当前密码。");
+        }
+        String next = PasswordPolicy.forNew(JsonUtil.text(body, "newPassword"), "新密码");
+        String stored = account.passwordHashOf(userId);
+        if (stored == null || !PasswordHash.matches(current, stored)) {
+            throw new ApiException(400, "当前密码不对。");
+        }
+        if (current.equals(next)) {
+            throw new ApiException(400, "新密码要和当前密码不一样。");
+        }
+        account.changePassword(userId, PasswordHash.create(next));
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("ok", true);
+        return out;
+    }
+
+    private Map<String, Object> issued(long userId, String loginName, String plan, boolean mustChangePassword) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("token", account.createSession(userId));
         out.put("kind", "password");
         out.put("handle", loginName);
         out.put("plan", plan);
+        out.put("mustChangePassword", mustChangePassword);
         return out;
     }
 
@@ -97,20 +120,6 @@ public class PasswordAuthController {
             throw new ApiException(400, "账号名 3–32 个字符，只能用中英文、数字和 . _ -。");
         }
         return name;
-    }
-
-    private static String passwordOf(JsonNode body) {
-        String raw = JsonUtil.text(body, "password");
-        if (raw == null) {
-            throw new ApiException(400, "要填密码。");
-        }
-        if (raw.length() < PASSWORD_MIN || raw.length() > PASSWORD_MAX) {
-            throw new ApiException(400, "密码要 " + PASSWORD_MIN + "–" + PASSWORD_MAX + " 个字符。");
-        }
-        if (raw.chars().allMatch(Character::isDigit)) {
-            throw new ApiException(400, "密码不能全是数字。");
-        }
-        return raw;
     }
 
     /** 穿透和反向代理后面拿真实来客地址要靠这个头；它只用来当限流键，不参与任何判断 */

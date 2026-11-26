@@ -212,7 +212,7 @@ public class FitplanProperties {
         }
     }
 
-    /** 管理端默认关闭：登录名或口令为空、口令短于 12 位，/api/admin/** 一律回 404 */
+    /** 管理端默认关闭：登录名或口令为空，/api/admin/** 一律回 404；初始口令首次登录后强制改密 */
     public static class Admin {
 
         private String login = "";
