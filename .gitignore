@@ -11,3 +11,6 @@ server/.env
 # 本地设计原型、截图与分享包：只在开发机保留，不进版本库
 sandbox/
 .trae-html-share-packages/
+
+# 数据库备份留在本机，不进版本库
+backups/
