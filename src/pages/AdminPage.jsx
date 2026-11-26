@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { adminLogin, adminLogout, adminMe, adminToken, changePlan, getOrder, listAudit, listOrders, listUsers, refundOrder, refundQuery, setAdminToken, syncOrder } from '../api/admin.js';
+import PasswordInput from '../components/PasswordInput.jsx';
+import { adminChangePassword, adminLogout, adminMe, adminToken, changePlan, getOrder, listAudit, listOrders, listUsers, refundOrder, refundQuery, setAdminToken, syncOrder } from '../api/admin.js';
+import useAdminLogin from '../hooks/useAdminLogin.js';
+import { Pager } from '../components/ui.jsx';
 import './admin.css';
 
 const TABS = [
@@ -51,28 +54,13 @@ export default function AdminPage() {
     if (!me) {
         return <LoginView onDone={setMe}/>;
     }
+    if (me.mustChangePassword) {
+        return <AdminChangePassword me={me} onDone={setMe} onLoggedOut={() => setMe(null)}/>;
+    }
     return <AdminShell me={me} onLoggedOut={() => setMe(null)}/>;
 }
 function LoginView({ onDone }) {
-    const [loginName, setLoginName] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [busy, setBusy] = useState(false);
-    const submit = async (e) => {
-        e.preventDefault();
-        setBusy(true);
-        setError('');
-        try {
-            await adminLogin(loginName.trim(), password);
-            onDone(await adminMe());
-        }
-        catch (err) {
-            setError(err.message);
-        }
-        finally {
-            setBusy(false);
-        }
-    };
+    const { loginName, setLoginName, password, setPassword, error, busy, submit } = useAdminLogin(onDone);
     return (<div className="admin-page admin-center">
       <form className="admin-login" onSubmit={submit}>
         <h1>管理后台</h1>
@@ -83,11 +71,90 @@ function LoginView({ onDone }) {
         </label>
         <label>
           密码
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="至少 12 位"/>
+          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="管理员密码" ariaLabel="管理员密码"/>
         </label>
         {error ? <div className="admin-error">{error}</div> : null}
         <button className="admin-btn primary" disabled={busy || !loginName.trim() || !password}>
           {busy ? '登录中…' : '登录'}
+        </button>
+      </form>
+    </div>);
+}
+/** 管理员初始口令登录后强制改密：改完才放行管理接口 */
+function AdminChangePassword({ me, onDone, onLoggedOut }) {
+    const [current, setCurrent] = useState('');
+    const [next, setNext] = useState('');
+    const [confirm, setConfirm] = useState('');
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    const submit = async (e) => {
+        e.preventDefault();
+        if (busy)
+            return;
+        setError('');
+        if (next.length < 8 || next.length > 64) {
+            setError('新密码要 8–64 个字符。');
+            return;
+        }
+        if (/^\d+$/.test(next)) {
+            setError('新密码不能全是数字。');
+            return;
+        }
+        if (next !== confirm) {
+            setError('两次输入的新密码不一样。');
+            return;
+        }
+        if (next === current) {
+            setError('新密码要和当前密码不一样。');
+            return;
+        }
+        setBusy(true);
+        try {
+            await adminChangePassword(current, next);
+            onDone(await adminMe());
+        }
+        catch (err) {
+            setError(err.message);
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    const out = async () => {
+        setBusy(true);
+        try {
+            await adminLogout();
+        }
+        catch {
+            // 后端没删掉会话也不影响：本机管理令牌已经清掉
+        }
+        finally {
+            setBusy(false);
+            onLoggedOut();
+        }
+    };
+    return (<div className="admin-page admin-center">
+      <form className="admin-login" onSubmit={submit}>
+        <h1>先改一下密码</h1>
+        <p className="admin-faint">{me.loginName} · 初始密码只能用来登录一次，改完才能进入管理后台。</p>
+        <label>
+          当前密码
+          <PasswordInput value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" placeholder="当前密码" ariaLabel="当前密码" autoFocus/>
+        </label>
+        <label>
+          新密码
+          <PasswordInput value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" placeholder="8–64 位，不能全是数字" ariaLabel="新密码"/>
+        </label>
+        <label>
+          确认新密码
+          <PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" placeholder="再输一次新密码" ariaLabel="确认新密码"/>
+        </label>
+        {error ? <div className="admin-error">{error}</div> : null}
+        <button className="admin-btn primary" disabled={busy || !current || !next || !confirm}>
+          {busy ? '保存中…' : '保存新密码'}
+        </button>
+        <button type="button" className="admin-btn" onClick={() => void out()} disabled={busy}>
+          退出登录
         </button>
       </form>
     </div>);
@@ -267,7 +334,7 @@ function OrdersView() {
           </tbody>
         </table>
       </div>
-      <Pager total={total} offset={offset} limit={PAGE} onPage={(next) => void load(next)} busy={busy}/>
+      <Pager variant="admin" total={total} page={Math.floor(offset / PAGE) + 1} pageSize={PAGE} busy={busy} label="后台列表分页" onPage={(page) => void load((page - 1) * PAGE)}/>
       {selected ? (<div className="admin-card">
           <div className="admin-card-head">
             <h2>订单 {selected.outTradeNo}</h2>
@@ -373,7 +440,7 @@ function UsersView() {
           </tbody>
         </table>
       </div>
-      <Pager total={total} offset={offset} limit={PAGE} onPage={(next) => void load(next)} busy={busy}/>
+      <Pager variant="admin" total={total} page={Math.floor(offset / PAGE) + 1} pageSize={PAGE} busy={busy} label="后台列表分页" onPage={(page) => void load((page - 1) * PAGE)}/>
       <p className="admin-faint">补发优先用订单「主动查单」；这里的补发只用于订单缺失的线下补偿，会写审计。</p>
       {planTarget ? (<PlanDialog user={planTarget} onCancel={() => setPlanTarget(null)} onConfirm={(days, reason) => void doPlan(planTarget.action, days, reason)}/>) : null}
     </section>);
@@ -410,7 +477,7 @@ function AuditView() {
       </div>
       {error ? <div className="admin-error">{error}</div> : null}
       <AuditList items={items}/>
-      <Pager total={total} offset={offset} limit={PAGE} onPage={(next) => void load(next)} busy={busy}/>
+      <Pager variant="admin" total={total} page={Math.floor(offset / PAGE) + 1} pageSize={PAGE} busy={busy} label="后台列表分页" onPage={(page) => void load((page - 1) * PAGE)}/>
     </section>);
 }
 function AuditList({ items, compact = false }) {
@@ -438,17 +505,6 @@ function AuditList({ items, compact = false }) {
             </tr>))}
         </tbody>
       </table>
-    </div>);
-}
-function Pager({ total, offset, limit, onPage, busy }) {
-    if (total <= limit)
-        return null;
-    const page = Math.floor(offset / limit) + 1;
-    const pages = Math.ceil(total / limit);
-    return (<div className="admin-pager">
-      <button className="admin-btn" disabled={busy || offset <= 0} onClick={() => onPage(Math.max(0, offset - limit))}>上一页</button>
-      <span className="admin-faint">第 {page} / {pages} 页</span>
-      <button className="admin-btn" disabled={busy || offset + limit >= total} onClick={() => onPage(offset + limit)}>下一页</button>
     </div>);
 }
 function ReasonDialog({ title, hint, confirmLabel = '确认', danger = false, onCancel, onConfirm }) {

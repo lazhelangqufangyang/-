@@ -117,18 +117,18 @@ function MeasureForm({ today, existing, onSave }) {
         </label>
         <button type="button" className="btn primary" onClick={save}>记下</button>
       </div>
-      {msg ? <div className="notice" style={{ marginTop: 8 }}>{msg}</div> : null}
+      {msg ? <div className="notice">{msg}</div> : null}
     </div>);
 }
 
-function ProLock({ loggedIn, price, onGoAccount }) {
+function ProLock({ loggedIn, price, onGoAccount, title = '长期趋势与每周报告', desc = '免费版保留最近 7 天。升级 Pro 后能看近 12 周的容量、力量与体重趋势，以及每 7 天自动生成的报告。' }) {
     return (<div className="card tr-lock">
       <div className="tr-lock-top">
         <span className="tr-lock-tag">PRO</span>
-        <b>长期趋势与每周报告</b>
+        <b>{title}</b>
       </div>
       <p className="small muted">
-        免费版保留最近 7 天。升级 Pro 后能看近 12 周的容量、力量与体重趋势，以及每 7 天自动生成的报告。
+        {desc}
       </p>
       <div className="tr-lock-row">
         <span className="tr-lock-price">¥{price?.yuan ?? 8} / {price?.days ?? 30} 天</span>
@@ -198,10 +198,19 @@ function ReportCard({ report, offset, onOffsetChange }) {
     </section>);
 }
 
+const TREND_TABS = [
+    { key: 'overview', label: '概览' },
+    { key: 'training', label: '训练' },
+    { key: 'strength', label: '力量' },
+    { key: 'body', label: '体重' },
+    { key: 'report', label: '周报' }
+];
+
 export default function TrendsPage({ state, onBack, onSaveMeasure }) {
     const today = todayIso();
     const [plan, setPlan] = useState(() => (sessionToken() ? null : { plan: 'free' }));
     const [reportOffset, setReportOffset] = useState(0);
+    const [section, setSection] = useState('overview');
 
     useEffect(() => {
         if (!sessionToken()) {
@@ -299,7 +308,13 @@ export default function TrendsPage({ state, onBack, onSaveMeasure }) {
       </header>
 
       <main className="tr-body">
-        <section className="card tr-summary">
+        <nav className="tr-report-tabs tr-section-tabs" role="tablist" aria-label="趋势分段">
+          {TREND_TABS.map((t) => (<button key={t.key} type="button" role="tab" aria-selected={section === t.key} className={section === t.key ? 'on' : ''} onClick={() => setSection(t.key)}>
+              {t.label}
+            </button>))}
+        </nav>
+
+        {section === 'overview' ? (<section className="card tr-summary">
           <div className="tr-summary-head">
             <h3>这段记录</h3>
             <span className="faint small num">{rangeText}</span>
@@ -315,9 +330,9 @@ export default function TrendsPage({ state, onBack, onSaveMeasure }) {
                 ? '这段时间还没有训练或饮食记录。先照常练、照常记，趋势会自己长出来。'
                 : '最近 7 天还没有训练或饮食记录。先记两天饮食、练一次，这里就有东西看了。'}
             </div>) : null}
-        </section>
+        </section>) : null}
 
-        <section className="card">
+        {section === 'training' ? (<section className="card">
           <div className="tr-sec-head">
             <h3>训练节奏</h3>
             <span className="faint small">{isPro ? '按周' : '按天'}</span>
@@ -326,9 +341,9 @@ export default function TrendsPage({ state, onBack, onSaveMeasure }) {
             data={stats}
             metric={metric}
             caption={metric === 'tonnage' ? '柱高 = 训练容量；数字是每周/每天总量' : '柱高 = 训练天数；这段时间还没有带公斤数的记录'}/>
-        </section>
+        </section>) : null}
 
-        {isPro ? (<section className="card">
+        {section === 'strength' ? (isPro ? (<section className="card">
           <div className="tr-sec-head">
             <h3>力量趋势</h3>
             <span className="faint small">最佳估算 1RM</span>
@@ -343,30 +358,29 @@ export default function TrendsPage({ state, onBack, onSaveMeasure }) {
             </div>
             <LineChart points={s.points} name={s.name}/>
           </div>)) : (<div className="tr-empty">这 12 周没有带公斤数的记录。自重动作也能记，但力量趋势需要有重量。</div>)}
-        </section>) : null}
+        </section>) : (<ProLock loggedIn={loggedIn} price={price} onGoAccount={() => { window.location.hash = '#/settings/account'; }} title="力量趋势" desc="免费版保留最近 7 天。升级 Pro 后能看近 12 周的最佳估算 1RM 走势。"/>) ) : null}
 
-        <section className="card">
-          <div className="tr-sec-head">
-            <h3>体重与腰围</h3>
-            <span className="faint small">{isPro ? '近 12 周' : '近 7 天'}</span>
-          </div>
-          {body.latest ? (<div className="tr-body-now">
-            <b className="num">{body.latest.weightKg ?? '—'}</b><span>kg</span>
-            {body.changeKg !== null ? <em className={body.changeKg <= 0 ? 'down' : 'up'}>{signed(body.changeKg, ' kg')}</em> : null}
-            <span className="faint small">{md(body.latest.date)} 最近一次</span>
-          </div>) : null}
-          <LineChart
-            points={weightPoints.map((p) => ({ ...p, value: p.value }))}
-            name="体重"/>
-        </section>
+        {section === 'body' ? (<>
+          <section className="card">
+            <div className="tr-sec-head">
+              <h3>体重与腰围</h3>
+              <span className="faint small">{isPro ? '近 12 周' : '近 7 天'}</span>
+            </div>
+            {body.latest ? (<div className="tr-body-now">
+              <b className="num">{body.latest.weightKg ?? '—'}</b><span>kg</span>
+              {body.changeKg !== null ? <em className={body.changeKg <= 0 ? 'down' : 'up'}>{signed(body.changeKg, ' kg')}</em> : null}
+              <span className="faint small">{md(body.latest.date)} 最近一次</span>
+            </div>) : null}
+            <LineChart
+              points={weightPoints.map((p) => ({ ...p, value: p.value }))}
+              name="体重"/>
+          </section>
+          <MeasureForm today={today} existing={todayMeasure} onSave={onSaveMeasure}/>
+        </>) : null}
 
-        <MeasureForm today={today} existing={todayMeasure} onSave={onSaveMeasure}/>
-
-        {isPro && report ? (<ReportCard report={report} offset={reportOffset} onOffsetChange={setReportOffset}/>) : null}
-        {!isPro ? (<ProLock
-          loggedIn={loggedIn}
-          price={price}
-          onGoAccount={() => { window.location.hash = '#/settings/account'; }}/>) : null}
+        {section === 'report' ? (isPro && report
+            ? <ReportCard report={report} offset={reportOffset} onOffsetChange={setReportOffset}/>
+            : <ProLock loggedIn={loggedIn} price={price} onGoAccount={() => { window.location.hash = '#/settings/account'; }} title="每周报告" desc="升级 Pro 后，每 7 天自动生成训练、力量、饮食和体重回顾。"/>) : null}
 
         <p className="tr-foot">
           趋势和报告只读本机记录；不会上传，也不会替你下诊断。

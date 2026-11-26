@@ -61,6 +61,14 @@ export function adminMe() {
     return request('/admin/me');
 }
 
+/** 管理员首次登录强制改密；校验当前口令由后端做 */
+export function adminChangePassword(currentPassword, newPassword) {
+    return request('/admin/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword, newPassword })
+    });
+}
+
 function pageQuery(params) {
     const search = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {

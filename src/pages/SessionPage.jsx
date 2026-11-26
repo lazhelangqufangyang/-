@@ -6,6 +6,8 @@ import { injuryAreas, loadInputName, loadLabel } from '../engine/load.js';
 import { swapAdvice } from '../ai.js';
 import EffortSlider from '../components/EffortSlider.jsx';
 import PostureCheck from '../components/PostureCheck.jsx';
+import { poseProfile } from '../engine/poseProfile.js';
+import { badgesEarnedOn } from '../engine/badges.js';
 import { MatchaPowderReveal } from '../components/MatchaPowderReveal';
 import './session.css';
 import './matcha-reward.css';
@@ -47,7 +49,7 @@ function setData(slot, p, rec) {
     return { weight: slot.unit === '无' ? '' : loadLabel(slot.unit, weight ?? null), reps, rpe };
 }
 
-export default function SessionPage({ sheet, profile, settings, logs, onSwap, onSkip, onAddSet, onCutSet, onDropSet, onAddLogs, onExit, onGoPick }) {
+export default function SessionPage({ sheet, profile, settings, logs, activityLogs = [], sheets = [], onSwap, onSkip, onAddSet, onCutSet, onDropSet, onAddLogs, onExit, onGoPick }) {
     const [openKey, setOpenKey] = useState(null);
     const [draftWeight, setDraftWeight] = useState('');
     const [draftReps, setDraftReps] = useState('');
@@ -115,6 +117,11 @@ export default function SessionPage({ sheet, profile, settings, logs, onSwap, on
     const activeSlots = useMemo(() => (sheet ? sheet.slots.filter((x) => !sheet.skipped.includes(x.id)) : []), [sheet]);
     const totalSets = useMemo(() => activeSlots.reduce((s, x) => s + x.setPlan.length, 0), [activeSlots]);
     const loggedSets = useMemo(() => activeSlots.reduce((s, x) => s + x.setPlan.filter((_, i) => logMap.has(setKey(x.id, i))).length, 0), [activeSlots, logMap]);
+    /** 今天这一练刚解锁的徽章：和摘掉今天记录后的状态比一次 */
+    const newBadges = useMemo(
+        () => (sheet ? badgesEarnedOn({ setLogs: logs, activityLogs, sheets }, sheet.date) : []),
+        [logs, activityLogs, sheets, sheet]
+    );
     if (!sheet) {
         return (<div className="sess-page">
         <div className="sess-empty">
@@ -233,6 +240,8 @@ export default function SessionPage({ sheet, profile, settings, logs, onSwap, on
             const isLift = slot.setPlan.length > 0;
             const doneCount = isLift ? slot.setPlan.filter((_, i) => logMap.has(setKey(slot.id, i))).length : 0;
             const finishedThis = isLift && doneCount >= slot.setPlan.length;
+            const ex = slot.exId ? byId(slot.exId) : null;
+            const pose = poseProfile(ex);
             return (<article className={`sess-card${finishedThis ? ' finished' : ''}${isLift ? '' : ' sess-card-lite'}`} key={slot.id}>
               <div className="sess-card-head">
                 <span className="sess-card-index num">{finishedThis ? '✓' : order + 1}</span>
@@ -243,12 +252,16 @@ export default function SessionPage({ sheet, profile, settings, logs, onSwap, on
                     {isLift && doneCount ? <em className="sess-card-done">已做 {doneCount}/{slot.setPlan.length} 组</em> : null}
                   </p>
                 </div>
-                {isLift && slot.exId ? (<button type="button" className="sess-check" onClick={() => {
-                        const ex = byId(slot.exId);
+                {isLift && slot.exId ? (<button
+                    type="button"
+                    className="sess-check"
+                    disabled={pose.support === 'none'}
+                    title={pose.label}
+                    onClick={() => {
                         if (ex)
                             setCheckOpen(ex);
                     }}>
-                    动作检查
+                    {pose.support === 'none' ? '不支持自动计数' : pose.mode === 'hold' ? '姿态计时' : '动作检查'}
                   </button>) : null}
                 <button type="button" className="sess-remove" onClick={() => onSkip(slot.id)} aria-label="今天不练这个动作">×</button>
               </div>
@@ -459,9 +472,11 @@ export default function SessionPage({ sheet, profile, settings, logs, onSwap, on
             transition={{ type: 'spring', stiffness: 200, damping: 15 }}>
             <div className="matcha-badge-medal" aria-hidden="true">🏆</div>
             <h2>训练完成！</h2>
-            <p>获得新徽章：钢铁意志</p>
+            <p>{newBadges.length
+                ? `获得新徽章：${newBadges.map((b) => b.name).join('、')}`
+                : '今天的组都记下来了，好好恢复'}</p>
             <button type="button" onClick={() => { setShowReward(false); setShowBadge(false); onExit(); }}>
-              收下徽章
+              {newBadges.length ? '收下徽章' : '完成'}
             </button>
           </motion.div>)}
         </AnimatePresence>

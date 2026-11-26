@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Button, Card, Notice } from './ui.jsx';
 
 /**
  * 主屏安装入口：Android Chrome 拿到 beforeinstallprompt 就显示按钮；
@@ -48,16 +49,16 @@ export default function InstallPwa() {
         }
     };
 
-    return (<div className="card" style={{ marginBottom: 12 }}>
+    return (<Card>
       <h3>安装到主屏</h3>
       {installed ? (<div className="small muted">已作为独立 App 运行（主屏图标）。动作检查会全屏打开摄像头。</div>) : (<>
           <div className="small muted">装到主屏后从图标启动，没有地址栏；动作检查会全屏打开摄像头。</div>
-          {prompt ? (<button className="btn primary" style={{ marginTop: 8 }} onClick={() => void install()}>
+          {prompt ? (<Button variant="primary" className="stack-sm" onClick={() => void install()}>
               安装到主屏
-            </button>) : (<div className="faint small" style={{ marginTop: 6 }}>
+            </Button>) : (<div className="faint small stack-sm">
               Android Chrome：右上角菜单 →「安装应用」或「添加到主屏幕」；iPhone Safari：分享 →「添加到主屏幕」。
             </div>)}
-          {msg ? <div className="notice" style={{ marginTop: 8 }}>{msg}</div> : null}
+          {msg ? <Notice>{msg}</Notice> : null}
         </>)}
-    </div>);
+    </Card>);
 }

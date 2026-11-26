@@ -97,6 +97,14 @@ export function refreshOrder(outTradeNo) {
 export function readSession() {
     return requestJson('/session');
 }
+/** 首次登录强制改密：带着当前会话换新口令，令牌不变 */
+export function changePassword(currentPassword, newPassword) {
+    return requestJson('/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({ currentPassword, newPassword })
+    });
+}
 /** 账号密码登录：注册和登录都直接把令牌换回来存本机，不经过跳转 */
 export async function signInWithPassword(path, loginName, password) {
     const res = await requestJson(path, {

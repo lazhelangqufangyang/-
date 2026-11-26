@@ -4,6 +4,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { EffectCoverflow } from 'swiper/modules';
 import { Check, Dumbbell, Heart, Plus, Search, X } from 'lucide-react';
 import { BROWSE_AREAS, EXERCISES } from '../engine/exercises.js';
+import { Pager } from '../components/ui.jsx';
 import 'swiper/css';
 import 'swiper/css/effect-coverflow';
 
@@ -39,6 +40,8 @@ type BrowseArea = {
 const AREA_MAP = new Map(
   (BROWSE_AREAS as BrowseArea[]).map((area) => [area.key, area]),
 );
+
+const PAGE_SIZE = 8;
 
 const toAction = (exercise: RawExercise): Exercise => {
   const muscles = Array.isArray(exercise.muscles) ? exercise.muscles : [];
@@ -174,8 +177,10 @@ export default function MovesPage({
   onFinishRecPick?: () => void;
 }) {
   const swiperRef = useRef<SwiperType | null>(null);
+  const listRef = useRef<HTMLElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
 
   const activePart = PARTS[activeIndex] ?? PARTS[0];
   const keyword = query.trim().toLowerCase();
@@ -193,6 +198,16 @@ export default function MovesPage({
       action.muscle.toLowerCase().includes(keyword) ||
       action.equipment.toLowerCase().includes(keyword),
   );
+  const pageCount = Math.max(1, Math.ceil(filteredActions.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const visibleActions = filteredActions.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+  const goPage = (next: number) => {
+    setPage(next);
+    listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <>
@@ -215,7 +230,7 @@ export default function MovesPage({
         }
         .exercise-swiper .swiper-slide-active .part-card {
           transform: scale(1);
-          box-shadow: 0 24px 50px rgba(230, 57, 70, .24);
+          box-shadow: 0 24px 50px rgba(184, 137, 59, .22);
         }
         .exercise-swiper .swiper-slide-shadow-left,
         .exercise-swiper .swiper-slide-shadow-right {
@@ -223,44 +238,46 @@ export default function MovesPage({
         }
       `}</style>
 
-      <main className="min-h-screen bg-gray-50 pb-28 text-gray-900">
-        <div className="screen-safe-top mx-auto max-w-md px-4">
+      <main className="min-h-screen bg-[#F7F2E8] pb-28 text-[#171512]">
+        <div className="screen-safe-top mx-auto max-w-md px-4 md:max-w-2xl">
           <header>
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#E63946]">
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A6423]">
               <Dumbbell size={14} />
               EXERCISE LIBRARY
             </div>
-            <h1 className="mt-2 text-3xl font-black tracking-tight">{recMode ? '挑动作' : '动作库'}</h1>
-            <p className="mt-1 text-xs font-medium text-gray-400">
+            <h1 className="mt-2 text-[28px] font-extrabold tracking-tight">{recMode ? '挑动作' : '动作库'}</h1>
+            <p className="mt-1 text-xs font-medium text-[#6F675A]">
               {recMode ? `给 ${recLabel} 的记录挑动作` : `${todayLabel} · 点一下加入今天`}
             </p>
 
             {recMode && (
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[#111318] px-4 py-3 text-white">
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[#0B1210] px-4 py-3 text-white">
                 <span className="text-xs font-bold">
-                  已选 <b className="text-base font-black text-[#FF8B96]">{recPicked.length}</b> 个动作
+                  已选 <b className="text-base font-extrabold text-[#E6C476]">{recPicked.length}</b> 个动作
                 </span>
                 <button
                   type="button"
                   onClick={onFinishRecPick}
-                  className="rounded-full bg-[#E63946] px-4 py-1.5 text-[11px] font-bold active:scale-95"
+                  className="rounded-full bg-[#C9A24B] px-4 py-1.5 text-[11px] font-bold text-[#17120A] active:scale-95"
                 >
                   选好了
                 </button>
               </div>
             )}
 
-            <div className="mt-5 flex h-12 items-center gap-2 rounded-xl bg-gray-100 px-4">
-              <Search size={17} className="shrink-0 text-gray-400" />
+            <div className="mt-5 flex h-12 items-center gap-2 rounded-xl bg-[#F1EADD] px-4">
+              <Search size={17} className="shrink-0 text-[#6F675A]" />
               <input
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setPage(1);
+                }}
                 placeholder="搜索动作、目标肌群或器械"
-                className="w-full appearance-none border-0 bg-transparent p-0 text-sm text-gray-800 shadow-none outline-none ring-0 placeholder:text-gray-400 focus:ring-0"
-                style={{ background: 'transparent', border: 0, boxShadow: 'none', outline: 'none' }}
+                className="search-input-reset w-full appearance-none p-0 text-sm text-[#171512] ring-0 placeholder:text-[#6F675A] focus:ring-0"
               />
               {query && (
-                <button type="button" onClick={() => setQuery('')} className="shrink-0 text-gray-400 active:scale-90" aria-label="清除搜索">
+                <button type="button" onClick={() => { setQuery(''); setPage(1); }} className="shrink-0 text-[#6F675A] active:scale-90" aria-label="清除搜索">
                   <X size={15} />
                 </button>
               )}
@@ -269,7 +286,7 @@ export default function MovesPage({
 
           {/* 3D 部位轮播 */}
           <div className="relative -mx-4 mt-5 overflow-hidden">
-            <div className="pointer-events-none absolute left-1/2 top-8 h-36 w-72 -translate-x-1/2 rounded-full bg-[#E63946]/10 blur-3xl" />
+            <div className="pointer-events-none absolute left-1/2 top-8 h-36 w-72 -translate-x-1/2 rounded-full bg-[#C9A24B]/15 blur-3xl" />
             <Swiper
               modules={[EffectCoverflow]}
               effect="coverflow"
@@ -294,6 +311,7 @@ export default function MovesPage({
               onSlideChange={(swiper) => {
                 setActiveIndex(swiper.activeIndex);
                 setQuery('');
+                setPage(1);
               }}
               className="exercise-swiper"
             >
@@ -304,7 +322,7 @@ export default function MovesPage({
                     <button
                       type="button"
                       onClick={() => swiperRef.current?.slideTo(index)}
-                      className={`part-card relative block aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/10 bg-gray-900 text-left shadow-2xl ${
+                      className={`part-card relative block aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0B1210] text-left shadow-2xl ${
                         active ? 'ring-1 ring-white/20' : ''
                       }`}
                       aria-label={`查看${part.title}`}
@@ -320,24 +338,24 @@ export default function MovesPage({
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
-                      <span className="absolute right-3 top-3 rounded-full bg-black/40 px-2.5 py-1 text-[9px] font-bold text-white backdrop-blur">
+                      <span className="absolute right-3 top-3 rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
                         {part.actions.length} 个动作
                       </span>
 
                       <span
                         className={`absolute left-4 top-3 h-1 w-8 rounded-full transition-colors ${
-                          active ? 'bg-[#E63946]' : 'bg-white/30'
+                          active ? 'bg-[#C9A24B]' : 'bg-white/30'
                         }`}
                       />
 
                       <span className="absolute inset-x-0 bottom-0 block p-4">
-                        <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-white/60">
+                        <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-white/60">
                           TARGET AREA
                         </span>
-                        <span className="mt-0.5 block text-2xl font-black tracking-tight text-white">
+                        <span className="mt-0.5 block text-[22px] font-extrabold tracking-tight text-white">
                           {part.title}
                         </span>
-                        <span className="mt-0.5 block truncate text-[10px] font-medium text-white/60">
+                        <span className="mt-0.5 block truncate text-[11px] font-medium text-white/60">
                           {part.muscles}
                         </span>
                       </span>
@@ -346,25 +364,25 @@ export default function MovesPage({
                 );
               })}
             </Swiper>
-            <p className="mt-1 text-center text-[10px] font-medium text-gray-400">左右滑动切换训练部位</p>
+            <p className="mt-1 text-center text-[11px] font-medium text-[#6F675A]">左右滑动切换训练部位</p>
           </div>
 
           {/* 联动动作列表 */}
-          <section className="mt-5">
+          <section className="mt-5 scroll-mt-4" ref={listRef}>
             <div className="flex items-end justify-between">
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-400">ACTIONS</div>
-                <h2 className="mt-1 text-lg font-black tracking-tight">
+                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6F675A]">ACTIONS</div>
+                <h2 className="mt-1 text-lg font-extrabold tracking-tight">
                   {activePart.title} · {filteredActions.length} 个动作
                 </h2>
               </div>
-              <span className="rounded-full bg-[#E63946]/10 px-2.5 py-1 text-[10px] font-bold text-[#E63946]">
+              <span className="rounded-full bg-[#F6EDDB] px-2.5 py-1 text-[11px] font-bold text-[#8A6423]">
                 {activePart.shortName}
               </span>
             </div>
 
-            <div className="mt-3 space-y-2">
-              {filteredActions.map((action) => {
+            <div className="mt-3 grid gap-2 md:grid-cols-2">
+              {visibleActions.map((action) => {
                 const on = activeIds.includes(action.id);
                 const fav = favorites.includes(action.id);
                 return (
@@ -372,8 +390,8 @@ export default function MovesPage({
                     key={action.id}
                     className={`flex w-full items-center gap-2 rounded-2xl border pl-4 pr-2 shadow-sm transition-all ${
                       on
-                        ? 'border-[#E63946]/40 bg-[#E63946]/[0.04]'
-                        : 'border-gray-100 bg-white hover:border-[#E63946]/20 hover:shadow-md'
+                        ? 'border-[#D8B26E] bg-[#FBF5E9]'
+                        : 'border-[#EAE2D4] bg-[#FFFDF8] hover:border-[#D8B26E]/50 hover:shadow-md'
                     }`}
                   >
                     <button
@@ -383,14 +401,14 @@ export default function MovesPage({
                       className="flex min-w-0 flex-1 items-center gap-3 py-3.5 text-left active:scale-[0.99]"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-bold text-gray-800">{action.name}</span>
-                        <span className="mt-0.5 block truncate text-[10px] font-medium text-gray-400">
+                        <span className="block truncate text-sm font-bold text-[#171512]">{action.name}</span>
+                        <span className="mt-0.5 block truncate text-[11px] font-medium text-[#6F675A]">
                           {action.muscle} · {action.equipment}
                         </span>
                       </span>
                       <span
-                        className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold ${
-                          on ? 'bg-[#E63946] text-white' : 'bg-gray-100 text-gray-500'
+                        className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold ${
+                          on ? 'bg-[#C9A24B] text-[#17120A]' : 'bg-[#F1EADD] text-[#6F675A]'
                         }`}
                       >
                         {on ? <Check size={12} strokeWidth={3} /> : <Plus size={12} strokeWidth={3} />}
@@ -407,8 +425,8 @@ export default function MovesPage({
                       <Heart
                         size={17}
                         strokeWidth={2}
-                        className={fav ? 'text-[#E63946]' : 'text-gray-300'}
-                        fill={fav ? '#E63946' : 'none'}
+                        className={fav ? 'text-[#B8893B]' : 'text-[#CFC5B2]'}
+                        fill={fav ? '#B8893B' : 'none'}
                       />
                     </button>
                   </div>
@@ -416,10 +434,20 @@ export default function MovesPage({
               })}
             </div>
 
+            {filteredActions.length > PAGE_SIZE && (
+              <Pager
+                total={filteredActions.length}
+                page={currentPage}
+                pageSize={PAGE_SIZE}
+                onPage={goPage}
+                label="动作列表分页"
+              />
+            )}
+
             {!filteredActions.length && (
-              <div className="mt-3 rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-10 text-center">
-                <Search size={20} className="mx-auto text-gray-300" />
-                <p className="mt-2 text-xs font-medium text-gray-400">没有找到相关动作</p>
+              <div className="mt-3 rounded-2xl border border-dashed border-[#DDD1BD] bg-[#FFFDF8] px-6 py-10 text-center">
+                <Search size={20} className="mx-auto text-[#CFC5B2]" />
+                <p className="mt-2 text-xs font-medium text-[#6F675A]">没有找到相关动作</p>
               </div>
             )}
           </section>

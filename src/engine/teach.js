@@ -2,10 +2,6 @@ import { byId, cautionText, swapCandidates } from './exercises.js';
 import { injuryAreas, isHomeMode, loadLabel } from './load.js';
 export const PATTERN_TEACH = {
     squat: {
-        rig: 'side',
-        start: { shank: -2, thigh: 4, torso: 10, arm: 178, fore: 178, base: 'stand' },
-        end: { shank: -46, thigh: 40, torso: 46, arm: 178, fore: 178, base: 'stand', hipDx: -6, hipDy: 26 },
-        prop: 'bar',
         steps: [
             '全脚掌踩实，重心压在足中线上，脚尖朝外 10–20 度',
             '先吸气把肚子绷紧，髋和膝同时打开往下坐，不是先折腰',
@@ -17,10 +13,6 @@ export const PATTERN_TEACH = {
         tempo: '下放 2–3 秒，底部不停顿，起 1 秒'
     },
     hinge: {
-        rig: 'side',
-        start: { shank: -3, thigh: 5, torso: 6, arm: 178, fore: 178, base: 'stand' },
-        end: { shank: -12, thigh: 14, torso: 78, arm: 180, fore: 180, base: 'stand', hipDx: -22, hipDy: 6 },
-        prop: 'bar',
         steps: [
             '站位髋宽，杠铃或哑铃贴住小腿，手在肩的正下方',
             '膝盖弯到 15–25 度就固定住，之后只让髋往后推',
@@ -32,10 +24,6 @@ export const PATTERN_TEACH = {
         tempo: '下放 2–3 秒，触地不弹，拉起 1 秒'
     },
     lunge: {
-        rig: 'side',
-        start: { shank: -4, thigh: 6, torso: 6, arm: 178, fore: 178, base: 'stand' },
-        end: { shank: -50, thigh: 44, torso: 12, arm: 178, fore: 178, base: 'stand', hipDy: 30 },
-        prop: 'dumbbell',
         steps: [
             '前脚全掌踩稳，后脚搭凳（保加利亚）或向后迈一大步（箭步走）',
             '躯干略前倾但不左右晃，骨盆摆正',
@@ -47,10 +35,6 @@ export const PATTERN_TEACH = {
         tempo: '下放 2 秒，蹬起 1 秒'
     },
     hipThrust: {
-        rig: 'side',
-        start: { shank: 0, thigh: 80, torso: -84, arm: 95, fore: 90, base: 'supine' },
-        end: { shank: 4, thigh: 62, torso: -101, arm: 100, fore: 92, base: 'supine' },
-        prop: 'bar',
         steps: [
             '上背靠稳凳边，杠铃或垫放在髋部正上方，双手扶稳',
             '下巴微收、肋骨下压，脚踩实让胫骨接近竖直',
@@ -62,10 +46,6 @@ export const PATTERN_TEACH = {
         tempo: '上顶 1 秒，顶峰停 1 秒，下放 2 秒'
     },
     horizontalPush: {
-        rig: 'side',
-        start: { shank: 0, thigh: 80, torso: -90, arm: 104, fore: -30, base: 'supine' },
-        end: { shank: 0, thigh: 76, torso: -90, arm: 13, fore: 13, base: 'supine' },
-        prop: 'bar',
         steps: [
             '肩胛往后往下收稳，全程不让它们散开，这是卧推不伤肩的第一条',
             '双手比肩略宽，小臂在最低点要竖直，肘在身侧约 45–70 度，不要平摊成 90 度',
@@ -77,10 +57,6 @@ export const PATTERN_TEACH = {
         tempo: '下放 2–3 秒，触胸不停顿，推起 1 秒'
     },
     verticalPush: {
-        rig: 'front',
-        start: { shank: -3, thigh: 4, torso: 4, arm: 155, fore: -12, base: 'stand' },
-        end: { shank: -3, thigh: 4, torso: 0, arm: 8, fore: 4, base: 'stand' },
-        prop: 'dumbbell',
         steps: [
             '肋骨下压、别把腰反出去，坐姿背贴稳靠垫',
             '下放到大臂接近水平、手在耳侧，肘不要往前跑',
@@ -92,10 +68,6 @@ export const PATTERN_TEACH = {
         tempo: '下放 2 秒，推起 1 秒，顶端不停顿'
     },
     horizontalPull: {
-        rig: 'side',
-        start: { shank: -60, thigh: 78, torso: 22, arm: 110, fore: 105, base: 'sit' },
-        end: { shank: -58, thigh: 78, torso: 12, arm: 155, fore: 60, base: 'sit' },
-        prop: 'cable',
         steps: [
             '坐稳，胸口挺住但不要把腰反出去，手柄在腹部高度',
             '先动肩胛（往后收），再弯肘，感觉是背把肘拉走',
@@ -107,10 +79,6 @@ export const PATTERN_TEACH = {
         tempo: '拉 1 秒，顶峰停半秒，放回 2 秒'
     },
     verticalPull: {
-        rig: 'front',
-        start: { shank: -20, thigh: 60, torso: 4, arm: 20, fore: 20, base: 'sit' },
-        end: { shank: -18, thigh: 62, torso: 8, arm: 115, fore: -118, base: 'sit' },
-        prop: 'machine',
         steps: [
             '握比肩略宽，把身体挂稳，先沉肩再开始拉',
             '肘沿着身侧往下往后走，朝髋部的方向拉',
@@ -122,10 +90,6 @@ export const PATTERN_TEACH = {
         tempo: '拉 1 秒，放回 2–3 秒'
     },
     chestIso: {
-        rig: 'front',
-        start: { shank: -10, thigh: 70, torso: 0, arm: 118, fore: 118, base: 'supine' },
-        end: { shank: -10, thigh: 70, torso: 0, arm: -8, fore: -22, base: 'supine' },
-        prop: 'dumbbell',
         steps: [
             '肩胛收稳贴凳，手肘保持一点弯度，全程当它是「抱一棵大树」的弧度',
             '往两侧打开，大臂到与肩同高就停，追求胸部被拉开的感觉而不是压到底',
@@ -137,10 +101,6 @@ export const PATTERN_TEACH = {
         tempo: '打开 2–3 秒，夹回 1 秒，顶峰停 1 秒'
     },
     shoulderIso: {
-        rig: 'front',
-        start: { shank: -2, thigh: 3, torso: 0, arm: 178, fore: 178, base: 'stand' },
-        end: { shank: -2, thigh: 3, torso: 0, arm: 96, fore: 96, base: 'stand' },
-        prop: 'dumbbell',
         steps: [
             '站直，肘留一点弯，起手时小拇指侧略低（像往下倒水），肩不耸',
             '抬到大臂与肩同高就够了，超过水平只会让肩峰更挤',
@@ -152,10 +112,6 @@ export const PATTERN_TEACH = {
         tempo: '抬 1 秒，下放 2–3 秒'
     },
     triceps: {
-        rig: 'side',
-        start: { shank: -10, thigh: 12, torso: 14, arm: 176, fore: 25, base: 'brace' },
-        end: { shank: -10, thigh: 12, torso: 14, arm: 176, fore: 176, base: 'brace' },
-        prop: 'cable',
         steps: [
             '大臂夹紧在身侧固定不动，只有肘在开合',
             '身体略前倾、核心绷紧，别让肩往后缩',
@@ -167,10 +123,6 @@ export const PATTERN_TEACH = {
         tempo: '压 1 秒，放回 2 秒'
     },
     biceps: {
-        rig: 'side',
-        start: { shank: -3, thigh: 4, torso: 6, arm: 182, fore: 178, base: 'stand' },
-        end: { shank: -3, thigh: 4, torso: 6, arm: 182, fore: 60, base: 'stand' },
-        prop: 'dumbbell',
         steps: [
             '大臂贴在身侧不动，肘作为唯一转动的关节',
             '往上弯到能收紧的位置就够，不用怼到肩',
@@ -182,10 +134,6 @@ export const PATTERN_TEACH = {
         tempo: '弯起 1 秒，顶端停半秒，放回 2–3 秒'
     },
     legIso: {
-        rig: 'side',
-        start: { shank: -20, thigh: 80, torso: 8, arm: 170, fore: 160, base: 'sit' },
-        end: { shank: 72, thigh: 84, torso: 4, arm: 175, fore: 168, base: 'sit' },
-        prop: 'machine',
         steps: [
             '坐稳，把膝盖轴对准器械的转轴，靠背贴实',
             '只靠小腿/大腿伸展发力，动作途中髋不抬离垫子',
@@ -197,10 +145,6 @@ export const PATTERN_TEACH = {
         tempo: '伸展 1 秒，停 1 秒，放回 2–3 秒'
     },
     calfRaise: {
-        rig: 'side',
-        start: { shank: -3, thigh: 2, torso: 0, arm: 176, fore: 176, base: 'stand', footPitch: 30 },
-        end: { shank: 5, thigh: 1, torso: 0, arm: 176, fore: 176, base: 'stand', hipDy: -11, footPitch: 68 },
-        prop: 'none',
         steps: [
             '前脚掌踩稳，脚跟悬在台阶边或器械踏板上，膝保持微屈不锁死',
             '脚跟垂直向上顶到最高，整个身体像被拎起来，不要内外翻',
@@ -212,10 +156,6 @@ export const PATTERN_TEACH = {
         tempo: '上 1 秒，停 1 秒，下 3 秒'
     },
     core: {
-        rig: 'side',
-        start: { shank: 84, thigh: 86, torso: -86, arm: 100, fore: 100, base: 'supine' },
-        end: { shank: 86, thigh: 88, torso: -100, arm: 100, fore: 100, base: 'supine' },
-        prop: 'none',
         steps: [
             '先建立「肋骨下压、腰保持自然一点点空隙」的姿势，再开始动',
             '发力时腹部是绷紧的，腰不代偿拱起、不憋气',
@@ -227,10 +167,6 @@ export const PATTERN_TEACH = {
         tempo: '按秒控制，一边 2–3 秒，宁可时间短也别变形'
     },
     cardio: {
-        rig: 'side',
-        start: { shank: -35, thigh: 25, torso: 8, arm: 155, fore: 150, base: 'stand' },
-        end: { shank: 12, thigh: -18, torso: 10, arm: 205, fore: 210, base: 'stand' },
-        prop: 'none',
         steps: [
             '强度用「还能说短句，但不能唱歌」来定，不需要盯心率',
             '关节压力大的选项优先：坡度走、椭圆、划船、单车',
@@ -272,9 +208,6 @@ function doseLineOf(slot, ex) {
 /** 热身、活动度、有氧、放松这几行没有动作库条目，也给一份能点开的说明 */
 const TIMED_TEACH = {
     warmupGeneral: {
-        rig: 'side',
-        start: PATTERN_TEACH.cardio.start,
-        end: PATTERN_TEACH.cardio.end,
         why: '升温只干一件事：把体温、心率、关节滑液推上来。它不算训练量，做到微微出汗就够，别在这里把自己练累，否则主项的重量就废了。',
         steps: [
             '从最低档开始，2 分钟内升到「能说短句、不能唱歌」',
@@ -286,9 +219,6 @@ const TIMED_TEACH = {
         tempo: '2–5 分钟，强度从低到中'
     },
     warmupMobility: {
-        rig: 'front',
-        start: { shank: -3, thigh: 4, torso: 0, arm: 150, fore: 150, base: 'stand' },
-        end: { shank: -3, thigh: 4, torso: 0, arm: 22, fore: 20, base: 'stand' },
         why: '动态活动度是把今天要用到的关节角度「走一遍」，不是压柔韧性。每个方向慢慢做到你能控制的幅度就够了，拉到痛会让肌肉反射性收紧，反而更僵。',
         steps: [
             '按今天要练的部位选：腿日走髋和踝，推日走肩和胸椎',
@@ -300,9 +230,6 @@ const TIMED_TEACH = {
         tempo: '每个方向 2–3 秒，共 2–4 分钟'
     },
     cardio: {
-        rig: PATTERN_TEACH.cardio.rig,
-        start: PATTERN_TEACH.cardio.start,
-        end: PATTERN_TEACH.cardio.end,
         why: '有氧是这一天里最容易被高估的一块：它服务的是热量缺口和心肺，不是「练到虚脱」。能说话但不能唱歌的强度，做完还能正常吃下饭，就对了。',
         steps: PATTERN_TEACH.cardio.steps,
         mistakes: PATTERN_TEACH.cardio.mistakes,
@@ -310,9 +237,6 @@ const TIMED_TEACH = {
         tempo: PATTERN_TEACH.cardio.tempo
     },
     cooldown: {
-        rig: 'side',
-        start: { shank: -6, thigh: 8, torso: 16, arm: 178, fore: 176, base: 'stand' },
-        end: { shank: -14, thigh: 20, torso: 80, arm: 170, fore: 175, base: 'stand' },
         why: '放松不是仪式：慢走把心率降下来，静态拉伸帮今天被缩短过的肌肉回到长度。每个位置 30 秒、拉到「有感觉但不痛」，不追求压下去。',
         steps: [
             '先慢走 1–2 分钟，让心率降回接近平时',
@@ -346,12 +270,8 @@ export function teachCard(slot, p) {
         exId: ex.id,
         name: slot.name,
         pattern: ex.pattern,
-        rig: t.rig,
-        prop: t.prop,
-        start: t.start,
-        end: t.end,
         musclesLine: `练到的肌肉：${ex.muscles.join(' · ')}`,
-        primeLine: `主动肌是${prime}，其余是帮着稳定的协同肌。看动画里高亮的那块就是它。`,
+        primeLine: `主动肌是${prime}，其余是帮着稳定的协同肌。`,
         equipmentLine: `器械：${slot.equipment || ex.equipment.join('/')} ${home}· 重量单位 ${slot.unit ?? ex.unit}`,
         doseLine: doseLineOf(slot, ex),
         steps: [...t.steps, `这个动作最关键的一句：${ex.form}`],
@@ -373,10 +293,6 @@ function timedCard(slot) {
         exId: slot.exId ?? `timed-${slot.kind}`,
         name: slot.name,
         pattern: 'cardio',
-        rig: t.rig,
-        prop: 'none',
-        start: t.start,
-        end: t.end,
         musclesLine: '',
         primeLine: t.why,
         equipmentLine: '这一行不指定器械，做到能控制的范围就行',

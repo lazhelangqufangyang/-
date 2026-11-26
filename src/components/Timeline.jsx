@@ -196,7 +196,7 @@ export default function Timeline({ sheet, profile, onSkip, onReorder, minimal = 
             <span className="lb-title">这些是我替你补的默认（{assumed.length} 项）</span>
             <span className="lb-caret">{assumedOpen ? '▾' : '▸'}</span>
           </button>
-          {assumedOpen ? (<div style={{ marginTop: 8 }}>
+          {assumedOpen ? (<div className="stack-sm">
               {assumed.map((a, i) => (<div className="small muted" key={i}>· {a}</div>))}
             </div>) : (<div className="faint small">{assumed[0]}{assumed.length > 1 ? ` 等 ${assumed.length} 项` : ''}</div>)}
         </div>) : null}

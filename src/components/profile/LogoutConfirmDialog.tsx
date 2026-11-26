@@ -95,17 +95,17 @@ export default function LogoutConfirmDialog({
             transition={reduceMotion ? { duration: 0.15 } : { type: 'spring', stiffness: 320, damping: 26 }}
             onClick={(event) => event.stopPropagation()}
             onKeyDown={trapFocus}
-            className="w-full max-w-[320px] rounded-3xl bg-white p-5 shadow-2xl outline-none"
+            className="w-full max-w-[320px] rounded-3xl bg-[#FFFDF8] p-5 shadow-2xl outline-none"
           >
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-red-50 text-red-500">
               <LogOut size={20} strokeWidth={2} />
             </div>
 
-            <h2 id={titleId} className="mt-4 text-lg font-black tracking-tight text-gray-900">
+            <h2 id={titleId} className="mt-4 text-lg font-extrabold tracking-tight text-[#171512]">
               退出登录？
             </h2>
-            <p id={descId} className="mt-2 text-xs leading-relaxed text-gray-500">
-              退出后会回到游客状态，本机训练记录仍会保留。下次登录可以继续同步云端档案与荣誉。
+            <p id={descId} className="mt-2 text-xs leading-relaxed text-[#6F675A]">
+              退出后会回到登录页；本机训练记录仍会保留，下次登录可以继续同步云端档案与荣誉。
             </p>
 
             <div className="mt-5 flex gap-2.5">
@@ -114,7 +114,7 @@ export default function LogoutConfirmDialog({
                 type="button"
                 disabled={busy}
                 onClick={onCancel}
-                className="h-11 flex-1 rounded-xl bg-gray-100 text-xs font-bold text-gray-600 transition-transform disabled:opacity-50 active:scale-[0.98]"
+                className="h-11 flex-1 rounded-xl bg-[#F1EADD] text-xs font-bold text-[#6F675A] transition-transform disabled:opacity-50 active:scale-[0.98]"
               >
                 再想想
               </button>

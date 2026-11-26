@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { teachCard } from '../engine/teach.js';
 import { dropVideo, setVideo, videoFor } from '../videoLinks.js';
-import MoveAnim from './MoveAnim.jsx';
 const KIND_TITLE = {
     warmupGeneral: '升温',
     warmupMobility: '动态活动度',
@@ -72,7 +71,6 @@ export default function MoveDetail({ slot, profile, onClose, library = false, hi
             关闭
           </button>
         </div>
-        <MoveAnim rig={card.rig} start={card.start} end={card.end} prop={card.prop} pattern={card.pattern}/>
         {slot.exId ? (<div className="vid-line">
             {vmap ? (<a className="vid-go" href={vmap.url} target="_blank" rel="noreferrer noopener">
                 看示范 · {vmap.by ? `${vmap.by} · ${vmap.host}` : vmap.host} ↗

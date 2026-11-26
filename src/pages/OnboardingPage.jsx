@@ -3,6 +3,7 @@ import { wishToGoal } from '../engine/goals.js';
 import { buildFramework } from '../engine/week.js';
 import { goalFromWishViaAI, goalFromReferenceViaAI } from '../ai.js';
 import Ruler from '../components/Ruler.jsx';
+import { Button, Card, Field } from '../components/ui.jsx';
 const STEPS = ['身体数据', '想练成什么样'];
 function num(v) {
     if (v.trim() === '')
@@ -127,9 +128,9 @@ export default function Onboarding({ initial, settings, favorites = [], editing,
           {editing ? <div className="sub">改完会按新档案重排周框架，历史训练记录保留</div> : null}
         </div>
         <div className="spacer"/>
-        {editing && onExit ? (<button className="btn ghost" style={{ padding: '6px 10px', minHeight: 36, fontSize: 13 }} onClick={onExit}>
+        {editing && onExit ? (<Button variant="ghost" size="sm" onClick={onExit}>
             ‹ 返回设置
-          </button>) : null}
+          </Button>) : null}
       </header>
 
       <div className="stepnav">
@@ -170,7 +171,7 @@ export default function Onboarding({ initial, settings, favorites = [], editing,
             <Ruler label="身高" unit="cm" min={140} max={200} every={5} value={d.height} onChange={(v) => set({ height: v })}/>
             <Ruler label="体重" unit="kg" min={35} max={150} every={10} value={d.weight} onChange={(v) => set({ weight: v })}/>
             <Field label="体脂估计 %（可选）">
-              <div className="chips" style={{ marginBottom: 8 }}>
+              <div className="chips mb-2">
                 <button className="chip" aria-pressed={d.bodyfatUnknown} onClick={() => set({ bodyfatUnknown: !d.bodyfatUnknown })}>
                   不知道 / 不提供
                 </button>
@@ -195,25 +196,25 @@ export default function Onboarding({ initial, settings, favorites = [], editing,
               </button>
             </div>
             {note ? <div className="missing">{note}</div> : null}
-            {goal ? (<div className="card" style={{ marginTop: 14 }}>
+            {goal ? (<div className="card stack-md">
                 <h3>{goal.headline}</h3>
-                <div style={{ marginBottom: 8 }}>
+                <div className="mb-2">
                   {goal.priorityAreas.map((a) => (<span className="tag accent" key={a}>
                       {a}
                     </span>))}
                   <span className="tag">{goal.weeks} 周</span>
                   {goal.bodyFatBand ? <span className="tag">体脂区间 {goal.bodyFatBand[0]}–{goal.bodyFatBand[1]}%</span> : null}
                 </div>
-                <div className="small muted" style={{ marginBottom: 8 }}>力量参照：</div>
-                {goal.strengthTargets.map((t) => (<div className="kv" key={t.lift} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '6px 0', borderBottom: '1px solid var(--line)' }}>
+                <div className="small muted mb-2">力量参照：</div>
+                {goal.strengthTargets.map((t) => (<div className="kv goal-kv" key={t.lift}>
                     <span>{t.lift}</span>
                     <span className="num">{t.target}</span>
                   </div>))}
-                <div className="small muted" style={{ marginTop: 12 }}>怎么衡量有没有进展：</div>
-                <ul className="small" style={{ paddingLeft: 18, marginTop: 4 }}>
+                <div className="small muted stack-md">怎么衡量有没有进展：</div>
+                <ul className="small goal-checks">
                   {goal.checks.map((c) => (<li key={c}>{c}</li>))}
                 </ul>
-                {settings.useAI && settings.apiKey ? (<div className="chips" style={{ marginTop: 12 }}>
+                {settings.useAI && settings.apiKey ? (<div className="chips stack-md">
                     <button className="chip" onClick={() => void translate(true)}>
                       翻得不准，按本机规则重翻
                     </button>
@@ -221,15 +222,6 @@ export default function Onboarding({ initial, settings, favorites = [], editing,
               </div>) : null}
           </Card>) : null}
       </main>
-    </div>);
-}
-function Card({ children }) {
-    return <div className="card">{children}</div>;
-}
-function Field({ label, children }) {
-    return (<div className="field">
-      <label>{label}</label>
-      {children}
     </div>);
 }
 function Chips({ value, options, onChange }) {

@@ -114,26 +114,26 @@ export default function BottomSheet({
                 ? { duration: 0.15 }
                 : { type: 'spring', stiffness: 280, damping: 30 }
             }
-            className="w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-5 pt-3 shadow-2xl outline-none"
+            className="w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-[#FFFDF8] px-5 pt-3 shadow-2xl outline-none"
             style={{
               maxHeight: '88dvh',
               paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)',
             }}
           >
-            <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-gray-200" />
+            <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-[#E3D2AE]" />
 
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <h2 id={titleId} className="text-xl font-black tracking-tight text-gray-900">
+                <h2 id={titleId} className="text-lg font-extrabold tracking-tight text-[#171512]">
                   {title}
                 </h2>
-                {subtitle && <p className="mt-1 text-xs text-gray-400">{subtitle}</p>}
+                {subtitle && <p className="mt-1 text-xs text-[#6F675A]">{subtitle}</p>}
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 disabled={closeDisabled}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition-all disabled:opacity-40 active:scale-95"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F1EADD] text-[#6F675A] transition-all disabled:opacity-40 active:scale-95"
                 aria-label="关闭"
               >
                 <X size={17} />

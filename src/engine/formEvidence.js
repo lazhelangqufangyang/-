@@ -63,6 +63,15 @@ export const FORM_EVIDENCE = {
   kneeAsymmetry: { level: 'heuristic', sources: [] },
   tempo: { level: 'heuristic', sources: [] },
   tempoVariance: { level: 'heuristic', sources: [] },
+  curlUpperArm: { level: 'heuristic', sources: [] },
+  curlPeak: { level: 'heuristic', sources: [] },
+  curlLean: { level: 'heuristic', sources: [] },
+  lungeKnee: { level: 'heuristic', sources: [] },
+  kneeOverToe: { level: 'heuristic', sources: [] },
+  feetWidth: { level: 'heuristic', sources: [] },
+  plankLine: { level: 'heuristic', sources: [] },
+  plankSag: { level: 'heuristic', sources: [] },
+  plankPike: { level: 'heuristic', sources: [] },
 };
 
 // 计算和界面上的「依据」读同一份数字。
@@ -87,6 +96,19 @@ export const LIMITS = {
   tempoCv: 0.35,
   kneeAsymWarn: 18,
   kneeAsymTarget: 10,
+  curlUpperArm: 40,
+  curlPeak: 60,
+  curlTorsoRange: 12,
+  lungeKneeMin: 60,
+  lungeKneeMax: 135,
+  kneeOverToeCm: 2,
+  feetWidthMin: 0.6,
+  feetWidthMax: 1.7,
+  feetWidthTargetMin: 0.8,
+  feetWidthTargetMax: 1.3,
+  plankAngleMin: 160,
+  plankOffsetPct: 6,
+  plankHoldMinSec: 10,
 };
 
 // 增肌导向的目标允许更高的速度损失；其余按力量导向的保守口径。

@@ -1,5 +1,6 @@
-import { ChevronRight, Database, ShieldCheck, User, UserRound } from 'lucide-react';
+import { Database, ShieldCheck, User, UserRound } from 'lucide-react';
 import BottomSheet from './BottomSheet';
+import HorizontalAccordion from '../ui/HorizontalAccordion';
 import type { SettingsModule } from './profileTypes';
 
 type ProfileSettingsSheetProps = {
@@ -34,11 +35,11 @@ export default function ProfileSettingsSheet({
 
   return (
     <BottomSheet open={open} onClose={onClose} title="设置" subtitle="档案、账号与数据">
-      <section className="mt-5 rounded-2xl border border-gray-100 bg-gray-50/80 p-4">
-        <p className="text-[11px] font-medium leading-relaxed text-gray-600">
+      <section className="mt-5 rounded-2xl border border-[#EAE2D4] bg-[#F7F2E8]/80 p-4">
+        <p className="text-[11px] font-medium leading-relaxed text-[#5F584B]">
           身体档案和训练记录默认只保存在这台设备。
         </p>
-        <p className="mt-1 text-[10px] leading-relaxed text-gray-400">
+        <p className="mt-1 text-[11px] leading-relaxed text-[#6F675A]">
           {loggedIn
             ? '登录后可在「数据与备份」把整份数据传到云端，Pro 才能上传和拉回。'
             : '登录后可开通 Pro，把自己的整份数据备份到账号里。'}
@@ -49,36 +50,42 @@ export default function ProfileSettingsSheet({
         <section className="mt-6" aria-labelledby="more-section-title">
           <h3
             id="more-section-title"
-            className="mb-2 px-1 text-[11px] font-bold tracking-wide text-gray-400"
+            className="mb-2 px-1 text-[11px] font-bold tracking-wide text-[#6F675A]"
           >
             更多设置
           </h3>
 
-          <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white">
-            {MODULES.map(({ key, title, desc, Icon }, index) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => openModule(key)}
-                className={`flex w-full items-center gap-3 bg-white px-4 py-3.5 text-left transition-colors active:bg-gray-50 ${
-                  index > 0 ? 'border-t border-gray-100' : ''
-                }`}
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gray-50 text-gray-500">
-                  <Icon size={17} strokeWidth={1.8} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-bold text-gray-800">{title}</span>
-                  <span className="mt-0.5 block truncate text-[10px] text-gray-400">{desc}</span>
-                </span>
-                <ChevronRight size={16} className="shrink-0 text-gray-300" />
-              </button>
-            ))}
-          </div>
+          <HorizontalAccordion
+            ariaLabel="更多设置"
+            items={MODULES.map(({ key, title, desc, Icon }) => ({
+              key,
+              label: title,
+              content: (
+                <div className="pt-1">
+                  <div className="flex items-start gap-3 rounded-xl bg-[#F7F2E8]/80 p-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F1EADD] text-[#6F675A]">
+                      <Icon size={17} strokeWidth={1.8} />
+                    </span>
+                    <div className="min-w-0">
+                      <b className="block text-[13px] font-bold text-[#171512]">{title}</b>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#6F675A]">{desc}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openModule(key)}
+                    className="mt-2 flex h-11 w-full items-center justify-center rounded-xl bg-[#171512] text-xs font-bold text-[#F7F2E8] transition-all hover:bg-[#241F18] active:scale-[0.99]"
+                  >
+                    打开{title} →
+                  </button>
+                </div>
+              ),
+            }))}
+          />
         </section>
       )}
 
-      <p className="mt-5 px-2 text-center text-[10px] leading-relaxed text-gray-400">
+      <p className="mt-5 px-2 text-center text-[11px] leading-relaxed text-[#6F675A]">
         大模型 Key 与密码不会进入训练记录
         <br />
         云端只存你主动上传的那一份

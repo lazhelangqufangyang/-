@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BROWSE_AREAS, EXERCISES, byId, fitsEquipment } from '../engine/exercises.js';
-import { isHomeMode } from '../engine/load.js';
+import { BROWSE_AREAS, EXERCISES, byId } from '../engine/exercises.js';
 import { weekdayName } from '../engine/goals.js';
 import { todayIso, weekdayOf } from '../engine/time.js';
 import { mondayOf, weekDates } from '../engine/weekplan.js';
@@ -19,14 +18,14 @@ const AREA_SHORT = {
     cardio: '氧'
 };
 const AREA_TONE = {
-    chest: ['#ffe9e3', '#ffb7a4'],
-    back: ['#e8efff', '#a9c4ff'],
-    shoulder: ['#fff3d9', '#ffd27d'],
-    arm: ['#f2e9ff', '#c9aaff'],
-    leg: ['#e6f7ee', '#9bdcb8'],
-    glute: ['#ffeaf3', '#f6b0cc'],
-    core: ['#eef1f5', '#c8d0dd'],
-    cardio: ['#e6f8fa', '#96dfe7']
+    chest: ['#f3e3d6', '#dfc2a8'],
+    back: ['#e9e4d8', '#c9c0ac'],
+    shoulder: ['#f6ead0', '#e2cea0'],
+    arm: ['#f0e6da', '#d8c6b0'],
+    leg: ['#e6e8dd', '#c2c9b4'],
+    glute: ['#f2e3df', '#dcc0b8'],
+    core: ['#ede9e1', '#cfc8bb'],
+    cardio: ['#e4e8e6', '#bcc9c4']
 };
 const TAG_OF_KIND = {
     main: ['主项', 'main'],
@@ -285,23 +284,11 @@ function FreeHero({ onStart }) {
     </section>);
 }
 
-function FreeMode({ profile, logs, favorites, picked, onTogglePick, onStartDirect, onGoMoves }) {
-    const [query, setQuery] = useState('');
-    const [area, setArea] = useState('all');
-    const [showAll, setShowAll] = useState(false);
-    const home = isHomeMode(profile);
+function FreeMode({ logs, favorites, picked, onTogglePick, onStartDirect, onGoMoves }) {
     const quick = useMemo(() => quickExercises(logs, favorites), [logs, favorites]);
     const recent = useMemo(() => recentExercises(logs, 8), [logs]);
     const title = recent.length ? '经常练的动作' : favorites.length ? '收藏的动作' : '推荐动作';
     const subtitle = recent.length ? '最近练过的，点一下加入今天' : favorites.length ? '你收藏的动作，点一下加入今天' : '从全身复合动作开始，比较不容易白练';
-
-    const tabs = [{ key: 'all', label: '全部' }, ...BROWSE_AREAS.map((a) => ({ key: a.key, label: a.title.replace('训练', '') }))];
-    const list = useMemo(() => {
-        const q = query.trim();
-        const hit = (ex) => !q || `${ex.name} ${ex.muscles.join('')} ${ex.equipment.join('')}`.includes(q);
-        return EXERCISES.filter((ex) => (area === 'all' || areaOf(ex) === area) && hit(ex));
-    }, [query, area]);
-    const shown = query.trim() ? list.slice(0, 40) : list.slice(0, showAll ? 200 : 14);
 
     return (<div className="free-mode">
       <FreeHero onStart={onStartDirect}/>
@@ -323,48 +310,6 @@ function FreeMode({ profile, logs, favorites, picked, onTogglePick, onStartDirec
       </div>) : null}
 
       <MoveCarousel title={title} subtitle={subtitle} items={quick} picked={picked} onToggle={onTogglePick} onGoMoves={onGoMoves}/>
-
-      <section className="home-section library">
-        <div className="section-heading">
-          <div>
-            <h2>动作库</h2>
-            <p>按部位找，点一下加入今天</p>
-          </div>
-          <span className="lib-total num">{EXERCISES.length} 个</span>
-        </div>
-        <div className="lib-search">
-          <Icon name="search" size={18}/>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜动作、肌肉或器械" aria-label="搜索动作"/>
-          {query ? <button type="button" className="lib-clear" aria-label="清空搜索" onClick={() => setQuery('')}>×</button> : null}
-        </div>
-        <div className="lib-tabs" role="tablist" aria-label="动作部位">
-          {tabs.map((t) => (<button key={t.key} type="button" role="tab" aria-selected={area === t.key} className={area === t.key ? 'on' : ''} onClick={() => { setArea(t.key); setShowAll(false); }}>
-            {t.label}
-          </button>))}
-        </div>
-        <div className="lib-list">
-          {shown.map((ex) => {
-              const usable = fitsEquipment(ex, home);
-              const on = picked.includes(ex.id);
-              return (<button key={ex.id} type="button" className={`lib-row${on ? ' on' : ''}${usable ? '' : ' off'}`} disabled={!usable} aria-pressed={on} onClick={() => onTogglePick(ex.id)}>
-                <MoveThumb ex={ex}/>
-                <span className="lib-main">
-                  <span className="lib-name">
-                    {ex.name}
-                    {favorites.includes(ex.id) ? <Icon name="heart" size={12} className="lib-heart"/> : null}
-                  </span>
-                  <span className="lib-sub">{ex.muscles.slice(0, 2).join(' · ')} · {ex.equipment.join(' / ')}{usable ? '' : ' · 器械条件不符'}</span>
-                </span>
-                <span className="lib-dose num">{doseText(ex)}</span>
-                <span className={`lib-add${on ? ' on' : ''}`}>{on ? <Icon name="check" size={15}/> : <Icon name="plus" size={15}/>}</span>
-              </button>);
-          })}
-          {!list.length ? <div className="lib-empty">没搜到这个动作，换个词试试。</div> : null}
-        </div>
-        {!query.trim() && list.length > shown.length && !showAll ? (<button type="button" className="lib-more" onClick={() => setShowAll(true)}>
-          展开全部 {list.length} 个动作 <Icon name="chevron" size={14}/>
-        </button>) : null}
-      </section>
     </div>);
 }
 
@@ -428,7 +373,7 @@ export default function TrainingPage({
     const ctaCount = startFree ? picked.length : sheet ? shownSlots.filter((x) => x.setPlan.length > 0).length : picked.length;
     const ctaSets = shownSlots.reduce((n, x) => n + x.setPlan.length, 0);
 
-    return (<div className={`training-home${sticky ? ' has-sticky' : ''}`}>
+    return (<div className={`training-home theme-obsidian${sticky ? ' has-sticky' : ''}`}>
       <ModeTabs mode={mode} onChange={setMode}/>
 
       <div className="train-panel" key={mode}>
@@ -445,7 +390,7 @@ export default function TrainingPage({
               先练起来也可以：生成的计划随时能在「改计划」里重排。
             </div>
           </>)}
-        </>) : (<FreeMode profile={profile} logs={logs} favorites={favorites} picked={picked} onTogglePick={onTogglePick} onStartDirect={onStartDirect} onGoMoves={onGoMoves}/>)}
+        </>) : (<FreeMode logs={logs} favorites={favorites} picked={picked} onTogglePick={onTogglePick} onStartDirect={onStartDirect} onGoMoves={onGoMoves}/>)}
       </div>
 
       {sticky ? (<div className="cta-dock">

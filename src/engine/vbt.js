@@ -1,6 +1,7 @@
 // 摄像头 VBT：用姿态关键点近似杠铃（双手腕中点）的位移与速度，
 // 同时给出髋/膝/躯干角度、逐次速度、速度损失与组间间隔。
 // 全部是纯函数，便于单独校验；精度依赖拍摄角度，属于估算值。
+import { LIMITS } from './formEvidence.js';
 
 // 速度损失的停组阈值：15% 提示临近收组，25% 建议结束这一组。
 // 这里和 formCheck 的建议共用同一组数字，避免两处各写一遍。
@@ -20,6 +21,10 @@ export const POSE = {
   R_KNEE: 26,
   L_ANKLE: 27,
   R_ANKLE: 28,
+  L_HEEL: 29,
+  R_HEEL: 30,
+  L_FOOT: 31,
+  R_FOOT: 32,
 };
 
 // 画骨架用的连线（肩、髋、膝、踝、双腕）
@@ -48,7 +53,7 @@ function mid(a, b) {
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, visibility: Math.min(a.visibility ?? 1, b.visibility ?? 1) };
 }
 
-function angleAt(a, b, c) {
+export function angleAt(a, b, c) {
   const abx = a.x - b.x;
   const aby = a.y - b.y;
   const cbx = c.x - b.x;
@@ -58,6 +63,56 @@ function angleAt(a, b, c) {
   if (!norm) return null;
   const cos = Math.max(-1, Math.min(1, dot / norm));
   return (Math.acos(cos) * 180) / Math.PI;
+}
+
+/** 上臂（肩→肘）偏离竖直方向的角度：弯举时上臂应该基本竖直 */
+export function verticalDeviation(from, to) {
+  if (!usable(from) || !usable(to)) return null;
+  return (Math.atan2(Math.abs(to.x - from.x), Math.abs(to.y - from.y)) * 180) / Math.PI;
+}
+
+/** 膝盖超过脚尖的像素数：沿脚背方向投影，大于 0 表示膝盖在脚尖前面 */
+export function kneeAheadPx(knee, ankle, toe) {
+  if (!usable(knee) || !usable(ankle) || !usable(toe)) return null;
+  const fx = toe.x - ankle.x;
+  const fy = toe.y - ankle.y;
+  const len = Math.hypot(fx, fy);
+  if (!len) return null;
+  const forward = ((knee.x - ankle.x) * fx + (knee.y - ankle.y) * fy) / len;
+  return { aheadPx: forward - len, footPx: len };
+}
+
+/** 平板支撑：肩-髋-踝的直线角，以及髋部相对这条线的上下偏移（像素） */
+export function plankLine(landmarks) {
+  if (!landmarks) return null;
+  const sides = [
+    [POSE.L_SHOULDER, POSE.L_HIP, POSE.L_ANKLE],
+    [POSE.R_SHOULDER, POSE.R_HIP, POSE.R_ANKLE],
+  ];
+  let best = null;
+  for (const [shoulderIndex, hipIndex, ankleIndex] of sides) {
+    const shoulder = landmarks[shoulderIndex];
+    const hip = landmarks[hipIndex];
+    const ankle = landmarks[ankleIndex];
+    if (!usable(shoulder) || !usable(hip) || !usable(ankle)) continue;
+    const visibility = Math.min(shoulder.visibility ?? 1, hip.visibility ?? 1, ankle.visibility ?? 1);
+    if (best && visibility <= best.visibility) continue;
+    const angle = angleAt(shoulder, hip, ankle);
+    if (angle === null) continue;
+    let offsetPx = null;
+    let linePx = null;
+    const dx = ankle.x - shoulder.x;
+    const dy = ankle.y - shoulder.y;
+    linePx = Math.hypot(dx, dy);
+    if (Math.abs(dx) > 1e-6) {
+      const t = (hip.x - shoulder.x) / dx;
+      const lineY = shoulder.y + dy * t;
+      // 画面 y 向下：正值 = 髋比肩踝连线低（塌腰），负值 = 高（撅臀）
+      offsetPx = hip.y - lineY;
+    }
+    best = { angle, offsetPx, linePx, visibility };
+  }
+  return best;
 }
 
 /** 髋角（肩-髋-膝）、膝角（髋-膝-踝）、躯干前倾（髋→肩 与竖直向上夹角） */
@@ -298,6 +353,8 @@ export function analyzeFrames(frames, { heightCm } = {}) {
   const torsos = numbers('torso');
   const kneeAngles = numbers('knee');
   const hipAngles = numbers('hip');
+  const upperArms = numbers('upperArm');
+  const elbowMins = numbers('elbowMin');
   const drifts = reps.map((rep) => rep.driftCm).filter((value) => Number.isFinite(value));
   const amps = reps.map((rep) => rep.ampCm).filter((value) => Number.isFinite(value));
   const durations = reps.map((rep) => rep.durMs).filter((value) => Number.isFinite(value));
@@ -309,6 +366,30 @@ export function analyzeFrames(frames, { heightCm } = {}) {
   const tempoCv = tempoAvgMs && durations.length >= 2
     ? Math.round((Math.sqrt(durations.reduce((sum, value) => sum + (value - tempoAvgMs) ** 2, 0) / durations.length) / tempoAvgMs) * 100) / 100
     : null;
+
+  // 深蹲：脚距/肩宽、膝距/脚距；弯举：上臂偏移与顶端肘角；弓步：前膝最低角与膝过脚尖
+  const feetRatios = clean
+    .filter((frame) => Number.isFinite(frame.shoulderDist) && frame.shoulderDist > 0 && Number.isFinite(frame.ankleDist))
+    .map((frame) => frame.ankleDist / frame.shoulderDist);
+  const bottomFrames = reps.map((rep) => clean.find((frame) => Math.round(frame.t - clean[0].t) >= rep.bottomMs)).filter(Boolean);
+  const kneeRatios = bottomFrames
+    .filter((frame) => Number.isFinite(frame.ankleDist) && frame.ankleDist > 0 && Number.isFinite(frame.kneeDist))
+    .map((frame) => frame.kneeDist / frame.ankleDist);
+  const frontKnees = bottomFrames
+    .map((frame) => [frame.kneeL, frame.kneeR].filter((value) => Number.isFinite(value)))
+    .filter((values) => values.length)
+    .map((values) => Math.min(...values));
+  const frontKneeAhead = bottomFrames
+    .map((frame) => {
+      if (!scaleCmPerPx) return null;
+      const left = Number.isFinite(frame.kneeL) ? frame.kneeL : null;
+      const right = Number.isFinite(frame.kneeR) ? frame.kneeR : null;
+      const useLeft = left !== null && (right === null || left <= right);
+      const aheadPx = useLeft ? frame.kneeAheadL : frame.kneeAheadR;
+      if (!Number.isFinite(aheadPx)) return null;
+      return aheadPx * scaleCmPerPx * 100;
+    })
+    .filter((value) => value !== null);
 
   const form = {
     kneeAsymMax: asym.length ? Math.round(Math.max(...asym)) : null,
@@ -327,6 +408,12 @@ export function analyzeFrames(frames, { heightCm } = {}) {
     kneeR: kneeR.length ? Math.round(percentile(kneeR, 0.5)) : null,
     wristLY: wristL.length ? Math.round(percentile(wristL, 0.5)) : null,
     wristRY: wristR.length ? Math.round(percentile(wristR, 0.5)) : null,
+    feetWidthRatio: feetRatios.length ? Math.round(percentile(feetRatios, 0.5) * 100) / 100 : null,
+    kneeWidthRatio: kneeRatios.length ? Math.round(percentile(kneeRatios, 0.5) * 100) / 100 : null,
+    curlUpperArmMax: upperArms.length ? Math.round(Math.max(...upperArms)) : null,
+    curlElbowMin: elbowMins.length ? Math.round(percentile(elbowMins, 0.1)) : null,
+    lungeKneeAngle: frontKnees.length ? Math.round(percentile(frontKnees, 0.5)) : null,
+    kneeOverToeCm: frontKneeAhead.length ? Math.round(Math.max(...frontKneeAhead) * 10) / 10 : null,
   };
 
   // 最深膝角取全程 5 分位：比单帧最小值稳，面板和文字建议都读这一个数
@@ -342,6 +429,70 @@ export function analyzeFrames(frames, { heightCm } = {}) {
     scaleCmPerPx: scaleCmPerPx ? Math.round(scaleCmPerPx * 1000) / 1000 : null,
     bodyPx: Math.round(bodyPx),
     form,
+  };
+}
+
+/**
+ * 平板支撑：不数次数，统计保持时间、身体直线角和髋部偏移。
+ * frame: { t, plankAngle, hipOffsetPx, linePx }
+ */
+export function analyzeHold(frames) {
+  const empty = {
+    holdSec: 0,
+    longestSec: 0,
+    angle: null,
+    offsetPct: null,
+    sagPct: null,
+    pikePct: null,
+    validFrames: 0,
+  };
+  if (!Array.isArray(frames)) return empty;
+  const rows = frames.filter((frame) => Number.isFinite(frame.plankAngle));
+  if (!rows.length) return empty;
+
+  let total = 0;
+  let longest = 0;
+  let run = 0;
+  let previous = null;
+  const angles = [];
+  const offsets = [];
+  let sagFrames = 0;
+  let pikeFrames = 0;
+
+  for (const frame of rows) {
+    const dt = previous === null ? 0 : Math.min(1, Math.max(0, (frame.t - previous) / 1000));
+    const valid = frame.plankAngle >= 150;
+    if (valid) {
+      total += dt;
+      run += dt;
+      longest = Math.max(longest, run);
+      angles.push(frame.plankAngle);
+      if (Number.isFinite(frame.hipOffsetPx) && Number.isFinite(frame.linePx) && frame.linePx > 0) {
+        const pct = (frame.hipOffsetPx / frame.linePx) * 100;
+        offsets.push(pct);
+        if (pct > LIMITS.plankOffsetPct) sagFrames += 1;
+        else if (pct < -LIMITS.plankOffsetPct) pikeFrames += 1;
+      }
+    } else {
+      run = 0;
+    }
+    previous = frame.t;
+  }
+
+  const median = (values) => {
+    if (!values.length) return null;
+    const sorted = values.slice().sort((a, b) => a - b);
+    return sorted[Math.floor((sorted.length - 1) / 2)];
+  };
+
+  return {
+    holdSec: Math.round(total * 10) / 10,
+    longestSec: Math.round(longest * 10) / 10,
+    angle: angles.length ? Math.round(median(angles)) : null,
+    offsetPct: offsets.length ? Math.round(median(offsets) * 10) / 10 : null,
+    sagPct: offsets.length ? Math.round((sagFrames / offsets.length) * 100) : null,
+    pikePct: offsets.length ? Math.round((pikeFrames / offsets.length) * 100) : null,
+    validFrames: angles.length,
   };
 }
 

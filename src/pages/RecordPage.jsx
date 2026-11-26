@@ -5,8 +5,13 @@ import { AREA_OPTIONS } from '../engine/areas.js';
 import { byId } from '../engine/exercises.js';
 import EffortSlider from '../components/EffortSlider.jsx';
 import { StackedMetadata } from '../components/标签叠放/StackedMetadata';
+import { Pager } from '../components/ui.jsx';
 import SeasonBackdrop, { seasonOfMonth } from './SeasonBackdrop.jsx';
 import './logbook.css';
+
+/** 单日动作超过 6 个才开始分页，每页 5 个（5 个以内保持整列展示） */
+const PAGE_SIZE = 5;
+const PAGE_THRESHOLD = 6;
 
 /**
  * ?demo=1 时用假数据演示「背部 / 手臂」按部位分组。
@@ -42,15 +47,15 @@ const DEMO_ENTRY = {
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const PART_ORDER = [...AREA_OPTIONS, '有氧', '其他'];
 const PART_META = {
-    胸: { label: '胸部', emoji: '💪', short: '胸', bg: '#fdecef', ink: '#b32c45' },
-    背: { label: '背部', emoji: '💪', short: '背', bg: '#e9f0ff', ink: '#315bb5' },
-    肩: { label: '肩部', emoji: '🏋️', short: '肩', bg: '#f0ebff', ink: '#6541b8' },
-    手臂: { label: '手臂', emoji: '🦾', short: '臂', bg: '#fff2df', ink: '#a66112' },
-    腿: { label: '腿部', emoji: '🦵', short: '腿', bg: '#e8f7ed', ink: '#247348' },
-    臀: { label: '臀部', emoji: '🍑', short: '臀', bg: '#fff0f4', ink: '#b33c67' },
-    核心: { label: '核心', emoji: '🎯', short: '核', bg: '#fbf5d9', ink: '#8a6a10' },
-    有氧: { label: '有氧', emoji: '🔥', short: '氧', bg: '#fdecef', ink: '#b32c45' },
-    其他: { label: '其他', emoji: '✨', short: '其', bg: '#f1f2f5', ink: '#6b7280' }
+    胸: { label: '胸部', emoji: '💪', short: '胸', bg: '#f6eddb', ink: '#8a6423' },
+    背: { label: '背部', emoji: '💪', short: '背', bg: '#e9e4d8', ink: '#5e6b62' },
+    肩: { label: '肩部', emoji: '🏋️', short: '肩', bg: '#efe4d2', ink: '#7a5a1e' },
+    手臂: { label: '手臂', emoji: '🦾', short: '臂', bg: '#f0e6da', ink: '#6f5b4a' },
+    腿: { label: '腿部', emoji: '🦵', short: '腿', bg: '#e6e8dd', ink: '#5f6b4f' },
+    臀: { label: '臀部', emoji: '🍑', short: '臀', bg: '#f2e3df', ink: '#8a5a4a' },
+    核心: { label: '核心', emoji: '🎯', short: '核', bg: '#ede9e1', ink: '#6f675a' },
+    有氧: { label: '有氧', emoji: '🔥', short: '氧', bg: '#e4e8e6', ink: '#4f625e' },
+    其他: { label: '其他', emoji: '✨', short: '其', bg: '#f1eadd', ink: '#6f675a' }
 };
 const metaOf = (part) => PART_META[part] ?? PART_META.其他;
 const canonicalPart = (part) => {
@@ -340,6 +345,17 @@ export default function RecordPage({ sheets, logs, activities, recPick, onStartP
     const actions = useMemo(() => actionsOf(entry, demoActions), [entry, demoActions]);
     const [expandedRow, setExpandedRow] = useState(-1);
     useEffect(() => { setExpandedRow(-1); }, [sel]);
+    // 单日动作超过 6 个才分页，每页 5 个；页码只换展示，记录本身一直在 state 里
+    const [page, setPage] = useState(1);
+    const detailRef = useRef(null);
+    useEffect(() => { setPage(1); }, [sel]);
+    // 宽屏把三枚胶囊摊开显示完整数值；窄屏仍保留叠放，优先给动作名留位置
+    const [wideLayout, setWideLayout] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 768);
+    useEffect(() => {
+        const onResize = () => setWideLayout(window.innerWidth >= 768);
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
+    }, []);
     /** 叠放标签的一行 = 一个动作：重量 / 组数×次数 / RPE */
     const stackedItems = useMemo(() => {
         if (!entry)
@@ -357,8 +373,8 @@ export default function RecordPage({ sheets, logs, activities, recPick, onStartP
                 return {
                     title: action.title,
                     priority: weights.length ? `${Math.max(...weights)}${unit}` : '自重',
-                    date: reps ? `${sets}×${reps}` : `${sets} 组`,
-                    assignee: rpes.length ? `RPE ${Math.max(...rpes)}` : 'RPE —'
+                    date: reps ? `${sets}组×${reps}次` : `${sets} 组`,
+                    assignee: rpes.length ? `强度 ${Math.max(...rpes)}` : '强度 —'
                 };
             }
             const act = entry.activities.find((a) => a.id === action.actId);
@@ -367,22 +383,39 @@ export default function RecordPage({ sheets, logs, activities, recPick, onStartP
                 title: action.title,
                 priority: minutes > 0 ? `${minutes} 分钟` : '手动',
                 date: (act?.parts ?? []).join('/') || '—',
-                assignee: act?.feel ? `RPE ${act.feel}` : 'RPE —'
+                assignee: act?.feel ? `强度 ${act.feel}` : '强度 —'
             };
         });
     }, [actions, entry, logs, sel]);
     const rowHeight = typeof window !== 'undefined' && window.innerWidth < 600 ? 64 : 80;
-    const stackedHeight = Math.max(180, stackedItems.length * rowHeight + 96);
-    const handleExpandRow = useCallback((index) => setExpandedRow(index), []);
+    const totalActions = stackedItems.length;
+    const paged = totalActions > PAGE_THRESHOLD;
+    const pageCount = paged ? Math.ceil(totalActions / PAGE_SIZE) : 1;
+    const currentPage = Math.min(page, pageCount);
+    const pageStart = paged ? (currentPage - 1) * PAGE_SIZE : 0;
+    // 必须稳定引用：每次 render 新数组会让叠放组件整列重建，翻页和悬停都会卡
+    const visibleItems = useMemo(
+        () => (paged ? stackedItems.slice(pageStart, pageStart + PAGE_SIZE) : stackedItems),
+        [paged, stackedItems, pageStart]
+    );
+    const stackedHeight = Math.max(180, visibleItems.length * rowHeight + 96);
+    const handleExpandRow = useCallback((index) => setExpandedRow(index < 0 ? -1 : index + pageStart), [pageStart]);
     // 注意：不要把 expanded 回传给组件。回传会让组件的 update() 重建整列 DOM，
     // 展开动画每帧都在重建，就会「卡一下」。展开状态只在 React 这边用来显示删除按钮。
     const stackedOptions = useMemo(() => ({
-        heading: `${dayLabel(sel)} · ${stackedItems.length} 个动作`,
-        items: stackedItems,
+        heading: `${dayLabel(sel)} · ${totalActions} 个动作`,
+        items: visibleItems,
         theme: 'light',
+        spread: wideLayout,
         height: stackedHeight,
         onExpandChange: handleExpandRow
-    }), [stackedItems, stackedHeight, sel, handleExpandRow]);
+    }), [visibleItems, totalActions, stackedHeight, sel, handleExpandRow, wideLayout]);
+    const goPage = (next) => {
+        setPage(Math.max(1, Math.min(pageCount, next)));
+        detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    // 展开的那一行必须落在当前页里，翻页之后删除按钮不能指向看不见的动作
+    const expandedInPage = expandedRow >= pageStart && expandedRow < pageStart + visibleItems.length;
     const dateName = entry?.dayName ?? weekdayOfIso(sel);
     const onlyRecord = Boolean(entry && (entry.demo || (!entry.setCount && entry.activities.length > 0)));
     const isThisMonth = view === today.slice(0, 7);
@@ -432,6 +465,9 @@ export default function RecordPage({ sheets, logs, activities, recPick, onStartP
             <span className="rec-season">{season.label}</span>
           </div>
           <div className="rec-cal-tools">
+            <button type="button" className="rec-trends-pill" onClick={onOpenTrends}>
+              <span aria-hidden="true">↗</span> 趋势
+            </button>
             <button type="button" className="rec-cal-all" onClick={backToToday} disabled={isThisMonth}>今天</button>
             <button type="button" className="rec-cal-arrow" onClick={() => shiftMonth(-1)} aria-label="上个月">‹</button>
             <button type="button" className="rec-cal-arrow" onClick={() => shiftMonth(1)} disabled={isThisMonth} aria-label="下个月">›</button>
@@ -453,7 +489,7 @@ export default function RecordPage({ sheets, logs, activities, recPick, onStartP
                       const m = metaOf(p);
                       return <i key={p} className="rec-day-tag" style={{ background: m.bg, color: m.ink }}>{m.short}</i>;
                   })}
-                  {!tags.length && s.cardioMin ? <i className="rec-day-tag" style={{ background: '#fdecef', color: '#b32c45' }}>氧</i> : null}
+                  {!tags.length && s.cardioMin ? <i className="rec-day-tag" style={{ background: '#e4e8e6', color: '#4f625e' }}>氧</i> : null}
                   {!tags.length && !s.cardioMin && s.tone === 'done' ? <i className="rec-day-dot"/> : null}
                 </span>
               </button>);
@@ -462,30 +498,31 @@ export default function RecordPage({ sheets, logs, activities, recPick, onStartP
       </section>
       </div>
 
-      <button type="button" className="rec-trends-entry" onClick={onOpenTrends}>
-        <span className="rec-trends-badge" aria-hidden="true">↗</span>
-        <span className="rec-trends-text">
-          <b>趋势与周报</b>
-          <small>容量、力量、体重、饮食，按周看趋势</small>
-        </span>
-        <span className="rec-trends-arrow" aria-hidden="true">›</span>
-      </button>
-
-      <section className="rec-detail">
+      <section className="rec-detail" ref={detailRef}>
         <div className="rec-detail-head">
           <h2>{dayLabel(sel)} <span>{dateName}</span></h2>
           {entry && actions.length ? <span className="rec-detail-tag">{onlyRecord ? '仅记录' : '训练'}</span> : null}
         </div>
         {entry && actions.length ? (<>
+          <p className="rec-stacked-legend">
+            重量 · 组数×次数 · 强度（主观用力 1–10，强度 8 ≈ 还能多做 2 次）
+          </p>
           <StackedMetadata
             className="rec-stacked"
             options={stackedOptions}/>
-          {expandedRow >= 0 && actions[expandedRow] ? (<button type="button" className="rec-stacked-del" onClick={() => {
+          {expandedInPage && expandedRow >= 0 && actions[expandedRow] ? (<button type="button" className="rec-stacked-del" onClick={() => {
                 removeAction(actions[expandedRow]);
                 setExpandedRow(-1);
             }}>
               删除「{actions[expandedRow].title}」
-            </button>) : (<p className="rec-stacked-hint">点一行，展开重量 / 组数 / RPE</p>)}
+            </button>) : (<p className="rec-stacked-hint">点一行，展开重量 / 组数 / 强度</p>)}
+          {paged ? (<Pager
+              total={totalActions}
+              page={currentPage}
+              pageSize={PAGE_SIZE}
+              onPage={goPage}
+              numbers
+              label="动作分页"/>) : null}
         </>) : <EmptyDay/>}
       </section>
 

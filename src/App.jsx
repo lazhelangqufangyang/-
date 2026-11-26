@@ -17,13 +17,20 @@ import TrendsPage from './pages/TrendsPage.jsx';
 import DietPage from './pages/DietPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
 import ProfilePage from './pages/ProfilePage';
 import MovesPage from './pages/MovesPage';
 import PickPage from './pages/PickPage.jsx';
 import PlanPage from './pages/PlanPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
-import { pickUpTokenFromHash, sessionToken } from './api/account.js';
+import { pickUpTokenFromHash, readSession, sessionToken, setSessionToken } from './api/account.js';
+import { seedDemoIfRequested } from './demo/seedDemo.js';
 import { weekdayName } from './engine/goals.js';
+
+// 开发环境：地址带 ?__demo=1 时先灌一份演示数据，再正常读存档
+if (import.meta.env.DEV)
+    seedDemoIfRequested();
+
 const NAV_TABS = [
     { href: '#/train', label: '运动', ico: 'dumbbell' },
     { href: '#/moves', label: '动作', ico: 'zeus' },
@@ -39,6 +46,8 @@ const TAB_HREFS = NAV_TABS.map((t) => t.href);
 function tabOfRoute(r) {
     if (r === 'settings' || String(r).startsWith('settings/'))
         return '#/settings';
+    if (r === 'diet' || String(r).startsWith('diet/'))
+        return '#/diet';
     return TAB_HREFS.find((h) => h === `#/${r}`) ?? '';
 }
 /** 底部导航的图形标：stroke 走 currentColor，选中态跟着变红 */
@@ -74,8 +83,12 @@ function TabIco({ name }) {
 }
 /** 可以路由到的第一级；session、pick、plan 和 setup 不在底部导航里 */
 const ROUTES = ['train', 'moves', 'log', 'diet', 'settings', 'session', 'pick', 'plan', 'trends'];
+/** 不登录也能进的页面：登录、首次改密和管理端自己的登录入口 */
+const GUEST_ROUTES = ['login', 'change-password', 'admin'];
 /** 设置里的模块，每个都是一个子页面 */
 const SETTINGS_MODULES = ['profile', 'account', 'data', 'safety'];
+/** 饮食里的四个视图，各自是一条子页面地址 */
+const DIET_MODULES = ['today', 'food', 'week', 'history'];
 const TITLES = {
     train: '训练',
     moves: '动作库',
@@ -95,9 +108,12 @@ function normalize(hash, onboarded) {
     // 管理端独立入口：不要求用户登录/建档，也不进底部导航
     if (head === 'admin')
         return 'admin';
-    // 登录页同样不要求先建档：新设备上也能直接把账号登进来
+    // 登录页、首次改密页同样不要求先建档：新设备上也能直接把账号登进来
     if (head === 'login')
         return 'login';
+    // 首次登录强制改密：登录成功后被标记的账号先落到这里
+    if (head === 'change-password')
+        return 'change-password';
     if (!onboarded)
         return 'welcome';
     // 老的「今天」「周框架」两个标签合成一个「运动」，「档案」搬进设置，「问」这一页整个删了
@@ -109,11 +125,25 @@ function normalize(hash, onboarded) {
         const sub = segs[1] ?? '';
         return SETTINGS_MODULES.includes(sub) ? `settings/${sub}` : 'settings';
     }
+    if (head === 'diet') {
+        const sub = segs[1] ?? '';
+        return DIET_MODULES.includes(sub) ? `diet/${sub}` : 'diet';
+    }
     return ROUTES.includes(head) ? head : 'train';
 }
 export default function App() {
-    // 开发控制台会带 ?__dev=：直接进应用，不用每次再点一次开屏
-    const [splash, setSplash] = useState(() => !isAdminHash() && !(import.meta.env.DEV && new URLSearchParams(window.location.search).has('__dev')));
+    // 开屏只在需要的时候放：管理端、登录页、首次改密页都直接进目标页
+    const [splash, setSplash] = useState(() => {
+        if (isAdminHash())
+            return false;
+        // 直接打开登录/改密地址时不放开场，手机和桌面都一样
+        if (/^#\/(login|change-password)\b/.test(window.location.hash))
+            return false;
+        if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('__dev'))
+            return false;
+        // 其余情况（含桌面端未登录）都先走两秒开场，再落到登录页或运动页
+        return true;
+    });
     // 直接打开 #/admin 时不放用户开屏；从别处跳到管理端时也把开屏收掉
     useEffect(() => {
         const onHash = () => {
@@ -131,7 +161,7 @@ export default function App() {
 function isAdminHash() {
     return /^#\/admin(\/|$)/.test(window.location.hash || '');
 }
-/** 桌面左侧导航：只在 ≥1024px 出现，手机上仍走底部 Tab */
+/** 桌面左侧导航：只在 ≥900px 出现，手机上仍走底部 Tab */
 function DesktopSide({ tab, isLoggedIn, onGo, onLogin }) {
     return (<aside className="desktop-side" aria-label="桌面导航">
       <div className="side-brand">
@@ -171,16 +201,24 @@ function AppInner() {
     const entered = state.onboardingDone || isLoggedIn;
     const [route, setRoute] = useState(() => {
         const next = normalize(window.location.hash, entered);
-        // 桌面第一次打开、既没建档也没登录时，先停在登录页；手机上仍从欢迎页开始
-        const desktop = typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches;
-        return !entered && desktop ? 'login' : next;
+        // 没登录就先把人挡在登录页：管理员和登录/改密页本身除外
+        if (!isLoggedIn && !GUEST_ROUTES.includes(next)) {
+            history.replaceState(null, '', '#/login');
+            return 'login';
+        }
+        return next;
     });
     const tabRef = useRef(tabOfRoute(route));
     /** 记一条运动时，动作要去「动作」页挑；这里存着还没提交的那一条 */
     const [recPick, setRecPick] = useState(null);
     useEffect(() => {
         const onHash = () => {
-            const next = normalize(window.location.hash, state.onboardingDone || isLoggedIn);
+            let next = normalize(window.location.hash, state.onboardingDone || isLoggedIn);
+            // 令牌没了还想去训练页：直接改回登录页，别把应用界面露出来
+            if (!sessionToken() && !GUEST_ROUTES.includes(next)) {
+                history.replaceState(null, '', '#/login');
+                next = 'login';
+            }
             const tab = tabOfRoute(next);
             if (tab)
                 tabRef.current = tab;
@@ -205,6 +243,9 @@ function AppInner() {
         saveState(state);
     }, [state]);
     const go = useCallback((href) => {
+        // 没有令牌时只放行登录/改密/管理端，其余地址一律回登录页
+        if (!sessionToken() && !GUEST_ROUTES.includes(normalize(href, true)))
+            href = '#/login';
         const tab = TAB_HREFS.includes(href) ? href : '';
         // 只有跨板块才留一条历史，板块内部怎么跳都改写当前这条：手机的返回键按一下就是上一个板块
         if (tab && tab !== tabRef.current) window.location.hash = href;
@@ -213,6 +254,30 @@ function AppInner() {
             tabRef.current = tab;
         setRoute(normalize(href, true));
     }, []);
+    // 带着「首次改密」标记的会话刷新页面、换设备进来：也直接落到改密页
+    useEffect(() => {
+        if (!isLoggedIn)
+            return;
+        if (/^#\/(admin|login|change-password)\b/.test(window.location.hash))
+            return;
+        let cancelled = false;
+        readSession()
+            .then((s) => {
+            if (!cancelled && s?.mustChangePassword)
+                go('#/change-password');
+        })
+            .catch((e) => {
+            // 令牌过期或已失效：清掉本机令牌，回到登录页
+            if (cancelled || e?.status !== 401)
+                return;
+            setSessionToken(null);
+            setIsLoggedIn(false);
+            go('#/login');
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [isLoggedIn, go]);
     const today = todayIso();
     const sheet = useMemo(() => state.sheets.find((s) => s.date === today) ?? null, [state.sheets, today]);
     // 自选动作只管一天：昨天点的不会跑到今天来
@@ -489,8 +554,11 @@ function AppInner() {
         clearRecPick();
     }, [addActivity, clearRecPick]);
     const handleLogout = useCallback(() => {
+        setSessionToken(null);
         setIsLoggedIn(false);
-    }, []);
+        // 退出后统一回登录页：应用里的任何页面都不允许未登录停留
+        go('#/login');
+    }, [go]);
     const removeActivity = useCallback((id) => {
         setState((s) => ({ ...s, activityLogs: s.activityLogs.filter((x) => x.id !== id) }));
     }, []);
@@ -537,9 +605,16 @@ function AppInner() {
     }
     // 独立登录页：整屏，不套底部导航；登录成功后回运动页
     if (route === 'login') {
-        return (<LoginPage onBack={() => go('#/train')} onLoggedIn={() => {
+        return (<LoginPage onLoggedIn={() => {
                 setIsLoggedIn(true);
                 go('#/train');
+            }}/>);
+    }
+    // 首次登录强制改密：整屏独立，改完才回运动页
+    if (route === 'change-password') {
+        return (<ChangePasswordPage onDone={() => go('#/train')} onLogout={() => {
+                setIsLoggedIn(false);
+                go('#/login');
             }}/>);
     }
     // 「我的档案」搬进设置了，但它本身是整屏的分步表单，跟训练执行页一样不套底部导航
@@ -555,13 +630,13 @@ function AppInner() {
     }
     const tab = route.split('/')[0];
     const isTrain = tab === 'train';
-    const isBarePage = route === 'log' || route === 'settings' || route === 'moves';
+    const isBarePage = route === 'log' || route === 'settings' || route === 'moves' || route === 'diet' || route.startsWith('diet/');
     const fullPage = route === 'trends' || route === 'session' || route === 'pick' || route === 'plan';
     const weekNo = state.framework
         ? Math.min(state.framework.weeksTotal, Math.floor((Date.now() - new Date(`${state.framework.startDate}T00:00:00`).getTime()) / 86400000 / 7) + 1)
         : null;
     return (<div className={`app${fullPage ? '' : ' app-shell'}`}>
-      {route === 'trends' ? (<TrendsPage state={state} onBack={() => go('#/log')} onSaveMeasure={saveMeasure}/>) : route === 'session' ? (<SessionPage sheet={sheet} profile={state.profile} settings={state.settings} logs={state.setLogs} onSwap={swap} onSkip={toggleSkip} onAddSet={addSet} onCutSet={cutSet} onDropSet={dropSet} onAddLogs={addLogs} onExit={() => go('#/train')} onGoPick={openPick}/>) : route === 'pick' ? (<PickPage profile={state.profile} picked={pickedToday} favorites={state.favorites} onToggle={togglePick} onDone={() => go('#/session')}/>) : route === 'plan' ? (<PlanPage framework={state.framework} wantAreas={wantAreasOf(sheet?.input ?? { totalMinutes: null, wantArea: null })} todayFocus={state.weekPlan?.days?.[today]?.focus ?? sheet?.focus ?? ''} free={sheet?.input.free ?? false} onBack={() => go('#/train')} onGenerate={overrideToday}/>) : (<>
+      {route === 'trends' ? (<TrendsPage state={state} onBack={() => go('#/log')} onSaveMeasure={saveMeasure}/>) : route === 'session' ? (<SessionPage sheet={sheet} profile={state.profile} settings={state.settings} logs={state.setLogs} activityLogs={state.activityLogs} sheets={state.sheets} onSwap={swap} onSkip={toggleSkip} onAddSet={addSet} onCutSet={cutSet} onDropSet={dropSet} onAddLogs={addLogs} onExit={() => go('#/train')} onGoPick={openPick}/>) : route === 'pick' ? (<PickPage profile={state.profile} picked={pickedToday} favorites={state.favorites} onToggle={togglePick} onDone={() => go('#/session')}/>) : route === 'plan' ? (<PlanPage framework={state.framework} wantAreas={wantAreasOf(sheet?.input ?? { totalMinutes: null, wantArea: null })} todayFocus={state.weekPlan?.days?.[today]?.focus ?? sheet?.focus ?? ''} free={sheet?.input.free ?? false} onBack={() => go('#/train')} onGenerate={overrideToday}/>) : (<>
           <DesktopSide tab={tab} isLoggedIn={isLoggedIn} onGo={go} onLogin={() => go('#/login')}/>
           {!isBarePage && (<header className={`topbar${isTrain ? ' train-head' : ''}`}>
             <div>
@@ -578,10 +653,10 @@ function AppInner() {
             {tab === 'train' ? (<TrainingPage profile={state.profile} sheet={sheet} weekPlan={state.weekPlan} favorites={state.favorites} logs={state.setLogs} picked={pickedToday} onSkip={toggleSkip} onReorder={reorder} onRegenerateFramework={regenerateFramework} onStart={startWorkout} onStartDirect={startDirect} onGoPlan={() => go('#/plan')} onGoSetup={() => go('#/setup')} onGoMoves={() => go('#/moves')} onTogglePick={togglePick}/>) : null}
             {tab === 'moves' ? (<MovesPage picked={pickedToday} onTogglePick={togglePick} favorites={state.favorites} onToggleFavorite={toggleFavorite} recPicked={recPick ? recPick.exIds : null} recDate={recPick?.date ?? ''} onToggleRecPick={toggleRecPick} onFinishRecPick={endRecPick}/>) : null}
             {tab === 'log' ? (<RecordPage sheets={state.sheets} logs={state.setLogs} activities={state.activityLogs} recPick={recPick} onStartPick={startRecPick} onToggleRecPick={toggleRecPick} onPickDone={endRecPick} onDismissPick={clearRecPick} onAdd={addActivityFromLog} onRemove={removeActivity} onRemoveExercise={removeExercise} onGoToday={() => go('#/train')} onOpenTrends={() => go('#/trends')}/>) : null}
-            {tab === 'diet' ? (<DietPage profile={state.profile} meals={state.mealLogs} onAdd={addMeal} onRemove={removeMeal} onGoToday={() => go('#/train')} onGoProfile={() => go('#/settings/profile')}/>) : null}
+            {tab === 'diet' ? (<DietPage profile={state.profile} meals={state.mealLogs} sub={route.split('/')[1] ?? ''} onGo={go} onAdd={addMeal} onRemove={removeMeal} onGoToday={() => go('#/train')} onGoProfile={() => go('#/settings/profile')}/>) : null}
             {tab === 'settings' ? (route === 'settings'
-                ? <ProfilePage key={isLoggedIn ? 'auth' : 'guest'} isLoggedIn={isLoggedIn} onLogin={() => go('#/settings/account')} onLogout={handleLogout} onOpenModule={(module) => go(`#/settings/${module}`)} logs={state.setLogs} bodyProfile={state.profile}/>
-                : (<SettingsPage state={state} sub={route.split('/')[1]} onGo={go} onSave={saveSettings} onImport={importState}/>)) : null}
+                ? <ProfilePage key={isLoggedIn ? 'auth' : 'guest'} isLoggedIn={isLoggedIn} onLogin={() => go('#/settings/account')} onLogout={handleLogout} onOpenModule={(module) => go(`#/settings/${module}`)} logs={state.setLogs} activityLogs={state.activityLogs} sheets={state.sheets} bodyProfile={state.profile}/>
+                : (<SettingsPage state={state} sub={route.split('/')[1]} onGo={go} onSave={saveSettings} onImport={importState} onLoggedOut={handleLogout}/>)) : null}
           </main>
           <nav className="tabbar">
             {NAV_TABS.map((t) => (<button key={t.href} aria-current={tab === t.href.replace('#/', '') ? 'page' : undefined} onClick={() => { clearRecPick(); go(t.href); }}>

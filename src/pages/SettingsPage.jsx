@@ -4,6 +4,7 @@ import { apiBaseCustom, apiBaseLabel, loginBadge, readPlan, sessionToken, setApi
 import { clearCloudRecords, countLines, pullRecords, pushRecords, receiptText } from '../api/records.js';
 import AccountCard from '../components/AccountCard.jsx';
 import InstallPwa from '../components/InstallPwa.jsx';
+import { Button, Card, Field, Notice } from '../components/ui.jsx';
 /** 设置里的模块：一个模块一个按钮，点进去是一个子页面 */
 const MODULES = [
     { key: 'profile', href: '#/settings/profile', title: '我的档案', desc: '身体数据、一周练哪几天、想练成什么样；也可以不设目标自由练', ico: '☺' },
@@ -11,7 +12,7 @@ const MODULES = [
     { key: 'data', href: '#/settings/data', title: '数据与备份', desc: '导出 JSON、导入 JSON、Pro 云端整份备份和拉回、清空本机数据', ico: '≣' },
     { key: 'safety', href: '#/settings/safety', title: '安全边界', desc: '这个应用不做什么：不诊断、不冲极限、不断食', ico: '⚠' }
 ];
-export default function SettingsPage({ state, sub, onGo, onSave, onImport }) {
+export default function SettingsPage({ state, sub, onGo, onSave, onImport, onLoggedOut }) {
     const [badge, setBadge] = useState('');
     // 只在模块列表页问一次登录状态；子页面里 AccountCard 自己会读
     useEffect(() => {
@@ -28,7 +29,7 @@ export default function SettingsPage({ state, sub, onGo, onSave, onImport }) {
     }, [sub]);
     if (sub === 'account')
         return (<Sub title="账号" onGo={onGo}>
-        <AccountCard />
+        <AccountCard onLoggedOut={onLoggedOut}/>
       </Sub>);
     if (sub === 'data')
         return (<Sub title="数据与备份" onGo={onGo}>
@@ -39,18 +40,18 @@ export default function SettingsPage({ state, sub, onGo, onSave, onImport }) {
       </Sub>);
     if (sub === 'safety')
         return (<Sub title="这个应用的边界" onGo={onGo}>
-        <div className="card">
+        <Card className="copy-stack">
           <div className="small muted">不诊断伤病：动作刺痛就停在那一组，换同肌群的动作，去看康复科或运动医学科。</div>
-          <div className="small muted" style={{ marginTop: 6 }}>不安排 1RM 和冲极限，重量建议一律偏保守。</div>
-          <div className="small muted" style={{ marginTop: 6 }}>
+          <div className="small muted">不安排 1RM 和冲极限，重量建议一律偏保守。</div>
+          <div className="small muted">
             不断食超过 24 小时、不提药物；补剂只按国标 GB 24154 的每日使用量区间说，不替个人算用量；热量不低于女 1600 / 男 2000 kcal，体重一周最多降 1%。
           </div>
-          <div className="small muted" style={{ marginTop: 6 }}>饮食措辞不用「罪恶」「惩罚」这类说法，不评价外观。</div>
-          <div className="small muted" style={{ marginTop: 6 }}>
+          <div className="small muted">饮食措辞不用「罪恶」「惩罚」这类说法，不评价外观。</div>
+          <div className="small muted">
             记录默认只存在这台设备的浏览器里。登录并在「数据与备份」点一次「传到云端」，上传的是那一刻的全部记录，存在你这个账号名下；不点就没有任何东西离开设备。
             云端那份随时能删，注销账号会连着一起删掉。大模型 Key 不上传。
           </div>
-        </div>
+        </Card>
       </Sub>);
     return (<div>
       <InstallPwa />
@@ -68,10 +69,10 @@ export default function SettingsPage({ state, sub, onGo, onSave, onImport }) {
 }
 function Sub({ title, onGo, children }) {
     return (<div>
-      <button className="btn ghost backbtn" onClick={() => onGo('#/settings')}>
+      <Button variant="ghost" className="backbtn" onClick={() => onGo('#/settings')}>
         ‹ 返回设置
-      </button>
-      <div className="faint small" style={{ margin: '6px 0 10px' }}>
+      </Button>
+      <div className="faint small sub-label">
         {title}
       </div>
       {children}
@@ -91,25 +92,24 @@ function BaseRow() {
             setMsg(e.message);
         }
     };
-    return (<div className="card tight">
+    return (<Card tight>
       <h3>后端地址</h3>
       <div className="small muted">
         现在用的是 <b className="num">{apiBaseLabel()}</b>。
       </div>
-      <div className="field" style={{ marginTop: 8 }}>
-        <label>换一个后端地址</label>
+      <Field label="换一个后端地址" className="stack-sm">
         <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="https://xxxx.trycloudflare.com/api"/>
-      </div>
+      </Field>
       <div className="btnbar">
-        <button className="btn primary" onClick={() => apply(value)}>
+        <Button variant="primary" onClick={() => apply(value)}>
           保存
-        </button>
-        <button className="btn ghost" onClick={() => apply('')}>
+        </Button>
+        <Button variant="ghost" onClick={() => apply('')}>
           用同源
-        </button>
+        </Button>
       </div>
-      {msg ? <div className="notice" style={{ marginTop: 8 }}>{msg}</div> : null}
-    </div>);
+      {msg ? <Notice>{msg}</Notice> : null}
+    </Card>);
 }
 function DataPanel({ state, onImport }) {
     const [msg, setMsg] = useState('');
@@ -144,29 +144,29 @@ function DataPanel({ state, onImport }) {
         window.location.hash = '#/setup';
         window.location.reload();
     };
-    return (<div className="card">
+    return (<Card>
       <h3>导出、导入、清空</h3>
       <div className="btnbar">
-        <button className="btn" onClick={download}>
+        <Button onClick={download}>
           导出 JSON
-        </button>
-        <button className="btn" onClick={() => fileRef.current?.click()}>
+        </Button>
+        <Button onClick={() => fileRef.current?.click()}>
           导入 JSON
-        </button>
+        </Button>
       </div>
-      <input ref={fileRef} type="file" accept="application/json,.json" style={{ display: 'none' }} onChange={(e) => {
+      <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" onChange={(e) => {
             const f = e.target.files?.[0];
             if (f)
                 readFile(f);
             e.target.value = '';
         }}/>
-      <div className="btnbar" style={{ marginTop: 10 }}>
-        <button className="btn danger" onClick={wipe}>
+      <div className="btnbar stack-sm">
+        <Button variant="danger" onClick={wipe}>
           清空本机数据
-        </button>
+        </Button>
       </div>
-      {msg ? <div className="notice" style={{ marginTop: 10 }}>{msg}</div> : null}
-    </div>);
+      {msg ? <Notice>{msg}</Notice> : null}
+    </Card>);
 }
 /** 云端那一份是整份覆盖：传之前和拉回来之前都确认一次 */
 function CloudPanel({ state, onImport }) {
@@ -189,10 +189,10 @@ function CloudPanel({ state, onImport }) {
         };
     }, []);
     if (!sessionToken())
-        return (<div className="card" style={{ marginTop: 12 }}>
+        return (<Card className="stack-md">
         <h3>云端备份</h3>
         <div className="small muted">先在「账号」里登录，云端才知道这些记录是谁的。没登录时所有记录都只在这台设备上。</div>
-      </div>);
+      </Card>);
     const proLocked = Boolean(plan && plan.plan !== 'pro');
     const run = async (fn) => {
         setBusy(true);
@@ -239,37 +239,35 @@ function CloudPanel({ state, onImport }) {
             return '云端那一份删了。本机的还在。';
         });
     };
-    return (<div className="card" style={{ marginTop: 12 }}>
+    return (<Card className="stack-md">
       <h3>云端备份</h3>
       <div className="small muted">这台设备现在攒了：{countLines(state)}。传上去是按账号分开的整份记录，换设备或清了浏览器数据之后能从云端拉回来。云端同步是 Pro 权益；删云端那份不受影响。</div>
-      {proLocked ? (<div className="notice" style={{ marginTop: 10 }}>
+      {proLocked ? (<Notice>
           云端同步是 Pro 权益（¥{plan.price?.yuan ?? 8} / {plan.price?.days ?? 30} 天）。
-          <button className="btn ghost" style={{ marginLeft: 8 }} onClick={() => { window.location.hash = '#/settings/account'; }}>去升级 Pro</button>
-        </div>) : null}
-      <div className="btnbar" style={{ marginTop: 10 }}>
-        <button className="btn" onClick={upload} disabled={busy || proLocked}>
+          <Button variant="ghost" className="ml-2" onClick={() => { window.location.hash = '#/settings/account'; }}>去升级 Pro</Button>
+        </Notice>) : null}
+      <div className="btnbar stack-sm">
+        <Button onClick={upload} disabled={busy || proLocked}>
           传到云端
-        </button>
-        <button className="btn" onClick={download} disabled={busy || proLocked}>
+        </Button>
+        <Button onClick={download} disabled={busy || proLocked}>
           从云端拉回
-        </button>
-        <button className="btn ghost" onClick={erase} disabled={busy}>
+        </Button>
+        <Button variant="ghost" onClick={erase} disabled={busy}>
           删云端那一份
-        </button>
+        </Button>
       </div>
       {conflict ? (<div className="conflict">
           <div className="missing">{conflict}</div>
           <div className="btnbar">
-            <button className="btn" onClick={forceUpload} disabled={busy}>
+            <Button onClick={forceUpload} disabled={busy}>
               就用本机这份覆盖
-            </button>
-            <button className="btn ghost" onClick={download} disabled={busy}>
+            </Button>
+            <Button variant="ghost" onClick={download} disabled={busy}>
               先把云端那份拉回来
-            </button>
+            </Button>
           </div>
         </div>) : null}
-      {msg ? (<div className="notice" style={{ marginTop: 10 }}>
-          {msg}
-        </div>) : null}
-    </div>);
+      {msg ? <Notice>{msg}</Notice> : null}
+    </Card>);
 }

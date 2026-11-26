@@ -1,35 +1,74 @@
+import { useState } from 'react';
 import AccountCard from '../components/AccountCard.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
+import useAdminLogin from '../hooks/useAdminLogin.js';
 
 /**
- * 登录页：桌面是左右分栏（品牌视觉 + 表单），手机保持单列。
- * 训练记录不依赖登录，所以始终留一条「先不登录」的退路。
+ * 登录页：桌面是左右分栏（盔甲人物视觉 + 表单），手机上下堆叠。
+ * 开发环境在同一张卡里提供「用户 / 管理员」两个登录标签，方便测试。
+ * 训练记录必须登录后使用，所以这里不再提供「先不登录」的入口。
  */
-export default function LoginPage({ onBack, onLoggedIn }) {
+export default function LoginPage({ onLoggedIn }) {
+    const [mode, setMode] = useState('user');
+    const admin = useAdminLogin(() => {
+        window.location.hash = '#/admin';
+    });
+    const isAdmin = import.meta.env.DEV && mode === 'admin';
     return (<div className="login-page">
-      <aside className="login-visual" aria-hidden="true">
-        <div className="login-visual-bg"/>
-        <div className="login-visual-copy">
-          <span className="login-kicker">LIAN · FITPLAN</span>
-          <h1>把「想练成什么样」<br/>翻成今天做哪几组</h1>
-          <p>周框架、逐组记录、动作检查都留在这台设备上。登录只用来同步订阅和云端备份。</p>
-        </div>
-      </aside>
-
-      <main className="login-panel">
-        <div className="login-card">
-          <div className="login-mobile-brand">
-            <span>LIAN · FITPLAN</span>
-            <b>练</b>
+      <div className="login-box">
+        <aside className="login-visual">
+          <div className="login-visual-copy">
+            <div className="login-logo">练</div>
+            <h1>周框架与今日清单</h1>
+            <p>把「想练成什么样」翻成一份周框架，每天生成一张按顺序往下做的清单。</p>
+            <div className="login-chips">
+              <span>周框架</span>
+              <span>逐组记录</span>
+              <span>动作检查</span>
+            </div>
           </div>
-          <header className="login-head">
-            <h2>登录</h2>
-            <p>登录是可选的；不登录也能照常训练和记录。</p>
-          </header>
-          <AccountCard onLoggedIn={onLoggedIn}/>
-          <button className="btn ghost" style={{ marginTop: 12, width: '100%' }} onClick={onBack}>
-            先不登录，返回
-          </button>
-        </div>
-      </main>
+        </aside>
+
+        <main className="login-panel">
+          <div className="login-card">
+            <header className="login-head">
+              <h2>{isAdmin ? '管理员登录' : '欢迎回来'}</h2>
+              <p>{isAdmin ? '独立账号；查单、退款、补发都会写审计。' : '登录账号继续使用订阅与云端备份'}</p>
+            </header>
+
+            {import.meta.env.DEV ? (<div className="login-switch" role="tablist" aria-label="登录身份">
+                <button type="button" role="tab" aria-selected={!isAdmin} className={isAdmin ? '' : 'on'} onClick={() => setMode('user')}>
+                  用户登录
+                </button>
+                <button type="button" role="tab" aria-selected={isAdmin} className={isAdmin ? 'on' : ''} onClick={() => setMode('admin')}>
+                  管理员登录
+                </button>
+              </div>) : null}
+
+            {isAdmin ? (<>
+                <form className="login-fields" onSubmit={admin.submit}>
+                  <div className="login-field">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+                    <input value={admin.loginName} onChange={(e) => admin.setLoginName(e.target.value)} placeholder="管理员账号" aria-label="管理员账号" autoComplete="username"/>
+                  </div>
+                  <div className="login-field">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
+                    <PasswordInput value={admin.password} onChange={(e) => admin.setPassword(e.target.value)} placeholder="管理员密码" ariaLabel="管理员密码" autoComplete="current-password"/>
+                  </div>
+                  <button className="login-submit" type="submit" disabled={admin.busy || !admin.loginName.trim() || !admin.password}>
+                    {admin.busy ? '登录中…' : '登 录'}
+                  </button>
+                </form>
+                {admin.error ? <div className="login-error">{admin.error}</div> : null}
+                <div className="login-note">登录成功后进入管理后台，用户会话不受影响</div>
+                <button className="login-back" onClick={() => setMode('user')}>
+                  返回用户登录
+                </button>
+              </>) : (<>
+                <AccountCard variant="login" onLoggedIn={onLoggedIn}/>
+              </>)}
+          </div>
+        </main>
+      </div>
     </div>);
 }

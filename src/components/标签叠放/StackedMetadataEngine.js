@@ -100,7 +100,7 @@ function createStackedMetadata(target, initial, css, markup, icons) {
             const { node } = row;
             const tags = [...node.querySelectorAll(".sm-tag")];
             const gap = parseFloat(browser.getComputedStyle(node).getPropertyValue("--sm-gap"));
-            const overlap = parseFloat(browser.getComputedStyle(node).getPropertyValue("--sm-overlap"));
+            const overlap = options.spread ? 0 : parseFloat(browser.getComputedStyle(node).getPropertyValue("--sm-overlap"));
             const widths = tags.map((tag) => tag.offsetWidth);
             row.fullWidth = widths.reduce((a, b) => a + b, 0) + gap * 2;
             row.overlap = overlap;

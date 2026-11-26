@@ -7,7 +7,6 @@ import {
   Flame,
   HeartPulse,
   LogIn,
-  LogOut,
   Pencil,
   Settings,
   Shield,
@@ -19,6 +18,8 @@ import { logOut, readSession, sessionToken, setSessionToken } from '../api/accou
 import PersonalRecord from '../components/PersonalRecord';
 import LogoutConfirmDialog from '../components/profile/LogoutConfirmDialog';
 import ProfileSettingsSheet from '../components/profile/ProfileSettingsSheet';
+import HorizontalAccordion from '../components/ui/HorizontalAccordion';
+import { BADGES, computeBadges } from '../engine/badges.js';
 import type { SettingsModule } from '../components/profile/profileTypes';
 
 /** 训练、饮食、姿态检查共用的那一份档案（store 里的 state.profile） */
@@ -31,12 +32,23 @@ export type BodyProfile = {
   goal?: { kindKey?: string } | null;
 };
 
+type SetLog = {
+  exId?: string;
+  slotId?: string;
+  weightKg?: number | null;
+  reps?: number;
+  date?: string;
+  ts?: string;
+};
+
 type ProfilePageProps = {
   isLoggedIn?: boolean;
   onLogin?: () => void;
   onLogout?: () => void;
   onOpenModule?: (module: SettingsModule) => void;
-  logs?: { exId?: string; weightKg?: number | null; date?: string }[];
+  logs?: SetLog[];
+  activityLogs?: { date?: string; minutes?: number; kind?: string; areas?: string[]; exIds?: string[] }[];
+  sheets?: { date?: string; slots?: { id: string; setPlan?: unknown[] }[]; skipped?: string[] }[];
   bodyProfile?: BodyProfile;
 };
 
@@ -52,16 +64,17 @@ const GOAL_LABELS: Record<string, string> = {
   health: '健康',
 };
 
-const BADGE_CATALOG = [
-  { id: 'first', name: '初次训练', desc: '完成第一次训练', icon: Dumbbell, colors: ['#fff1f2', '#fecdd3'], ink: '#be123c' },
-  { id: 'iron', name: '钢铁意志', desc: '完成一次完整训练', icon: Shield, colors: ['#fff7d6', '#fde68a'], ink: '#a16207' },
-  { id: 'streak', name: '连续7天', desc: '连续训练七天', icon: Flame, colors: ['#fff1e6', '#fed7aa'], ink: '#c2410c' },
-  { id: 'pr', name: 'PR突破', desc: '刷新个人最佳记录', icon: Trophy, colors: ['#fef9c3', '#fde047'], ink: '#a16207' },
-  { id: 'volume', name: '容量王者', desc: '单日训练容量破纪录', icon: Crown, colors: ['#ede9fe', '#c4b5fd'], ink: '#6d28d9' },
-  { id: 'cardio', name: '有氧达人', desc: '完成有氧训练挑战', icon: HeartPulse, colors: ['#fce7f3', '#f9a8d4'], ink: '#be185d' },
-  { id: 'core', name: '核心稳定', desc: '完成核心专项训练', icon: Target, colors: ['#dcfce7', '#86efac'], ink: '#15803d' },
-  { id: 'morning', name: '晨练先锋', desc: '在清晨完成训练', icon: Sunrise, colors: ['#e0f2fe', '#7dd3fc'], ink: '#0369a1' },
-];
+/** 徽章的外观只放在这里，名称和解锁规则在 engine/badges.js */
+const BADGE_VISUALS: Record<string, { icon: typeof Dumbbell; colors: [string, string]; ink: string }> = {
+  first: { icon: Dumbbell, colors: ['#fff1f2', '#fecdd3'], ink: '#be123c' },
+  iron: { icon: Shield, colors: ['#fff7d6', '#fde68a'], ink: '#a16207' },
+  streak: { icon: Flame, colors: ['#fff1e6', '#fed7aa'], ink: '#c2410c' },
+  pr: { icon: Trophy, colors: ['#fef9c3', '#fde047'], ink: '#a16207' },
+  volume: { icon: Crown, colors: ['#ede9fe', '#c4b5fd'], ink: '#6d28d9' },
+  cardio: { icon: HeartPulse, colors: ['#fce7f3', '#f9a8d4'], ink: '#be185d' },
+  core: { icon: Target, colors: ['#dcfce7', '#86efac'], ink: '#15803d' },
+  morning: { icon: Sunrise, colors: ['#e0f2fe', '#7dd3fc'], ink: '#0369a1' },
+};
 
 function formatMeasure(value: number | null | undefined) {
   if (value === null || value === undefined) return '--';
@@ -78,6 +91,8 @@ export default function ProfilePage({
   onLogout,
   onOpenModule,
   logs = [],
+  activityLogs = [],
+  sheets = [],
   bodyProfile,
 }: ProfilePageProps) {
   const token = sessionToken();
@@ -89,12 +104,29 @@ export default function ProfilePage({
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
 
+  // 荣誉墙一行超出宽度时：鼠标可以拖着看，滚轮也能横向推，触屏仍用原生滑动
+  const badgeScrollRef = useRef<HTMLDivElement | null>(null);
+  const badgeDrag = useRef<{ x: number; left: number } | null>(null);
+
   const onLogoutRef = useRef(onLogout);
   useEffect(() => {
     onLogoutRef.current = onLogout;
   });
 
   const showToast = (text: string) => setToast({ id: Date.now(), text });
+
+  useEffect(() => {
+    const el = badgeScrollRef.current;
+    if (!el) return undefined;
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || el.scrollWidth <= el.clientWidth)
+        return;
+      event.preventDefault();
+      el.scrollLeft += event.deltaY;
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -154,7 +186,12 @@ export default function ProfilePage({
         ? '账号服务暂时连不上，本机功能照常'
         : '正在读取账号…';
 
-  const earnedCount = 0;
+  // 徽章只读本机记录实时推导，回溯所有已有数据
+  const badgesEarned = useMemo(
+    () => computeBadges({ setLogs: logs, activityLogs, sheets }) as Record<string, boolean>,
+    [logs, activityLogs, sheets],
+  );
+  const earnedCount = BADGES.filter((badge) => badgesEarned[badge.id]).length;
 
   const confirmLogout = () => {
     if (sessionToken()) void logOut().catch(() => {});
@@ -168,163 +205,217 @@ export default function ProfilePage({
     <>
       <style>{`.badge-scroll::-webkit-scrollbar{display:none}.badge-scroll{scrollbar-width:none}`}</style>
       <div
-        className="min-h-screen bg-gray-50 pb-24 text-gray-900"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 96px)' }}
+        className="profile-page min-h-screen bg-[#F7F2E8] pb-24 text-[#171512]"
       >
-        <div className="screen-safe-top mx-auto max-w-md px-4">
-          <header className="flex items-center justify-between gap-3">
+        <div className="screen-safe-top mx-auto max-w-3xl px-4">
+          <header className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E63946]">MY PROFILE</div>
-              <h1 className="mt-2 text-2xl font-black tracking-tight">个人中心</h1>
+              <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A6423]">MY PROFILE</div>
+              <h1 className="mt-1.5 text-[26px] font-extrabold tracking-tight">我的</h1>
+              <p className="mt-1 text-[12px] text-[#6F675A]">账号、身体档案和最好成绩都在这一页。</p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
-              <span className={`rounded-full px-3 py-1.5 text-[10px] font-bold ${loggedIn ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-500'}`}>
-                {loggedIn ? '已登录' : '未登录'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(true)}
-                aria-label="打开设置"
-                aria-haspopup="dialog"
-                aria-expanded={settingsOpen}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-100 bg-white text-gray-500 shadow-sm transition-all hover:text-gray-900 active:scale-95"
-              >
-                <Settings size={17} strokeWidth={1.9} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="打开设置"
+              aria-haspopup="dialog"
+              aria-expanded={settingsOpen}
+              className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#EAE2D4] bg-[#FFFDF8] text-[#6F675A] shadow-sm transition-all hover:text-[#171512] active:scale-95"
+            >
+              <Settings size={17} strokeWidth={1.9} />
+            </button>
           </header>
 
-          {/* 用户身份卡：游客态直接引导登录，登录态展示账号 */}
-          <section className="mt-5 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-            {!loggedIn ? (
-              <button
-                type="button"
-                onClick={onLogin}
-                style={{ background: 'transparent', border: 0 }}
-                className="flex w-full appearance-none items-center gap-4 p-0 text-left active:scale-[0.99]"
-              >
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#E63946] to-rose-300 text-white ring-4 ring-[#E63946]/10">
-                  <LogIn size={22} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-lg font-black tracking-tight text-gray-900">点击登录</h2>
-                  <p className="mt-1 truncate text-xs text-gray-400">账号密码或支付宝授权；订阅和云端备份都在账号里</p>
-                </div>
-                <ChevronRight size={18} className="shrink-0 text-gray-300" />
-              </button>
-            ) : (
-              <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#E63946] to-rose-300 text-xl font-black text-white ring-4 ring-[#E63946]/10">
-                  {initial}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h2 className="truncate text-lg font-black tracking-tight">{displayName}</h2>
-                  <p className="mt-1 truncate text-xs text-gray-400">{statusHint}</p>
-                </div>
-              </div>
-            )}
-          </section>
-
-          {/* 我的身体档案：与训练、饮食、姿态检查共用 store 里的同一份数据 */}
-          <section className="mt-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-base font-black tracking-tight">我的身体档案</h2>
-                <p className="mt-1 text-[10px] text-gray-400">训练强度、热量参考、姿态检查都读这一份</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenModule?.('profile')}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-all hover:border-[#E63946]/30 hover:text-[#E63946] active:scale-95"
-                aria-label="编辑身体档案"
-              >
-                <Pencil size={14} />
-              </button>
-            </div>
-
-            <div className="mt-4 grid grid-cols-3 divide-x divide-gray-100">
-              <div className="min-w-0 pr-2">
-                <div className="text-[10px] font-semibold text-gray-400">身高</div>
-                <div className="mt-1 flex items-baseline gap-1">
-                  <b className="text-xl font-black">{formatMeasure(height)}</b>
-                  <span className="text-[10px] font-semibold text-gray-400">cm</span>
-                </div>
-              </div>
-              <div className="min-w-0 px-3">
-                <div className="text-[10px] font-semibold text-gray-400">体重</div>
-                <div className="mt-1 flex items-baseline gap-1">
-                  <b className="text-xl font-black">{formatMeasure(weight)}</b>
-                  <span className="text-[10px] font-semibold text-gray-400">kg</span>
-                </div>
-              </div>
-              <div className="min-w-0 pl-3">
-                <div className="text-[10px] font-semibold text-gray-400">目标</div>
-                <div className="mt-1 truncate text-base font-black">{goalText || '--'}</div>
-              </div>
-            </div>
-
-            {missing.length > 0 && (
-              <button
-                type="button"
-                onClick={() => onOpenModule?.('profile')}
-                className="mt-3 flex w-full items-start gap-2 rounded-xl bg-amber-50 p-3 text-left"
-              >
-                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-100 text-[10px] font-black text-amber-700">!</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-bold text-amber-700">档案还缺：{missing.join('、')}</span>
-                  <span className="mt-0.5 block text-[10px] text-amber-600/90">补全后，饮食页才会按你的数据算热量与微量元素参考</span>
-                </span>
-                <ChevronRight size={14} className="mt-0.5 shrink-0 text-amber-500" />
-              </button>
-            )}
-          </section>
-
-          {/* 我的极限重量 (PR) */}
-          <PersonalRecord className="mt-4 w-full" logs={logs} />
-
-          {/* 荣誉墙 */}
-          <section className="mt-6">
-            <div className="flex items-end justify-between">
-              <div>
-                <h2 className="text-lg font-black tracking-tight">荣誉墙</h2>
-                <p className="mt-1 text-[11px] text-gray-400">已获得 {earnedCount} / {BADGE_CATALOG.length} 枚徽章</p>
-              </div>
-              <Trophy size={18} className="mb-1 text-gray-300" />
-            </div>
-
-            <div className="badge-scroll mt-3 flex gap-3 overflow-x-auto pb-1">
-              {BADGE_CATALOG.map((badge) => {
-                const Icon = badge.icon;
-                return (
-                  <div key={badge.id} className="w-[104px] shrink-0 snap-start rounded-2xl border border-gray-100 bg-white p-3 text-center opacity-60 shadow-sm">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-gray-300">
-                      <Icon size={25} strokeWidth={1.8} />
-                    </div>
-                    <div className="mt-2 truncate text-[11px] font-black text-gray-800">{badge.name}</div>
-                    <div className="mt-1 truncate text-[8px] text-gray-400">{badge.desc}</div>
+          <div className="mt-5 grid min-w-0 gap-3">
+            {/* 用户身份卡：游客态直接引导登录，登录态展示账号；退出登录收在卡片里 */}
+            <section className="min-w-0 rounded-[20px] border border-[#EAE2D4] bg-[#FFFDF8] p-4 shadow-sm">
+              {!loggedIn ? (
+                <button
+                  type="button"
+                  onClick={onLogin}
+                  className="profile-account-reset flex w-full appearance-none items-center gap-3.5 p-0 text-left active:scale-[0.99]"
+                >
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#C9A24B] to-[#E6C476] text-[#17120A] ring-4 ring-[#C9A24B]/15">
+                    <LogIn size={22} />
                   </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* 退出登录 */}
-          {loggedIn && (
-            <section className="mt-5" aria-label="退出登录">
-              <button
-                type="button"
-                onClick={() => setLogoutOpen(true)}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-red-100 bg-red-50 text-sm font-bold text-red-500 transition-all hover:bg-red-100/70 active:scale-[0.99]"
-              >
-                <LogOut size={16} strokeWidth={2} />
-                退出登录
-              </button>
-              <p className="mt-2.5 text-center text-[10px] text-gray-400">
-                本机训练记录会保留，下次登录可继续同步
-              </p>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-lg font-extrabold tracking-tight text-[#171512]">点击登录</h2>
+                    <p className="mt-1 truncate text-xs text-[#6F675A]">账号密码或支付宝授权；订阅和云端备份都在账号里</p>
+                  </div>
+                  <ChevronRight size={18} className="shrink-0 text-[#CFC5B2]" />
+                </button>
+              ) : (
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#C9A24B] to-[#E6C476] text-lg font-extrabold text-[#17120A] ring-4 ring-[#C9A24B]/15">
+                    {initial}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate text-lg font-extrabold tracking-tight">{displayName}</h2>
+                    <p className="mt-1 truncate text-xs text-[#6F675A]">{statusHint}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-600">
+                      已登录
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setLogoutOpen(true)}
+                      className="appearance-none border-0 bg-transparent p-0 text-[11px] font-semibold text-[#8A6423] transition-colors hover:text-[#5F4318]"
+                    >
+                      退出登录
+                    </button>
+                  </div>
+                </div>
+              )}
             </section>
-          )}
+
+            {/* 三块内容改成横向标签，点哪个在下方展开哪个 */}
+            <HorizontalAccordion
+              ariaLabel="个人页分区"
+              defaultValue="body"
+              className="min-w-0"
+              items={[
+                {
+                  key: 'body',
+                  label: '身体档案',
+                  content: (
+                    <div className="pb-3">
+                    <section className="min-w-0 rounded-[20px] border border-[#EAE2D4] bg-[#FFFDF8] p-5 shadow-sm">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h2 className="text-base font-extrabold tracking-tight">身体档案</h2>
+                          <p className="mt-1 text-[11px] text-[#6F675A]">训练强度、热量参考、姿态检查都读这一份</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onOpenModule?.('profile')}
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E7DFD0] bg-[#FFFDF8] text-[#6F675A] transition-all hover:border-[#C9A24B]/50 hover:text-[#8A6423] active:scale-95"
+                          aria-label="编辑身体档案"
+                        >
+                          <Pencil size={14} />
+                        </button>
+                      </div>
+
+                      <div className="mt-4 grid grid-cols-3 gap-2">
+                        <div className="min-w-0 rounded-xl border border-[#EFE6D6] bg-[#F8F3E9] p-3">
+                          <div className="text-[10px] font-bold tracking-[0.08em] text-[#6F675A]">身高</div>
+                          <div className="mt-1.5 flex items-baseline gap-1">
+                            <b className="text-[22px] font-extrabold leading-none tracking-tight">{formatMeasure(height)}</b>
+                            <span className="text-[10px] font-semibold text-[#6F675A]">cm</span>
+                          </div>
+                        </div>
+                        <div className="min-w-0 rounded-xl border border-[#EFE6D6] bg-[#F8F3E9] p-3">
+                          <div className="text-[10px] font-bold tracking-[0.08em] text-[#6F675A]">体重</div>
+                          <div className="mt-1.5 flex items-baseline gap-1">
+                            <b className="text-[22px] font-extrabold leading-none tracking-tight">{formatMeasure(weight)}</b>
+                            <span className="text-[10px] font-semibold text-[#6F675A]">kg</span>
+                          </div>
+                        </div>
+                        <div className="min-w-0 rounded-xl border border-[#EFE6D6] bg-[#F8F3E9] p-3">
+                          <div className="text-[10px] font-bold tracking-[0.08em] text-[#6F675A]">目标</div>
+                          <div className="mt-1.5 truncate text-base font-extrabold leading-none">{goalText || '--'}</div>
+                        </div>
+                      </div>
+
+                      {missing.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenModule?.('profile')}
+                          className="mt-3 flex w-full items-center gap-2 rounded-xl border border-[#E8D3A9] bg-[#F8EFDD] p-3 text-left"
+                        >
+                          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EAD7AE] text-[11px] font-extrabold text-[#8A5F1C]">!</span>
+                          <span className="min-w-0 flex-1 text-[11px] leading-relaxed text-[#8A5F1C]">
+                            <b className="block font-bold">档案还缺：{missing.join('、')}</b>
+                            <span className="mt-0.5 block text-[#9A6A1F]">补全后，饮食页才会按你的数据算热量与微量元素参考</span>
+                          </span>
+                          <span className="shrink-0 text-[11px] font-extrabold text-[#7A5A1E]">去补全 →</span>
+                        </button>
+                      )}
+                    </section>
+                    </div>
+                  ),
+                },
+                {
+                  key: 'pr',
+                  label: '个人最好成绩',
+                  content: (
+                    <div className="pb-3">
+                      <PersonalRecord className="w-full min-w-0" logs={logs} />
+                    </div>
+                  ),
+                },
+                {
+                  key: 'badges',
+                  label: '荣誉墙',
+                  content: (
+                    <div className="pb-3">
+                    <section className="min-w-0 rounded-[20px] border border-[#EAE2D4] bg-[#FFFDF8] p-4 shadow-sm">
+                      <div className="flex items-end justify-between">
+                        <div>
+                          <h2 className="text-base font-extrabold tracking-tight">荣誉墙</h2>
+                          <p className="mt-1 text-[11px] text-[#6F675A]">已获得 {earnedCount} / {BADGES.length} 枚徽章</p>
+                        </div>
+                        <Trophy size={18} className="mb-1 text-[#CFC5B2]" />
+                      </div>
+
+                      <div
+                        ref={badgeScrollRef}
+                        className="badge-scroll mt-3 flex cursor-grab select-none gap-2.5 overflow-x-auto pb-1 active:cursor-grabbing"
+                        role="group"
+                        aria-label="徽章墙，可左右滑动查看"
+                        onPointerDown={(event) => {
+                          if (event.pointerType !== 'mouse' || event.button !== 0) return;
+                          const el = badgeScrollRef.current;
+                          if (!el) return;
+                          badgeDrag.current = { x: event.clientX, left: el.scrollLeft };
+                        }}
+                        onPointerMove={(event) => {
+                          const drag = badgeDrag.current;
+                          const el = badgeScrollRef.current;
+                          if (!drag || !el || event.pointerType !== 'mouse') return;
+                          el.scrollLeft = drag.left - (event.clientX - drag.x);
+                        }}
+                        onPointerUp={() => { badgeDrag.current = null; }}
+                        onPointerLeave={() => { badgeDrag.current = null; }}
+                        onPointerCancel={() => { badgeDrag.current = null; }}
+                      >
+                        {BADGES.map((badge) => {
+                          const visual = BADGE_VISUALS[badge.id];
+                          const Icon = visual?.icon ?? Trophy;
+                          const earned = Boolean(badgesEarned[badge.id]);
+                          return (
+                            <div
+                              key={badge.id}
+                              className={`w-[100px] shrink-0 snap-start rounded-xl border p-3 text-center ${
+                                earned
+                                  ? 'border-[#E4D3AE] bg-[#FDF7EA]'
+                                  : 'border-[#EFE6D6] bg-[#F8F3E9] opacity-60'
+                              }`}
+                            >
+                              <div
+                                className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
+                                  earned ? '' : 'bg-[#F1EADD] text-[#B3A894]'
+                                }`}
+                                style={earned && visual
+                                  ? { background: `linear-gradient(135deg, ${visual.colors[0]}, ${visual.colors[1]})`, color: visual.ink }
+                                  : undefined}
+                              >
+                                <Icon size={25} strokeWidth={1.8} />
+                              </div>
+                              <div className="mt-2 truncate text-[11px] font-extrabold text-[#171512]">{badge.name}</div>
+                              <div className="mt-1 truncate text-[11px] text-[#6F675A]">{badge.desc}</div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </div>
         </div>
       </div>
 
@@ -349,13 +440,12 @@ export default function ProfilePage({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.18 }}
-            className="pointer-events-none fixed inset-x-0 z-[95] flex justify-center px-6"
-            style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 74px)' }}
+            className="profile-logout-dock pointer-events-none fixed inset-x-0 z-[95] flex justify-center px-6"
           >
             <div
               role="status"
               aria-live="polite"
-              className="rounded-full bg-gray-900/95 px-4 py-2.5 text-xs font-medium text-white shadow-lg"
+              className="rounded-full bg-[#0B1210]/95 px-4 py-2.5 text-xs font-medium text-white shadow-lg"
             >
               {toast.text}
             </div>

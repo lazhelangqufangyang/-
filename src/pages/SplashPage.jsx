@@ -37,9 +37,14 @@ function cut(img, groups, mode) {
     return c;
 }
 
-export default function Splash({ onEnter }) {
+/**
+ * 开场页：整屏大字逐行上浮（带一点回弹）、进度条走完自动进入应用。
+ * 视觉沿用登录页的暴风 + 斯巴达，跳过按钮和回车随时可提前结束。
+ */
+export default function SplashPage({ onEnter }) {
     const host = useRef(null);
-    const timer = useRef(0);
+    const entered = useRef(false);
+    const exitTimer = useRef(0);
     const [leaving, setLeaving] = useState(false);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -65,62 +70,97 @@ export default function Splash({ onEnter }) {
         img.src = '/images/spartan.png';
         return () => {
             dead = true;
-            clearTimeout(timer.current);
+            clearTimeout(exitTimer.current);
             if (host.current) host.current.querySelectorAll('canvas').forEach((c) => c.remove());
         };
     }, []);
 
     const enter = () => {
-        if (leaving) return;
+        if (entered.current) return;
+        entered.current = true;
         setLeaving(true);
-        timer.current = setTimeout(onEnter, reduced ? 0 : 650);
+        exitTimer.current = setTimeout(onEnter, reduced ? 0 : 340);
     };
+
     useEffect(() => {
+        // 开场停留三秒多：进度条走完、底部按钮完整露出后再进应用，想快一点可以点跳过或按回车
+        const auto = setTimeout(enter, 3200);
         const onKey = (e) => {
-            if (e.key === 'Enter') enter();
+            if (e.key === 'Enter' || e.key === ' ')
+                enter();
         };
         window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-    });
+        return () => {
+            clearTimeout(auto);
+            window.removeEventListener('keydown', onKey);
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     return (<div className={'splash' + (leaving ? ' leaving' : '')}>
       <div className="sp-stage">
-        <div className="sp-bg"><img src="/images/storm.jpg" alt="" /></div>
+        <div className="sp-bg"><img src="/images/storm.jpg" alt=""/></div>
         <div className="sp-clouds" aria-hidden="true">
-          <div className="sp-clouds-track"><img src="/images/clouds.jpg" alt="" /><img src="/images/clouds.jpg" alt="" /><img src="/images/clouds.jpg" alt="" /><img src="/images/clouds.jpg" alt="" /></div>
+          <div className="sp-clouds-track"><img src="/images/clouds.jpg" alt=""/><img src="/images/clouds.jpg" alt=""/><img src="/images/clouds.jpg" alt=""/><img src="/images/clouds.jpg" alt=""/></div>
         </div>
-        <div className="sp-scrim" />
-        <div className="sp-ground" />
-        <div className="sp-shadow" />
-        <div className="sp-helm" aria-hidden="true">
-          <img src="/images/helmet.jpg" alt="" />
-        </div>
-        <div className="sp-helm-shadow" aria-hidden="true" />
+        <div className="sp-scrim"/>
+        <div className="sp-ground"/>
+        <div className="sp-shadow"/>
         <div className="sp-figure" ref={host}>
-          <div className="sp-eyes" aria-hidden="true" />
+          <div className="sp-eyes" aria-hidden="true"/>
         </div>
-        <blockquote className="sp-quote">
-          <p className="sp-quote-greek">ΚΑΡΤΕΡΙΑ</p>
-          <p className="sp-quote-cn">汗水铸就锋芒</p>
-          <p className="sp-quote-src">斯巴达法则 · 铸就强者之躯</p>
-        </blockquote>
+
+        <div className="boot-backdrop" aria-hidden="true">
+          <span className="boot-glow glow-warm"/>
+          <span className="boot-glow glow-cyan"/>
+          <span className="boot-grid"/>
+          <span className="boot-scan"/>
+          <span className="boot-ghost">01</span>
+          <span className="boot-tick tick-a">+</span>
+          <span className="boot-tick tick-b">+</span>
+          <span className="boot-tick tick-c">+</span>
+          <span className="boot-tick tick-d">+</span>
+        </div>
+
+        <div className="boot-frame">
+          <header className="boot-top">
+            <span className="boot-chip"><i aria-hidden="true">&lt;/&gt;</i> FITPLAN</span>
+            <span className="boot-meta">TRAINING WORKSPACE · 2026</span>
+          </header>
+
+          <div className="boot-core">
+            <p className="boot-kicker"><b>00</b> WELCOME</p>
+            <h1 className="boot-title" aria-label="Hello 训练者">
+              <span className="boot-line"><span className="boot-word word-en">Hello<i className="boot-dot">.</i></span></span>
+              <span className="boot-line"><span className="boot-word word-zh">训练者</span></span>
+            </h1>
+            <div className="boot-rule" aria-hidden="true"><i/></div>
+            <p className="boot-sub">LIAN · FITPLAN · 把「想练成什么样」翻成今天就能做的清单</p>
+          </div>
+
+          <footer className="boot-foot">
+            <span className="boot-progress" aria-hidden="true">
+              <span className="boot-progress-label">BOOTING TRAINING SPACE</span>
+              <span className="boot-progress-track"><i/></span>
+            </span>
+            <button type="button" className="boot-skip" onClick={enter}>
+              跳过开场 <span aria-hidden="true">→</span>
+            </button>
+          </footer>
+        </div>
+
         <svg className="sp-defs" aria-hidden="true" focusable="false">
           <defs>
             <filter id="sp-water" x="-20%" y="-20%" width="140%" height="140%">
               <feTurbulence type="fractalNoise" baseFrequency="0.009 0.021" numOctaves="2" seed="7" result="n">
-                {!reduced && <animate attributeName="baseFrequency" dur="9s" values="0.009 0.021;0.014 0.031;0.009 0.021" repeatCount="indefinite" />}
+                {!reduced && <animate attributeName="baseFrequency" dur="9s" values="0.009 0.021;0.014 0.031;0.009 0.021" repeatCount="indefinite"/>}
               </feTurbulence>
               <feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="G">
-                {!reduced && <animate attributeName="scale" dur="7s" values="8;26;8" repeatCount="indefinite" />}
+                {!reduced && <animate attributeName="scale" dur="7s" values="8;26;8" repeatCount="indefinite"/>}
               </feDisplacementMap>
             </filter>
           </defs>
         </svg>
-        <header className="sp-copy">
-          <p className="sp-eyebrow">LIAN · FITPLAN</p>
-          <h1 className="sp-title">只有你能<br />让自己停下来</h1>
-        </header>
-        <button className="sp-enter" onClick={enter}>进入应用<span aria-hidden="true">↗</span></button>
       </div>
     </div>);
 }

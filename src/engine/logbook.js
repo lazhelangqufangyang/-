@@ -10,7 +10,7 @@ import { addDaysIso, todayIso, weekdayOf } from './time.js';
 function loadable(ex) {
     return !!ex && (ex.unit === 'kg' || ex.unit === '每手kg');
 }
-function setTonnage(l, ex) {
+export function setTonnage(l, ex) {
     if (!ex || !loadable(ex))
         return 0;
     const perRep = l.reps * (ex.unit === '每手kg' ? 2 : 1);

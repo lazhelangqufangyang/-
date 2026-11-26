@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import PasswordInput from './PasswordInput.jsx';
 import { checkHealth, closeAccount, createProOrder, logOut, orderStatus, readPlan, readSession, refreshOrder, sessionToken, signInHref, signInWithPassword } from '../api/account.js';
 /** 跳去收银台之前记下这一单，回来时用它查一次到账 */
 const ORDER_KEY = 'fitplan.order';
@@ -14,7 +15,7 @@ function day(v) {
     const d = new Date(v);
     return Number.isNaN(d.getTime()) ? v : d.toLocaleDateString('zh-CN');
 }
-export default function AccountCard({ onLoggedIn }) {
+export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' }) {
     const [health, setHealth] = useState(null);
     const [acct, setAcct] = useState(null);
     const [plan, setPlan] = useState(null);
@@ -28,8 +29,13 @@ export default function AccountCard({ onLoggedIn }) {
         setBusy(true);
         setAuthMsg('');
         try {
-            await signInWithPassword(path, name.trim(), password);
+            const res = await signInWithPassword(path, name.trim(), password);
             setPassword('');
+            // 初始口令登录后先改密：App 会按这个地址渲染强制改密页
+            if (res?.mustChangePassword) {
+                window.location.hash = '#/change-password';
+                return;
+            }
             await refresh();
             onLoggedIn?.();
         }
@@ -147,6 +153,8 @@ export default function AccountCard({ onLoggedIn }) {
         setPlan(null);
         setBusy(false);
         setMsg(failed || '退出了。云端那一行还留着，要彻底删就点注销。');
+        // 设置页退出后要回到登录页；登录页自己退不用额外跳
+        onLoggedOut?.();
     };
     const close = () => {
         if (!window.confirm('注销会删掉云端关于你的那一行（uid、订阅状态、会话）。本机记录不受影响，要留底先导出 JSON。继续？'))
@@ -162,6 +170,68 @@ export default function AccountCard({ onLoggedIn }) {
             .finally(() => setBusy(false));
     };
     const alipayReady = health?.alipay === 'configured';
+    // 登录页专用排版：表单逻辑与设置页共用，只是换一套结构和样式
+    if (variant === 'login') {
+        return (<div className="login-form">
+          {acct ? (<>
+              <div className="login-signed">
+                <span className="login-signed-dot"/>
+                <div>
+                  <b>{acct.kind === 'password' ? acct.handle : `支付宝尾号 ${acct.handle}`}</b>
+                  <small>已登录 · {acct.plan === 'pro' ? 'Pro' : '免费版'}</small>
+                </div>
+              </div>
+              {plan ? (<div className="login-plan">
+                  <div>
+                    <b>{plan.plan === 'pro' ? 'Pro 会员' : '免费版'}</b>
+                    <small>{plan.plan === 'pro' ? `到 ${day(plan.expiresAt)}` : `¥${plan.price.yuan} / ${plan.price.days} 天`}</small>
+                  </div>
+                  {plan.payReady ? (<button className="login-plan-btn" onClick={() => void buy()} disabled={busy}>
+                      {plan.plan === 'pro' ? `续 ${plan.price.days} 天` : '升级 Pro'}
+                    </button>) : (<span className="login-muted">收款还没开通</span>)}
+                </div>) : null}
+              <div className="login-alt-row">
+                <button type="button" className="login-link" onClick={() => void out()} disabled={busy}>
+                  退出这台设备
+                </button>
+                <button type="button" className="login-link danger" onClick={close} disabled={busy}>
+                  注销云端账号
+                </button>
+              </div>
+              <button type="button" className="login-link subtle" onClick={() => void refresh()} disabled={busy}>
+                重新读一遍
+              </button>
+            </>) : (<>
+              <form className="login-fields" onSubmit={(e) => {
+                    e.preventDefault();
+                    void signIn('/auth/login');
+                }}>
+                <div className="login-field">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder="用户名" aria-label="用户名" autoComplete="username"/>
+                </div>
+                <div className="login-field">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
+                  <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="密码" ariaLabel="密码" autoComplete="current-password"/>
+                </div>
+                <button className="login-submit" type="submit" disabled={busy}>
+                  登 录
+                </button>
+              </form>
+              <div className="login-alt-row">
+                <button type="button" className="login-link" onClick={() => void signIn('/auth/register')} disabled={busy}>
+                  注册一个新账号
+                </button>
+                {alipayReady ? (<a className="login-link" href={signInHref()}>
+                    用支付宝登录
+                  </a>) : (<span className="login-muted">支付宝未开通</span>)}
+              </div>
+            </>)}
+          {authMsg ? <div className="login-error">{authMsg}</div> : null}
+          {msg ? <div className="login-notice">{msg}</div> : null}
+          <div className="login-note">登录后才能使用训练记录与云端备份</div>
+        </div>);
+    }
     return (<div className="card">
       {acct ? (<div className="acct-line">
           <span className="acct-on">已登录</span>
@@ -183,7 +253,7 @@ export default function AccountCard({ onLoggedIn }) {
             </button>) : (<span className="faint small">收款还没开通</span>)}
         </div>) : null}
 
-      <div className="btnbar" style={{ marginTop: 12 }}>
+      <div className="btnbar stack-md">
         {acct ? (<>
             <button className="btn ghost" onClick={() => void out()} disabled={busy}>
               退出这台设备
@@ -209,7 +279,7 @@ export default function AccountCard({ onLoggedIn }) {
           </div>
           <div className="field">
             <label>密码</label>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="至少 8 位，不能全是数字"/>
+            <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="至少 8 位，不能全是数字" ariaLabel="密码"/>
           </div>
           <div className="btnbar">
             <button className="btn primary" onClick={() => void signIn('/auth/login')} disabled={busy}>
@@ -225,6 +295,6 @@ export default function AccountCard({ onLoggedIn }) {
           </div>
         </div>) : null}
 
-      {msg ? <div className="notice" style={{ marginTop: 10 }}>{msg}</div> : null}
+      {msg ? <div className="notice stack-sm">{msg}</div> : null}
     </div>);
 }

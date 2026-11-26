@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { analyzeFrames, lossVerdict, postureAngles, POSE, SKELETON, wristMid } from '../engine/vbt.js';
-import { checkForm } from '../engine/formCheck.js';
+import { analyzeFrames, analyzeHold, lossVerdict, postureAngles, POSE, SKELETON, wristMid, angleAt, verticalDeviation, kneeAheadPx, plankLine } from '../engine/vbt.js';
+import { checkForm, checkHoldForm } from '../engine/formCheck.js';
+import { poseProfile } from '../engine/poseProfile.js';
 import { velocityLossFor } from '../engine/formEvidence.js';
 import './posture.css';
 
 const VIS = 0.35;
+
+function dist(a, b) {
+    if (!a || !b || (a.visibility ?? 1) < VIS || (b.visibility ?? 1) < VIS)
+        return null;
+    return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function visible(point) {
+    return point && (point.visibility ?? 1) >= VIS;
+}
 
 function fmt(value, digits = 2, unit = '') {
     if (value === null || value === undefined || Number.isNaN(value))
@@ -38,6 +49,9 @@ export default function PostureCheck({ exercise, heightCm, goal, onClose }) {
     const [live, setLive] = useState(null);
     const [result, setResult] = useState(null);
     const [basisOpen, setBasisOpen] = useState(false);
+    const mode = poseProfile(exercise);
+    const isHold = mode.mode === 'hold';
+    const lastHoldSampleRef = useRef(0);
 
     useEffect(() => {
         heightRef.current = height;
@@ -166,7 +180,7 @@ export default function PostureCheck({ exercise, heightCm, goal, onClose }) {
         ctx.clearRect(0, 0, width, heightPx);
         if (landmarks) {
             ctx.lineWidth = Math.max(2, width / 320);
-            ctx.strokeStyle = 'rgba(232,72,92,.9)';
+            ctx.strokeStyle = 'rgba(201,162,75,.95)';
             ctx.beginPath();
             for (const [a, b] of SKELETON) {
                 const pa = landmarks[a];
@@ -190,7 +204,7 @@ export default function PostureCheck({ exercise, heightCm, goal, onClose }) {
         const trail = trailRef.current;
         if (trail.length > 1) {
             ctx.lineWidth = Math.max(2, width / 260);
-            ctx.strokeStyle = 'rgba(64,214,160,.95)';
+            ctx.strokeStyle = 'rgba(230,196,118,.95)';
             ctx.beginPath();
             trail.forEach((point, index) => {
                 if (index === 0)
@@ -200,7 +214,7 @@ export default function PostureCheck({ exercise, heightCm, goal, onClose }) {
             });
             ctx.stroke();
             const head = trail[trail.length - 1];
-            ctx.fillStyle = 'rgba(64,214,160,1)';
+            ctx.fillStyle = 'rgba(230,196,118,1)';
             ctx.beginPath();
             ctx.arc(head.x, head.y, Math.max(4, width / 180), 0, Math.PI * 2);
             ctx.fill();
@@ -217,15 +231,59 @@ export default function PostureCheck({ exercise, heightCm, goal, onClose }) {
         draw(landmarks, width, heightPx);
         if (!landmarks)
             return;
+        const t = performance.now() - startTsRef.current;
+
+        if (isHold) {
+            const plank = plankLine(landmarks);
+            if (!plank)
+                return;
+            // 保持类动作按 10Hz 采样就够了，2000 帧能覆盖 200 秒
+            if (t - lastHoldSampleRef.current < 100)
+                return;
+            lastHoldSampleRef.current = t;
+            framesRef.current.push({
+                t,
+                plankAngle: plank.angle,
+                hipOffsetPx: plank.offsetPx,
+                linePx: plank.linePx,
+            });
+            if (framesRef.current.length > 2000)
+                framesRef.current.shift();
+            if (t - lastAnalyzeRef.current > 250) {
+                lastAnalyzeRef.current = t;
+                setLive(analyzeHold(framesRef.current));
+            }
+            return;
+        }
+
         const wrist = wristMid(landmarks);
         if (!wrist)
             return;
         const nose = landmarks[POSE.NOSE];
         const lAnkle = landmarks[POSE.L_ANKLE];
         const rAnkle = landmarks[POSE.R_ANKLE];
+        const lKnee = landmarks[POSE.L_KNEE];
+        const rKnee = landmarks[POSE.R_KNEE];
+        const lFoot = landmarks[POSE.L_FOOT];
+        const rFoot = landmarks[POSE.R_FOOT];
+        const lWrist = landmarks[POSE.L_WRIST];
+        const rWrist = landmarks[POSE.R_WRIST];
+        const lShoulder = landmarks[POSE.L_SHOULDER];
+        const rShoulder = landmarks[POSE.R_SHOULDER];
+        const lElbow = landmarks[POSE.L_ELBOW];
+        const rElbow = landmarks[POSE.R_ELBOW];
         const ankleVisible = lAnkle && rAnkle && (lAnkle.visibility ?? 1) >= VIS && (rAnkle.visibility ?? 1) >= VIS;
         const angles = postureAngles(landmarks);
-        const t = performance.now() - startTsRef.current;
+        const upperArms = [
+            verticalDeviation(lShoulder, lElbow),
+            verticalDeviation(rShoulder, rElbow),
+        ].filter((value) => value !== null);
+        const elbows = [
+            visible(lShoulder) && visible(lElbow) && visible(lWrist) ? angleAt(lShoulder, lElbow, lWrist) : null,
+            visible(rShoulder) && visible(rElbow) && visible(rWrist) ? angleAt(rShoulder, rElbow, rWrist) : null,
+        ].filter((value) => value !== null);
+        const aheadL = kneeAheadPx(lKnee, lAnkle, lFoot);
+        const aheadR = kneeAheadPx(rKnee, rAnkle, rFoot);
         framesRef.current.push({
             t,
             y: wrist.y * heightPx,
@@ -238,12 +296,17 @@ export default function PostureCheck({ exercise, heightCm, goal, onClose }) {
             torso: angles.torso,
             kneeL: angles.kneeL,
             kneeR: angles.kneeR,
-            wristLY: landmarks[POSE.L_WRIST] && (landmarks[POSE.L_WRIST].visibility ?? 1) >= VIS
-                ? landmarks[POSE.L_WRIST].y * heightPx : null,
-            wristRY: landmarks[POSE.R_WRIST] && (landmarks[POSE.R_WRIST].visibility ?? 1) >= VIS
-                ? landmarks[POSE.R_WRIST].y * heightPx : null
+            upperArm: upperArms.length ? Math.max(...upperArms) : null,
+            elbowMin: elbows.length ? Math.min(...elbows) : null,
+            shoulderDist: dist(lShoulder, rShoulder),
+            ankleDist: dist(lAnkle, rAnkle),
+            kneeDist: dist(lKnee, rKnee),
+            kneeAheadL: aheadL ? aheadL.aheadPx : null,
+            kneeAheadR: aheadR ? aheadR.aheadPx : null,
+            wristLY: lWrist && (lWrist.visibility ?? 1) >= VIS ? lWrist.y * heightPx : null,
+            wristRY: rWrist && (rWrist.visibility ?? 1) >= VIS ? rWrist.y * heightPx : null
         });
-        if (framesRef.current.length > 2000)
+        if (framesRef.current.length > 6000)
             framesRef.current.shift();
         trailRef.current.push({ x: wrist.x * width, y: wrist.y * heightPx });
         if (trailRef.current.length > 180)
@@ -252,7 +315,7 @@ export default function PostureCheck({ exercise, heightCm, goal, onClose }) {
             lastAnalyzeRef.current = t;
             setLive(analyzeFrames(framesRef.current, { heightCm: Number(heightRef.current) }));
         }
-    }, [draw]);
+    }, [draw, isHold]);
 
     const loop = useCallback(async () => {
         if (!runningRef.current)
@@ -278,6 +341,11 @@ export default function PostureCheck({ exercise, heightCm, goal, onClose }) {
         setBasisOpen(false);
         framesRef.current = [];
         trailRef.current = [];
+        lastHoldSampleRef.current = 0;
+        if (mode.support === 'none') {
+            setError('这个动作不适合用当前机位自动计数，建议手动记录次数。');
+            return;
+        }
         if (!navigator.mediaDevices?.getUserMedia) {
             setError('当前浏览器拿不到摄像头：请用 HTTPS 或 localhost 打开，并允许摄像头权限。');
             return;
@@ -332,19 +400,25 @@ export default function PostureCheck({ exercise, heightCm, goal, onClose }) {
                 ? '摄像头权限被拒绝：到浏览器地址栏的权限设置里允许摄像头，再点一次开始。'
                 : `摄像头启动失败：${err?.message ?? err}`);
         }
-    }, [loop, onResults, requestWake, teardown]);
+    }, [loop, mode.support, onResults, requestWake, teardown]);
 
     const stop = useCallback(async () => {
         await teardown();
-        const final = analyzeFrames(framesRef.current, { heightCm: Number(heightRef.current) });
-        final.advice = checkForm(exercise, final, goal);
-        setResult(final);
+        if (isHold) {
+            const final = analyzeHold(framesRef.current);
+            final.advice = checkHoldForm(final, exercise);
+            setResult(final);
+        } else {
+            const final = analyzeFrames(framesRef.current, { heightCm: Number(heightRef.current) });
+            final.advice = checkForm(exercise, final, goal);
+            setResult(final);
+        }
         setLive(null);
         setStatus('done');
         const canvas = canvasRef.current;
         if (canvas)
             canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
-    }, [exercise, goal, teardown]);
+    }, [exercise, goal, isHold, teardown]);
 
     const suggestions = result?.advice?.items.filter((entry) => entry.tone !== 'good') ?? [];
     // 只展示命中了规则的建议的依据；阈值、实测值和机位要求都随这一条建议一起给出
@@ -373,42 +447,64 @@ export default function PostureCheck({ exercise, heightCm, goal, onClose }) {
       {status === 'idle' ? (<div className="posture-idle">
           <div className="posture-hero">
             <h2>把手机架在动作侧面</h2>
-            <p>全身入镜、镜头垂直于动作平面、光线充足。画面只在本机处理，不上传、不保存；单目摄像头是估算，仅作参考。</p>
+            <p>{isHold
+                ? '全身入镜、镜头垂直于动作平面、光线充足。平板支撑按保持时间统计，姿势变形后不计时。'
+                : mode.support === 'full'
+                    ? `按「${exercise?.name ?? '这个动作'}」的专属规则看计数和关键角度；全身入镜、侧面机位最准。`
+                    : '这是通用检测：只测手腕轨迹和关节角度，不判断你做的是不是选中的动作。'}</p>
           </div>
+          <div className="posture-cap" data-support={mode.support}>{mode.label}</div>
           <div className="posture-field">
             <label htmlFor="posture-height">身高 cm</label>
             <input id="posture-height" type="number" inputMode="numeric" value={height} min={120} max={230} onChange={(event) => setHeight(event.target.value)}/>
           </div>
           {error ? <div className="posture-error">{error}</div> : null}
-          <button type="button" className="posture-cta" onClick={() => void start()}>打开摄像头开始</button>
+          <button type="button" className="posture-cta" disabled={mode.support === 'none'} onClick={() => void start()}>
+            {mode.support === 'none' ? '该动作不支持自动计数' : '打开摄像头开始'}
+          </button>
+          <p className="posture-privacy">画面只在本机处理，不上传、不保存；单目摄像头是估算，仅作参考。</p>
         </div>) : null}
 
       {status === 'starting' ? <div className="posture-starting">正在打开摄像头…</div> : null}
 
       {status === 'running' ? (<>
-          <div className="posture-hud">
-            <div><b>{live?.repCount ?? 0}</b><span>次数</span></div>
-            <div><b>{fmt(live?.meanVel, 2)}</b><span>均速 m/s</span></div>
-            <div><b>{live?.angles?.knee === null || live?.angles?.knee === undefined ? '—' : `${live.angles.knee}°`}</b><span>最深膝角</span></div>
-            <div><b>{live?.angles?.torso === null || live?.angles?.torso === undefined ? '—' : `${live.angles.torso}°`}</b><span>躯干</span></div>
-          </div>
+          {isHold ? (<div className="posture-hud">
+              <div><b>{fmt(live?.holdSec, 1)}</b><span>已保持 s</span></div>
+              <div><b>{live?.angle === null || live?.angle === undefined ? '—' : `${live.angle}°`}</b><span>身体直线</span></div>
+              <div><b>{live?.offsetPct === null || live?.offsetPct === undefined ? '—' : `${live.offsetPct}%`}</b><span>髋偏移</span></div>
+              <div><b>{live?.sagPct ?? 0}%</b><span>塌腰占比</span></div>
+            </div>) : (<div className="posture-hud">
+              <div><b>{live?.repCount ?? 0}</b><span>次数</span></div>
+              <div><b>{fmt(live?.meanVel, 2)}</b><span>均速 m/s</span></div>
+              <div><b>{live?.angles?.knee === null || live?.angles?.knee === undefined ? '—' : `${live.angles.knee}°`}</b><span>最深膝角</span></div>
+              <div><b>{live?.angles?.torso === null || live?.angles?.torso === undefined ? '—' : `${live.angles.torso}°`}</b><span>躯干</span></div>
+            </div>)}
           <button type="button" className="posture-stop" onClick={() => void stop()}>结束并分析</button>
         </>) : null}
 
       {status === 'done' && result ? (<div className="posture-sheet">
           <div className="posture-grab" aria-hidden="true"/>
-          <h3>{result.advice?.status === 'green' ? '动作合格' : result.advice?.status === 'yellow' ? '有几处可以调整' : result.advice ? '先调整动作，再加重量' : '这一组没采到关键点'}</h3>
-          <div className="posture-stats">
-            <div className="posture-stat"><b>{result.repCount}</b><span>次数</span></div>
-            <div className="posture-stat"><b>{fmt(result.meanVel, 2)}</b><span>平均速度 m/s</span></div>
-            <div className="posture-stat"><b>{fmt(result.lossPct, 1, '%')}</b><span>速度损失</span></div>
-            <div className="posture-stat"><b>{result.angles.hip === null ? '—' : `${result.angles.hip}°`}</b><span>髋角</span></div>
-            <div className="posture-stat"><b>{result.angles.knee === null ? '—' : `${result.angles.knee}°`}</b><span>最深膝角</span></div>
-            <div className="posture-stat"><b>{result.angles.torso === null ? '—' : `${result.angles.torso}°`}</b><span>躯干前倾</span></div>
-          </div>
+          <h3>{result.advice?.status === 'green'
+                ? (isHold ? '保持合格' : '动作合格')
+                : result.advice?.status === 'yellow' ? '有几处可以调整' : result.advice ? (isHold ? '先调整姿势，再继续' : '先调整动作，再加重量') : '这一组没采到关键点'}</h3>
+          {isHold ? (<div className="posture-stats">
+              <div className="posture-stat"><b>{fmt(result.holdSec, 1)}</b><span>保持时间 s</span></div>
+              <div className="posture-stat"><b>{fmt(result.longestSec, 1)}</b><span>最长连续 s</span></div>
+              <div className="posture-stat"><b>{result.angle === null ? '—' : `${result.angle}°`}</b><span>身体直线角</span></div>
+              <div className="posture-stat"><b>{result.offsetPct === null ? '—' : `${result.offsetPct}%`}</b><span>髋偏移</span></div>
+              <div className="posture-stat"><b>{result.sagPct ?? 0}%</b><span>塌腰占比</span></div>
+              <div className="posture-stat"><b>{result.pikePct ?? 0}%</b><span>撅臀占比</span></div>
+            </div>) : (<div className="posture-stats">
+              <div className="posture-stat"><b>{result.repCount}</b><span>次数</span></div>
+              <div className="posture-stat"><b>{fmt(result.meanVel, 2)}</b><span>平均速度 m/s</span></div>
+              <div className="posture-stat"><b>{fmt(result.lossPct, 1, '%')}</b><span>速度损失</span></div>
+              <div className="posture-stat"><b>{result.angles.hip === null ? '—' : `${result.angles.hip}°`}</b><span>髋角</span></div>
+              <div className="posture-stat"><b>{result.angles.knee === null ? '—' : `${result.angles.knee}°`}</b><span>最深膝角</span></div>
+              <div className="posture-stat"><b>{result.angles.torso === null ? '—' : `${result.angles.torso}°`}</b><span>躯干前倾</span></div>
+            </div>)}
 
-          {result.lossPct !== null ? <div className="posture-note">{lossVerdict(result.lossPct, velocityLossFor(goal?.kindKey))}</div> : null}
-          {result.scaleCmPerPx === null ? <div className="posture-note">还没填身高：速度、行程和左右高度差算不出来；补上身高后重测。</div> : null}
+          {!isHold && result.lossPct !== null ? <div className="posture-note">{lossVerdict(result.lossPct, velocityLossFor(goal?.kindKey))}</div> : null}
+          {!isHold && result.scaleCmPerPx === null ? <div className="posture-note">还没填身高：速度、行程和左右高度差算不出来；补上身高后重测。</div> : null}
 
           {result.advice ? (<div className="posture-verdict">
               <div className="posture-verdict-head">

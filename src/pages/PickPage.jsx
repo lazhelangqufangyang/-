@@ -1,23 +1,45 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { BROWSE_AREAS, EXERCISES, fitsEquipment } from '../engine/exercises.js';
 import { isHomeMode } from '../engine/load.js';
+import { Button, Pager } from '../components/ui.jsx';
+/** 动作选择每页条数，跟动作库一致 */
+const PAGE_SIZE = 8;
 /** 给今天挑动作的一屏：点一下就是选上，再点一下撤掉，重量与组数不在这里定 */
 export default function PickPage({ profile, picked, favorites, onToggle, onDone, title = '加动作', doneLabel = '返回开始训练', extra = null }) {
     const [query, setQuery] = useState('');
-    const [section, setSection] = useState('chest');
+    const [part, setPart] = useState('all');
+    const [page, setPage] = useState(1);
+    const listRef = useRef(null);
     const home = isHomeMode(profile);
-    const searching = query.trim() !== '';
-    const groups = useMemo(() => {
-        const q = query.trim();
-        const hit = (ex) => !q || `${ex.name} ${ex.muscles.join('')} ${ex.equipment.join('')}`.includes(q);
-        const fav = EXERCISES.filter((ex) => favorites.includes(ex.id) && hit(ex));
-        const byArea = BROWSE_AREAS.map((area) => ({
-            key: area.key,
-            title: area.title,
-            list: EXERCISES.filter((ex) => area.test(ex) && hit(ex))
-        })).filter((g) => g.list.length > 0);
-        return fav.length ? [{ key: 'fav', title: '喜欢动作', list: fav }, ...byArea] : byArea;
-    }, [query, favorites]);
+    const keyword = query.trim();
+    const searching = keyword !== '';
+    const tabs = useMemo(() => {
+        const base = [{ key: 'all', title: '全部' }];
+        if (favorites.length)
+            base.push({ key: 'fav', title: '收藏' });
+        return [...base, ...BROWSE_AREAS.map((a) => ({ key: a.key, title: a.title.replace('训练', '') }))];
+    }, [favorites]);
+    const list = useMemo(() => {
+        const hit = (ex) => !keyword || `${ex.name} ${ex.muscles.join('')} ${ex.equipment.join('')}`.includes(keyword);
+        // 搜索时跨部位找，没搜索时按当前部位筛选
+        if (searching)
+            return EXERCISES.filter(hit);
+        if (part === 'fav')
+            return EXERCISES.filter((ex) => favorites.includes(ex.id));
+        const area = BROWSE_AREAS.find((a) => a.key === part);
+        return area ? EXERCISES.filter((ex) => area.test(ex)) : EXERCISES;
+    }, [keyword, searching, part, favorites]);
+    const pageCount = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    const current = Math.min(page, pageCount);
+    const shown = list.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+    const goPage = (next) => {
+        setPage(next);
+        listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const choosePart = (key) => {
+        setPart(key);
+        setPage(1);
+    };
     const renderRow = (ex) => {
         const usable = fitsEquipment(ex, home);
         const on = picked.includes(ex.id);
@@ -49,29 +71,34 @@ export default function PickPage({ profile, picked, favorites, onToggle, onDone,
     return (<div className="session">
       <div className="head">
         <div className="line">
-          <button className="btn ghost" style={{ padding: '6px 10px', minHeight: 36 }} onClick={onDone}>
+          <Button variant="ghost" size="sm" onClick={onDone}>
             ‹ {doneLabel}
-          </button>
+          </Button>
           <b>{title}</b>
-          <span className="spacer" style={{ flex: 1 }}/>
+          <span className="spacer"/>
           <span className={`tag${picked.length ? ' accent' : ''}`}>{picked.length ? `已选 ${picked.length} 个` : '还没选'}</span>
         </div>
-        <div className="field" style={{ margin: '8px 0 0' }}>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜动作或肌肉，比如 腿后侧、三角、哑铃" aria-label="搜索动作"/>
+        <div className="field stack-sm">
+          <input type="search" value={query} onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+            }} placeholder="搜动作或肌肉，比如 腿后侧、三角、哑铃" aria-label="搜索动作"/>
         </div>
       </div>
 
       <div className="body">
         <div className="pick-photo" aria-hidden="true"/>
-        {groups.map((g) => (<div className="sec" key={g.key}>
-            <button className="mv-head" aria-expanded={searching || section === g.key} onClick={() => setSection(section === g.key && !searching ? '' : g.key)}>
-              <span>{g.title}</span>
-              <span className="mv-count num">{g.list.length}</span>
-              <span className="mv-caret">{searching || section === g.key ? '▾' : '▸'}</span>
-            </button>
-            {searching || section === g.key ? g.list.map(renderRow) : null}
-          </div>))}
-        <div style={{ height: 80 }}/>
+        {!searching ? (<div className="pick-tabs" role="group" aria-label="动作部位">
+            {tabs.map((t) => (<button key={t.key} type="button" className="chip" aria-pressed={part === t.key} onClick={() => choosePart(t.key)}>
+                {t.title}
+              </button>))}
+          </div>) : null}
+        <div className="pick-list" ref={listRef}>
+          {shown.map(renderRow)}
+          {!list.length ? <div className="pick-empty">没找到这个动作，换个词试试。</div> : null}
+        </div>
+        {list.length > PAGE_SIZE ? (<Pager total={list.length} page={current} pageSize={PAGE_SIZE} onPage={goPage} label="动作选择分页"/>) : null}
+        <div className="pick-bottom-space"/>
       </div>
 
       <div className="pick-foot">
