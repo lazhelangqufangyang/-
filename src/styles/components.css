@@ -1,0 +1,599 @@
+/* 03 通用组件：表单、按钮、分段、账号卡。 */
+/* ---------- 表单 ---------- */
+.field {
+  margin-bottom: 16px;
+}
+
+.field > label {
+  display: block;
+  font-size: 14px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  background: var(--bg-raise);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  padding: 12px;
+  font-size: 16px;
+  font-family: inherit;
+  appearance: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+input[type='time'],
+input[type='date'],
+input[type='month'] {
+  font-variant-numeric: tabular-nums;
+}
+
+textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* 刻度尺选数值：中间红线指着的那个刻度就是当前值 */
+.ruler {
+  margin: 16px 0 2px;
+}
+
+.ruler-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ruler-label {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.ruler-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.ruler-body {
+  position: relative;
+  margin-top: 4px;
+}
+
+.ruler-track {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0 calc(50% - 9px);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ruler-track::-webkit-scrollbar {
+  display: none;
+}
+
+.ruler-track:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ruler-ticks {
+  display: flex;
+}
+
+.ruler-tick {
+  position: relative;
+  flex: 0 0 18px;
+  height: 36px;
+  scroll-snap-align: center;
+}
+
+.ruler-tick::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  width: 1px;
+  height: 12px;
+  background: var(--line-strong);
+}
+
+.ruler-tick.major::before {
+  width: 2px;
+  height: 20px;
+  background: var(--text-muted);
+}
+
+.ruler-tick em {
+  position: absolute;
+  top: 23px;
+  left: 9px;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ruler-mark {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 22px;
+  margin-left: -1px;
+  border-radius: 4px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-raise);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  min-height: 42px;
+  transition: background 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease);
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--accent-line);
+}
+
+.chip:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.chip[aria-pressed='true'],
+.chip.on {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
+.chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* 文字 tab：运动页用它切「按周框架 / 今天自由练」 */
+.tabs {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.tab {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 2px 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  position: relative;
+}
+
+.tab[aria-pressed='true'] {
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+.tab[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+/* 子分类 pill：浅灰底，选中才变红 */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--bg-sunken);
+  color: var(--text-dim);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+.pill[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-raise);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  cursor: pointer;
+  min-height: 48px;
+  transition: background 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease), transform 140ms var(--ease), box-shadow 180ms var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent-line);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn.primary {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-ink);
+  box-shadow: 0 6px 16px rgba(184, 137, 59, 0.24);
+}
+
+.btn.big {
+  width: 100%;
+  font-size: 18px;
+  min-height: 62px;
+  border-radius: 999px;
+}
+
+.btn.ghost {
+  background: none;
+}
+
+.btn.danger {
+  color: var(--danger);
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: progress;
+}
+
+.btnbar {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.btnbar .btn {
+  flex: 1;
+}
+
+/* 并排两颗按钮时别按整宽算：否则长文案会被挤成两行 */
+.btnbar .btn.big {
+  width: auto;
+  height: 52px;
+  min-height: 52px;
+  font-size: 16px;
+}
+
+/* 支付宝还没开通时，登录那颗按钮点不动但要看得见 */
+.btn.primary.off {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* 账号页：已登录的那一行事实 */
+.acct-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.acct-on {
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+/* Pro 那一栏：状态在左，按钮在右 */
+.pro-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.pro-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.pro-box .btn {
+  flex: none;
+  min-height: 42px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+/* ---------- 组件原语：只补现有类缺的轻量布局与状态 ---------- */
+.btn.sm {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.field-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.notice {
+  margin-top: 8px;
+}
+
+.stack-xs { margin-top: 4px; }
+.stack-sm { margin-top: 8px; }
+.stack-md { margin-top: 12px; }
+.ml-2 { margin-left: 8px; }
+.mb-2 { margin-bottom: 8px; }
+
+.sub-label {
+  margin: 4px 0 12px;
+}
+
+.copy-stack > * + * {
+  margin-top: 8px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ui-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.ui-empty-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.ui-empty b {
+  font-size: 16px;
+  color: var(--text);
+}
+
+.ui-empty p {
+  max-width: 42ch;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* 列表分页：与后台 admin-pager 同一套语义，换成暖色皮肤 */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pager-btn {
+  appearance: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg-raise);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 180ms var(--ease), color 180ms var(--ease), transform 140ms var(--ease);
+}
+
+.pager-btn:hover:not(:disabled) {
+  border-color: var(--accent-line);
+}
+
+.pager-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.pager-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pager-info {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 可点页码：窄屏放不下时横向滚动，不换行挤成两排 */
+.pager-nums {
+  display: flex;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pager-nums::-webkit-scrollbar {
+  display: none;
+}
+
+.pager-num {
+  flex: none;
+  min-width: 40px;
+  padding: 0 12px;
+}
+
+.pager-num.on {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+.lb-head h3 {
+  margin: 0;
+}
+
+/* 横向标签 + 单块内容展开：一次只开一项，点击已展开项保持展开 */
+.hacc-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-sunken);
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.hacc-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.hacc-tab {
+  flex: 1 0 auto;
+  min-width: 72px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: background 160ms var(--ease), color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+
+.hacc-tab:hover {
+  color: var(--text);
+}
+
+.hacc-tab.on {
+  background: var(--bg-raise);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.hacc-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hacc-tab:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hacc-panels {
+  margin-top: 10px;
+}
+
+.hacc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms var(--ease);
+}
+
+.hacc-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 180ms var(--ease), transform 220ms var(--ease);
+}
+
+.hacc-panel-inner.on {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hacc-panel,
+  .hacc-panel-inner {
+    transition: none;
+  }
+}
+

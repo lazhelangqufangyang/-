@@ -1,0 +1,783 @@
+/* 05 计划与训练页面：今日清单、训练中、动作页、自选动作条。 */
+/* ---------- 今天的执行清单 ---------- */
+.timeline {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-card);
+  box-shadow: var(--shadow);
+}
+
+.slot {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  border-bottom: 1px solid var(--line);
+}
+
+.slot:last-child {
+  border-bottom: 0;
+}
+
+/* 左边这一列是做的顺序，不再是开练后的钟点 */
+.slot .when {
+  padding: 12px 2px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-dim);
+  border-right: 1px solid var(--line);
+  background: var(--bg-sunken);
+  font-variant-numeric: tabular-nums;
+}
+
+.slot .when .dur {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--text-muted);
+}
+
+.slot .body {
+  padding: 12px;
+  min-width: 0;
+}
+
+/* 不练的开关只放在行右边一颗小字，别比动作名还抢眼 */
+.skip-link {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  min-height: 28px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.srow-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.slot.warm {
+  background: var(--bg);
+}
+
+.slot.main .body {
+  background: var(--accent-soft);
+}
+
+.slot .name {
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.slot .name .pres {
+  font-size: 12px;
+  color: var(--accent-deep);
+  border: 1px solid var(--accent-line);
+  background: var(--bg-card);
+  border-radius: 8px;
+  padding: 0 4px;
+}
+
+/* 拖卡片改顺序：只有那颗把手接管指针，别的地方照样能点开详解和滚动 */
+.drag-handle {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 8px 2px 0;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.slot.dragging {
+  position: relative;
+  z-index: 3;
+  background: var(--bg-card);
+  box-shadow: 0 12px 26px rgba(20, 28, 24, 0.2);
+}
+
+.slot.dropover {
+  background: var(--accent-soft);
+}
+
+.slot .dose {
+  font-size: 16px;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot .dose b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.slot .meta {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.slot .sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.slot .sets .s {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-sunken);
+  color: var(--text-dim);
+}
+
+.slot .sets .s b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.slot .note {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 8px;
+}
+
+.slot .caution {
+  font-size: 12px;
+  color: var(--warn);
+  margin-top: 8px;
+}
+
+/* ---------- 训练中 ---------- */
+.session {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.session .head {
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-card);
+}
+
+.session .head .line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.session .body {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- 训练中：一张清单，逐组打勾记数，没有计时器 ---------- */
+.setlist {
+  margin-top: 12px;
+}
+
+.setline {
+  display: flex;
+  align-items: stretch;
+}
+
+.set-cut {
+  flex: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  border-radius: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 0 12px;
+}
+
+.setbtn {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 2px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+}
+
+.setbtn .idx {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.setbtn .want {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.setbtn .got {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.setbtn.done .want,
+.setbtn.done .got {
+  color: var(--ok);
+}
+
+.logpanel {
+  padding: 12px 0 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.logrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* 递减组那一行记的是 2–3 档：每档一个重量、做几组 */
+.dropbox {
+  margin-bottom: 4px;
+}
+
+.drop-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.drop-row {
+  display: grid;
+  grid-template-columns: 58px 1fr 64px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.drop-row span {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.drop-head span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.drop-row input {
+  min-height: 40px;
+}
+
+.summary .kv {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.summary .kv:last-child {
+  border-bottom: 0;
+}
+
+.sheetmeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 14px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.notice {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 12px;
+  border-radius: 0 12px 12px 0;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.notice.privacy {
+  border-left-color: var(--warn);
+  background: var(--warn-soft);
+  color: var(--text-dim);
+}
+
+.notice.danger {
+  border-left-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.daygrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.weekrow {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+
+.weekrow:last-child {
+  border-bottom: 0;
+}
+
+.weekrow .wk {
+  width: 44px;
+  flex: none;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+}
+
+@media (min-width: 720px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* 分钟表每一行都能点开 → 底部抽屉看动作详解 */
+.slot.tappable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slot.tappable:active {
+  background: var(--accent-soft);
+}
+
+.slot.tappable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.slot .name .more {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.mask {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(20, 28, 24, 0.42);
+  display: flex;
+  align-items: flex-end;
+}
+
+.drawer {
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -6px 24px rgba(26, 34, 30, 0.18);
+  padding: 16px 16px 24px;
+}
+
+@media (min-width: 720px) {
+  .mask {
+    align-items: center;
+    justify-content: center;
+  }
+  .drawer {
+    max-width: 620px;
+    border-radius: 16px;
+    max-height: 86vh;
+  }
+}
+
+.drawer-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.drawer-head .crumb {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.drawer-head h2 {
+  margin: 2px 0 0;
+  font-size: 18px;
+}
+
+.drawer-close {
+  flex: none;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--text-dim);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.vid-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.vid-go,
+.vid-add {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.vid-del {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 8px 4px;
+  cursor: pointer;
+}
+
+.drawer-body {
+  margin-top: 12px;
+}
+
+.drawer-body h3 {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  color: var(--accent-deep);
+}
+
+.drawer-body p {
+  margin: 4px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.drawer-body .dose-line {
+  font-size: 16px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.drawer-body .steplist,
+.drawer-body .crosslist,
+.drawer-body .swaplist {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.drawer-body .crosslist li {
+  color: var(--warn);
+}
+
+.drawer-body .swaplist li {
+  font-variant-numeric: tabular-nums;
+}
+
+.drawer-body .safety {
+  margin-top: 20px;
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 有照片的那几个部位：照片本身就是分区头 */
+.sec-photo {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 110px;
+  max-height: 180px;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: #170d13;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+
+.sec-photo:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+
+.sec-photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--img) center 26% / cover no-repeat;
+  opacity: 0.86;
+}
+
+.sec-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(23, 13, 19, 0.84) 0%, rgba(23, 13, 19, 0.42) 58%, rgba(23, 13, 19, 0.1)),
+    linear-gradient(180deg, rgba(23, 13, 19, 0.2), rgba(23, 13, 19, 0.62));
+}
+
+.sec-photo > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sec-photo b {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.sec-photo .sec-n {
+  margin-left: auto;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.sec-photo .mv-caret {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+/* ---------- 动作页分类横滑 Tab ---------- */
+.mv-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: -4px 0 16px;
+  padding: 2px 0 8px;
+}
+
+.mv-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.mv-tab {
+  flex: none;
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  color: var(--text-dim);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+}
+
+.mv-tab.on {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
+/* 一行一个动作：名字 + 剂量概览 + 爱心 + 加入今天 */
+.mv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.mv-row.picked {
+  background: var(--accent-soft);
+  border-top-color: transparent;
+  border-radius: 12px;
+  padding-left: 8px;
+  padding-right: 4px;
+}
+
+.mv-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.mv-name {
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mv-name .pres {
+  font-size: 12px;
+  color: var(--accent-deep);
+  border: 1px solid var(--accent-line);
+  background: var(--bg-card);
+  border-radius: 8px;
+  padding: 0 4px;
+}
+
+.mv-meta {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.mv-fav,
+.mv-add {
+  appearance: none;
+  cursor: pointer;
+  flex: none;
+}
+
+.mv-fav {
+  width: 38px;
+  height: 34px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.mv-fav.on {
+  color: var(--danger);
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+}
+
+.mv-add {
+  min-width: 58px;
+  height: 34px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-deep);
+  background: var(--bg-card);
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+}
+
+.mv-add.on {
+  color: var(--accent-ink);
+  background: var(--accent-fill);
+  border-color: var(--accent-deep);
+}
+
+.mv-add:disabled {
+  color: var(--text-muted);
+  border-color: var(--line);
+  background: var(--bg-sunken);
+  cursor: not-allowed;
+}
+
+/* 「今天」页顶部的自选动作条 */
+.picked-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.picked-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dim);
+  flex: none;
+}
+
+.picked-row .chip {
+  font-size: 14px;
+  padding: 2px 8px;
+}
+
+.picked-row .btn {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.picked-row + .faint {
+  margin-top: 8px;
+}
+
+

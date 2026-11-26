@@ -1,0 +1,60 @@
+/* 01 设计令牌：颜色、圆角、阴影、动效。页面只从这里取值。 */
+:root {
+  --bg: #f7f2e8;
+  --bg-raise: #fffdf8;
+  --bg-card: #fffdf8;
+  --bg-sunken: #f1eadd;
+  --line: #eae2d4;
+  --line-strong: #ddd1bd;
+  --text: #171512;
+  --text-dim: #5f584b;
+  /* 辅助文字：5.0:1，浅底和金色浅底上都能过 AA；旧值 #7e7466 只有 4.11:1 */
+  --text-muted: #6f675a;
+  --accent: #b8893b;
+  --accent-ink: #17120a;
+  /* 小字版的强调色：浅底上用更深的金，保证 13px 以下也读得清 */
+  --accent-deep: #7a5a1e;
+  /* 金色实心按钮上的文字用深墨色，而不是白字 */
+  --accent-fill: #c9a24b;
+  --accent-soft: #f6eddb;
+  --accent-line: #e3d2ae;
+  --warn: #9a6a1f;
+  --warn-soft: #f8efdd;
+  --warn-line: #e8d3a9;
+  --danger: #a83e36;
+  --danger-soft: #f7e7e3;
+  --danger-line: #eac5be;
+  --ok: #3f7d5c;
+  --ok-soft: #e8f2ec;
+
+  /* 间距：4pt 阶梯；1–3px 只作为发丝级视觉修正保留 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+
+  /* 圆角：4 / 8 / 12 / 16 / 24 / 胶囊 */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --radius: var(--radius-lg);
+
+  /* 内容轨道：窄栏阅读 720，宽栏数据 1120，桌面外壳 1440 */
+  --rail-reading: 720px;
+  --rail-page: 1120px;
+  --shell-max: 1440px;
+
+  --tabbar-h: 58px;
+  --shadow-sm: 0 1px 2px rgba(23, 21, 18, 0.04), 0 2px 8px rgba(23, 21, 18, 0.04);
+  --shadow: 0 1px 2px rgba(23, 21, 18, 0.04), 0 10px 26px rgba(23, 21, 18, 0.06);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}

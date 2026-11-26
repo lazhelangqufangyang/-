@@ -1,0 +1,141 @@
+/* 04 分步档案。 */
+/* ---------- 分步档案 ---------- */
+.progress {
+  display: flex;
+  gap: 4px;
+  margin: 2px 0 12px;
+}
+
+.progress span {
+  flex: 1;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.progress span.done {
+  background: var(--accent);
+}
+
+/* 每一问的大标题：问序号 + 问题本身，一眼看到下一个要答什么 */
+.qhead {
+  margin: 2px 0 12px;
+}
+
+.qhead .qstep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-deep);
+  letter-spacing: 0.6px;
+  margin-bottom: 4px;
+}
+
+.qhead .qstep .of {
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.qhead .qtitle {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+  letter-spacing: 0.2px;
+}
+
+/* 分步导航：上一步在左上，跳过与下一步在右上 */
+.stepnav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg);
+  padding: 8px 0 12px;
+  margin: 0 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.stepnav .navright {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn.link {
+  appearance: none;
+  border: none;
+  background: none;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 8px 2px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.btn.nextq {
+  font-size: 16px;
+  min-height: 50px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+/* 窄屏（iPhone SE 320px）也要一行放得下：上一步 + 跳过 + 下一步 */
+@media (max-width: 360px) {
+  .stepnav .btn,
+  .stepnav .btn.link {
+    white-space: nowrap;
+  }
+  .stepnav .btn.ghost {
+    padding: 12px;
+    font-size: 14px;
+  }
+  .stepnav .btn.link {
+    font-size: 14px;
+  }
+  .stepnav .btn.nextq {
+    font-size: 16px;
+    padding: 12px;
+  }
+}
+
+.step-why {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+
+.missing {
+  border: 1px solid var(--warn-line);
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.goal-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.goal-checks {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+

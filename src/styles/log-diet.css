@@ -1,0 +1,1055 @@
+/* 06 记录与饮食页面：运动记录、饮食、周框架、日历。 */
+/* ---------- 运动记录 ---------- */
+.lb-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lb-head .btn {
+  margin-left: auto;
+}
+
+.lb-day {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.lb-date {
+  font-weight: 600;
+  flex: none;
+}
+
+.lb-week {
+  font-size: 12px;
+  color: var(--text-muted);
+  flex: none;
+}
+
+.lb-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-caret {
+  color: var(--text-muted);
+  flex: none;
+}
+
+.lb-head-line {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+.lb-lines {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+}
+
+.lb-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+  font-size: 14px;
+}
+
+.lb-line:last-child {
+  border-bottom: 0;
+}
+
+.lb-lname {
+  flex: none;
+  max-width: 45%;
+  font-weight: 600;
+}
+
+.lb-lsets {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.lb-ltop {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-dim);
+  font-size: 12px;
+  text-align: right;
+  word-break: break-all;
+}
+
+.addact {
+  margin-top: 12px;
+}
+
+.lb-del {
+  appearance: none;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-raise);
+  color: var(--text-dim);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lb-del.on {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  font-weight: 600;
+}
+
+.lb-day-del {
+  appearance: none;
+  flex: none;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lb-day-del:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.lb-day-del.on {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  font-weight: 600;
+}
+
+/* ---------- 饮食记录 ---------- */
+.dt-target {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dt-big {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent-deep);
+  line-height: 1.1;
+}
+
+.dt-unit {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+.dt-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dt-verdict {
+  border-left: 3px solid var(--line-strong);
+  background: var(--bg-sunken);
+  padding: 12px;
+  border-radius: 0 12px 12px 0;
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+.dt-verdict.good {
+  border-left-color: var(--ok);
+  background: var(--accent-soft);
+}
+
+.dt-verdict.warn {
+  border-left-color: var(--warn);
+  background: var(--warn-soft);
+}
+
+/* 记一餐时按菜名对出来的本机参照 */
+.dt-hint {
+  margin-top: 8px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.dt-hint-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.dt-hint-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.dt-hint-item em {
+  font-style: normal;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.dt-hint-item b {
+  color: var(--accent-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-hint-btn {
+  margin: 4px 0 8px;
+  padding: 8px 12px;
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.dt-hint-nuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0 2px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.dt-hint-nuts b {
+  color: var(--accent-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 参考值那一屏：四项营养的日参考 */
+.dt-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.dt-macros b {
+  color: var(--accent-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 一周平均：一行一项，参考值跟着同一行 */
+.dt-macro-rows {
+  margin-top: 8px;
+}
+
+.dt-macro-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto 34px;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.dt-macro-row:last-child {
+  border-bottom: 0;
+}
+
+.dt-macro-row .num {
+  text-align: right;
+  font-weight: 600;
+}
+
+.dt-macro-row .faint {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dt-flag {
+  font-size: 12px;
+  text-align: right;
+  color: var(--text-muted);
+}
+
+.dt-flag.over {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.dt-flag.low {
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
+/* 一天吃这么多：一次只给一份吃法，划卡片换下一份 */
+.mp-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.mp-track::-webkit-scrollbar {
+  display: none;
+}
+
+.mp-page {
+  flex: 0 0 100%;
+  min-width: 100%;
+  scroll-snap-align: center;
+  /* 快划也不许一次越过两份吃法 */
+  scroll-snap-stop: always;
+}
+
+.mp-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.mp-dots button {
+  appearance: none;
+  width: 24px;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--line-strong);
+  cursor: pointer;
+}
+
+.mp-dots button.on {
+  background: var(--accent);
+}
+
+.mp {
+  padding: 2px 0 0;
+}
+
+.mp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.mp-head b {
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+.mp-head .num {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.mp-slot {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 4px 0;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+}
+
+.mp-tag {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.mp-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.mp-item b {
+  color: var(--accent-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-item em {
+  font-style: normal;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+.mp-kcal {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+/* 常见食物营养表 */
+.ft-tabs {
+  margin: 8px 0 2px;
+  gap: 8px;
+}
+
+.ft-tabs .chip {
+  padding: 8px 12px;
+  min-height: 34px;
+  font-size: 14px;
+}
+
+.ft-head,
+.ft-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px 92px;
+  gap: 8px;
+  align-items: baseline;
+  padding: 8px 0;
+  font-size: 12px;
+}
+
+.ft-head {
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--text-muted);
+  font-size: 12px;
+  padding-bottom: 4px;
+}
+
+.ft-row {
+  border-bottom: 1px solid var(--line);
+}
+
+.ft-row .num {
+  text-align: right;
+  color: var(--accent-deep);
+}
+
+.ft-head .num {
+  text-align: right;
+}
+
+.ft-l {
+  min-width: 0;
+}
+
+.ft-l b {
+  font-weight: 600;
+}
+
+.ft-l em {
+  display: block;
+  font-style: normal;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* 食物卡片网格 */
+.ft-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ft-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-raise);
+  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 140ms var(--ease);
+}
+
+.ft-card:hover {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.ft-card-l {
+  min-width: 0;
+  flex: 1;
+}
+
+.ft-card-l b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-card-l em {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.ft-card-r {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+}
+
+.ft-card-kcal,
+.ft-card-nut {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-deep);
+  line-height: 1.1;
+}
+
+.ft-card-kcal small,
+.ft-card-nut small {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-left: 2px;
+}
+
+/* ---------- 周框架：自己点哪天练、每天练什么部位 ---------- */
+.arearow {
+  border-top: 1px solid var(--line);
+  padding: 12px 0 2px;
+}
+
+.arearow-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.arearow .chip {
+  padding: 8px 12px;
+  font-size: 14px;
+  min-height: 34px;
+}
+
+/* ---------- 记录页的每天一格 ---------- */
+/* 默认三行七列摊开，更早的点「全部」再一次摊全：滑着看的时候谁也数不出这周练了几天 */
+.lb-range {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.lb-range-btn {
+  flex: none;
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.lb-week-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  padding-bottom: 4px;
+}
+
+.lb-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 2px 0 12px;
+}
+
+.lb-sq {
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-dim);
+  /* 没记的日子只有一圈虚线，扫一眼就能空出哪几天 */
+  border-style: dashed;
+}
+
+.lb-sq-d {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.lb-sq-t {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.18;
+}
+
+.lb-sq.done {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  border-style: solid;
+  color: var(--accent-deep);
+}
+
+/* 还没到的日子：占位、暗一档 */
+.lb-sq.future {
+  opacity: 0.34;
+}
+
+.lb-sq:disabled {
+  cursor: default;
+}
+
+.lb-sq.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.lb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.lb-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 4px;
+  border: 1px dashed var(--line);
+  background: transparent;
+}
+
+.lb-dot.done {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  border-style: solid;
+}
+
+.lb-dot.future {
+  opacity: 0.34;
+}
+
+.lb-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lb-nav .btn {
+  padding: 8px 12px;
+  min-height: 40px;
+  font-size: 14px;
+}
+
+/* 日历下面接着「已完成」：同一张卡，做完的动作按部位分组往下排 */
+.lb-done-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.lb-done-head b {
+  flex: none;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.lb-done-when {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+
+.lb-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 0 2px;
+}
+
+.lb-part {
+  margin-top: 8px;
+}
+
+.lb-part-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0 2px;
+}
+
+.lb-part-head b {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+
+/* 记录里的动作和手记的运动用同一种行：组数/时长 + 部位圆标 + 名称 + 明细 + 对勾 */
+.lb-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.lb-done:last-child {
+  border-bottom: 0;
+}
+
+.lb-done-sets {
+  flex: none;
+  width: 42px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.lb-done-badge {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lb-done-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lb-done-body b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lb-done-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.lb-done-ok {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ok);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* 饮食页：热量参考的说明型文字与箭头 */
+.dt-empty-note {
+  font-size: 18px;
+  letter-spacing: -0.2px;
+  color: var(--text-muted);
+}
+
+.dt-arrow {
+  color: var(--accent-deep);
+  font-size: 18px;
+}
+
+/* ---------- 饮食页：横向主菜单与子页 ---------- */
+.diet-menu {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.diet-menu-item {
+  appearance: none;
+  display: block;
+  padding: 10px 10px 9px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background 160ms var(--ease), border-color 160ms var(--ease), transform 120ms var(--ease);
+}
+
+.diet-menu-item:active {
+  transform: scale(0.97);
+}
+
+.diet-menu-item svg {
+  display: block;
+  color: var(--accent-deep);
+}
+
+.diet-menu-item b {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.diet-menu-item small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.diet-menu-item.on {
+  background: #171512;
+  border-color: #171512;
+  color: #f5f1e8;
+}
+
+.diet-menu-item.on svg,
+.diet-menu-item.on small {
+  color: #d9c8a2;
+}
+
+.diet-subhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.diet-back {
+  appearance: none;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-dim);
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.diet-back:active {
+  transform: scale(0.96);
+}
+
+.diet-subhead h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.diet-subnote {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.diet-view {
+  margin-top: 12px;
+}
+
+/* 微量元素默认收起 */
+.diet-micro {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.diet-micro > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  cursor: pointer;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.diet-micro > summary::-webkit-details-marker {
+  display: none;
+}
+
+.diet-micro > summary span:last-child {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* 历史按月折叠 */
+.diet-month {
+  margin-bottom: 12px;
+}
+
+.diet-month-head {
+  width: 100%;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+
+.diet-month.open .diet-month-head {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.diet-month-meta {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.diet-month-body {
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.diet-day-row {
+  width: 100%;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.diet-day-row:last-child {
+  border-bottom: 0;
+}
+
+.diet-day-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.diet-day-kcal {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.diet-day-detail {
+  padding: 0 16px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.diet-day-detail .lb-lines {
+  margin-top: 0;
+}
+
+@media (max-width: 430px) {
+  .diet-menu-item {
+    padding: 9px 8px 8px;
+  }
+
+  .diet-menu-item b {
+    font-size: 11px;
+  }
+
+  .diet-menu-item small {
+    font-size: 9.5px;
+  }
+}
+

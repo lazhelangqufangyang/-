@@ -1,0 +1,603 @@
+/* 08 记录页重构样式。 */
+/* ========= 记录页 · 重构 2026-11-17 ========= */
+
+.lb-cards-gap {
+  margin-bottom: 12px;
+}
+
+/* Stats 2x2 网格 */
+.lb-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.lb-stat {
+  position: relative;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-raise);
+  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 140ms var(--ease);
+  min-height: 88px;
+}
+
+.lb-stat:hover {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.lb-stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.lb-stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.1;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-stat-suffix {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+.lb-stat-delta {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.lb-stat-delta.up {
+  color: var(--ok);
+}
+
+.lb-stat-delta.down {
+  color: var(--danger);
+}
+
+/* 日历头部：月份 + 左右箭头 */
+.lb-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.lb-nav-arrow {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  color: var(--text-dim);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  transition: background 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease), transform 120ms var(--ease);
+}
+
+.lb-nav-arrow:hover:not(:disabled) {
+  color: var(--accent-deep);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.lb-nav-arrow:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.lb-nav-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lb-month-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.2px;
+}
+
+.lb-cal-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.lb-filter-toggle {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  color: var(--text-dim);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.lb-filter-toggle:hover {
+  color: var(--accent-deep);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+/* 星期行 */
+.lb-week-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.lb-week-row span {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* 日历格子 — 关键改造：选中红色实心背景+白字、有记录小红点、未来淡化 */
+.lb-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.lb-sq {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease);
+  min-height: 40px;
+}
+
+.lb-sq:hover:not(:disabled):not(.on) {
+  background: var(--bg-sunken);
+}
+
+.lb-sq:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+/* 选中态：金色实心背景 + 深墨字 */
+.lb-sq.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(184, 137, 59, 0.28);
+}
+
+.lb-sq.on .lb-sq-d {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.lb-sq.today:not(.on) {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.lb-sq.future {
+  color: var(--text-muted);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.lb-sq.future .lb-sq-d {
+  color: var(--text-muted);
+}
+
+.lb-sq.done:not(.on) {
+  color: var(--text);
+}
+
+.lb-sq-d {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.lb-sq-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 2px;
+  flex: none;
+}
+
+.lb-sq:not(.done) .lb-sq-dot {
+  display: none;
+}
+
+.lb-sq.on .lb-sq-dot {
+  background: #17120a;
+}
+
+/* 图例 */
+.lb-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.lb-legend i.lb-leg {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.lb-legend i.lb-leg.done {
+  background: var(--accent);
+}
+
+.lb-legend i.lb-leg.none {
+  background: transparent;
+  border: 1.5px solid var(--line-strong);
+}
+
+.lb-legend i.lb-leg.future {
+  background: transparent;
+  border: 1.5px dashed var(--line-strong);
+}
+
+/* 空状态 */
+.lb-empty {
+  text-align: center;
+  padding: 24px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg-sunken);
+  color: var(--text-dim);
+}
+
+.lb-empty-ico {
+  color: var(--accent-line);
+  margin-bottom: 8px;
+  display: inline-block;
+}
+
+.lb-empty b {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lb-empty .faint.small {
+  display: block;
+  margin-top: 4px;
+}
+
+/* 已完成列表头部 */
+.lb-done-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.lb-done-head b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  flex: none;
+}
+
+.lb-done-when {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ========= DayDone 重构：部位分组 + Chip ========= */
+
+.lb-detail {
+  margin-top: 8px;
+}
+
+.lb-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.lb-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.lb-tag.cardio {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.lb-tag.tonnage {
+  background: var(--bg-sunken);
+  color: var(--text-dim);
+}
+
+.lb-tag.best {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.lb-tag.plain {
+  background: var(--bg-sunken);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.lb-tag.done {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+/* 部位分组 */
+.lb-grp {
+  margin-bottom: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.lb-grp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.lb-grp-head b {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.lb-grp-emoji {
+  font-size: 16px;
+  line-height: 1;
+  flex: none;
+}
+
+.lb-grp-count {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.lb-grp-sets {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Chip 网格 */
+.lb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px 4px;
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+}
+
+.lb-grp:first-child .lb-grp-head {
+  border-radius: 12px 12px 0 0;
+}
+
+.lb-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  background: var(--bg-raise);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.4;
+  max-width: 100%;
+  transition: border-color 160ms var(--ease), background 160ms var(--ease), transform 120ms var(--ease);
+  word-break: break-word;
+}
+
+.lb-chip:hover {
+  border-color: var(--accent-line);
+}
+
+.lb-chip.on {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.lb-chip-name {
+  font-weight: 500;
+}
+
+.lb-chip-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-weight: 600;
+  padding-left: 4px;
+  border-left: 1px solid var(--line);
+}
+
+.lb-chip-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-chip-del {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 2px;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+
+.lb-chip-del:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.lb-chip-confirm {
+  appearance: none;
+  border: 0;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  margin-left: 4px;
+}
+
+/* ========= 日历格子：日期数字 + 部位 tiny tags ========= */
+
+.lb-sq {
+  aspect-ratio: auto;
+  min-height: 52px;
+  padding: 4px 2px;
+  gap: 2px;
+}
+
+.lb-sq-d {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lb-sq-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+}
+
+.lb-sq-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 2px 2px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.lb-sq-tag.cardio {
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 11px;
+  padding: 2px 2px;
+  max-width: 100%;
+}
+
+.lb-sq-tag.more {
+  background: var(--bg-sunken);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* 选中态反白 */
+.lb-sq.on .lb-sq-tag {
+  background: rgba(23, 18, 10, 0.08);
+  color: var(--accent-ink);
+}
+
+.lb-sq.on .lb-sq-tag.cardio {
+  background: rgba(23, 18, 10, 0.1);
+  color: var(--accent-ink);
+}
+
+.lb-sq.on .lb-sq-tag.more {
+  background: rgba(23, 18, 10, 0.08);
+  color: var(--accent-ink);
+}
+
+.lb-sq.on .lb-sq-dot {
+  background: #17120a;
+}
+
+/* 只有小红点没部位名的格子 */
+.lb-sq .lb-sq-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* 图例简化（部位 tag 出来后原三色图例意义变弱，保留但改紧凑） */
+.lb-legend {
+  gap: 12px;
+  font-size: 11px;
+}
+
