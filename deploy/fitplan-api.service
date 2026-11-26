@@ -1,0 +1,42 @@
+# 练 · FITPLAN 后端服务（systemd）
+# 用法：
+#   sudo cp deploy/fitplan-api.service /etc/systemd/system/fitplan-api.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now fitplan-api
+#   sudo systemctl status fitplan-api
+#
+# 前提：
+#   - jar 在 /opt/fitplan/fitplan-api.jar
+#   - 环境变量在 /opt/fitplan/server/.env（权限 600，归属运行账号）
+#   - 运行账号 fitplan 已存在：sudo useradd --system --home /opt/fitplan --shell /usr/sbin/nologin fitplan
+
+[Unit]
+Description=Fitplan API
+Documentation=file:///opt/fitplan/部署执行单-v0.1.0.md
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=fitplan
+Group=fitplan
+WorkingDirectory=/opt/fitplan
+# 后端会从 WorkingDirectory 下读取 server/.env
+ExecStart=/usr/bin/java -Xms256m -Xmx512m -Dfile.encoding=UTF-8 -jar /opt/fitplan/fitplan-api.jar
+Restart=always
+RestartSec=3
+SuccessExitStatus=143
+TimeoutStopSec=20
+
+# 日志统一进 journald：journalctl -u fitplan-api -f
+StandardOutput=journal
+StandardError=journal
+
+# 基础加固
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
