@@ -7,3 +7,7 @@ qa/last.txt
 server/.env
 *.tsbuildinfo
 .DS_Store
+
+# 本地设计原型、截图与分享包：只在开发机保留，不进版本库
+sandbox/
+.trae-html-share-packages/
