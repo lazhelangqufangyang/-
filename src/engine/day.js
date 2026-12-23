@@ -139,8 +139,11 @@ function resolveInput(p, day, input) {
             totalMinutes = CAPACITY_SEC[capacity] / 60;
         }
         else if (p.sessionMinutes != null) {
-            capacity = capacityFromMinutes(p.sessionMinutes);
-            totalMinutes = CAPACITY_SEC[capacity] / 60;
+            // 「可运动时间」选的就是每次能拿出多少分钟：按这个分钟数排，不能排到 68 分钟再说 60。
+            // 容量档只决定排几个动作、组数收多少，不再替代用户明确给的时长。
+            const min = Math.min(240, Math.max(20, p.sessionMinutes));
+            capacity = capacityFromMinutes(min);
+            totalMinutes = min;
         }
         else if (planned >= 20) {
             // 框架里没填每次时长时这些分块故意是 0（意思是「未定」），不能当成「这天只排了 8 分钟」

@@ -210,9 +210,7 @@ export default function ProfilePage({
         <div className="screen-safe-top mx-auto max-w-3xl px-4">
           <header className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A6423]">MY PROFILE</div>
               <h1 className="mt-1.5 text-[26px] font-extrabold tracking-tight">我的</h1>
-              <p className="mt-1 text-[12px] text-[#6F675A]">账号、身体档案和最好成绩都在这一页。</p>
             </div>
 
             <button

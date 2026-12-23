@@ -72,7 +72,6 @@ export default function PlanPage({ framework, wantAreas, todayFocus, free, onBac
         </div>
 
         <div className="adjust-intro">
-          <span className="adjust-eyebrow">TODAY'S FOCUS</span>
           <h2>{isFree ? '今天想练哪里？' : '在周框架上调整'}</h2>
           <p>{isFree ? '不参考周框架，按你选的部位现排一张表。' : '已按本周安排预选，也可以直接改成今天真正想练的部位。'}</p>
         </div>

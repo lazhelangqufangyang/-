@@ -10,13 +10,13 @@ export const emptyDirective = {
     avoid: [],
     clearAll: false
 };
-const NEG = /不要|不想|不用|别排|别给|去掉|删掉|砍掉|免去|取消|不做|不练|少排|不安排/;
-const POS_CARDIO = /多来点有氧|加有氧|要有氧|把有氧加上|多一点心肺/;
-const RECOVER = /其实没问题|不算伤|已经好了|不痛了|没有不适|消掉了/;
-const HURT = /痛|疼|伤|不舒服|不适|麻|弹响|做过手术|受过伤|发炎|无力/;
-const GYM_ON = /有健身房|全套器械|健身房可以用|能用杠铃|去健身房|在学校健身房|恢复健身房/;
-const GYM_OFF = /没有健身房|没去过健身房|不去健身房|在家练|家里练|只有哑铃|哑铃和自重|宿舍练|自重就行/;
-const AREA_WORDS = {
+export const NEG = /不要|不想|不用|别排|别给|去掉|删掉|砍掉|免去|取消|不做|不练|少排|不安排/;
+export const POS_CARDIO = /多来点有氧|加有氧|要有氧|把有氧加上|多一点心肺/;
+export const RECOVER = /其实没问题|不算伤|已经好了|不痛了|没有不适|消掉了/;
+export const HURT = /痛|疼|伤|不舒服|不适|麻|弹响|做过手术|受过伤|发炎|无力/;
+export const GYM_ON = /有健身房|全套器械|健身房可以用|能用杠铃|去健身房|在学校健身房|恢复健身房/;
+export const GYM_OFF = /没有健身房|没去过健身房|不去健身房|在家练|家里练|只有哑铃|哑铃和自重|宿舍练|自重就行/;
+export const AREA_WORDS = {
     lowBack: /腰|下背|腰椎/,
     knee: /膝/,
     shoulder: /肩/,
@@ -87,7 +87,7 @@ export function parseByRule(text) {
  * 先按库里的名字直配，再用同义词表把口语词展开成几种写法，只保留库里真有的，
  * 免得把「膝盖蹲不下去」里的「蹲」当成一个查无此动作的关键词念给用户。
  */
-function avoidTokens(t, names) {
+export function avoidTokens(t, names) {
     const hits = new Set();
     for (const k of names)
         if (t.includes(k))

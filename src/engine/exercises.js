@@ -328,7 +328,7 @@ const BASE_EXERCISES = [
     }),
     E({
         id: 'overhead-press',
-        name: '站姿杠铃推举',
+        name: '站姿杠铃推举（实力举）',
         muscles: ['三角', '三头', '核心'],
         pattern: 'verticalPush',
         kind: 'compound',
@@ -823,4 +823,10 @@ export function cautionHits(ex, areas) {
 }
 export function cautionText(ex, areas) {
     return areas.map((a) => ex.caution?.[a]).filter(Boolean).join('；');
+}
+/** 动作库筛选和展示用的场景标签：有氧 / 居家 / 健身房。 */
+export function exercisePlace(ex) {
+    if (ex?.pattern === 'cardio')
+        return 'cardio';
+    return (ex?.equipment ?? []).length > 0 && ex.equipment.some((e) => !['哑铃', '自重', '壶铃', '弹力带'].includes(e)) ? 'gym' : 'home';
 }

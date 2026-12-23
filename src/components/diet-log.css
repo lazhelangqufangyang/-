@@ -1,0 +1,354 @@
+﻿/* 銆岃褰曚粖澶┿€嶅簳閮ㄥ脊灞傦細鍙～鏁板瓧锛屼笉闂悆浜嗕粈涔堛€?   閰嶈壊娌跨敤楗椤电殑鏆栫焊 + 澧ㄨ壊 + 閲戯紝杈撳叆妗嗕竴寰?16px 璧锋锛屽厤寰?iOS 鑱氱劍鏃惰嚜鍔ㄦ斁澶с€?*/
+
+.dl {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px 0 2px;
+}
+
+/* ---------- 鎷嶇収鍏ュ彛 ---------- */
+
+.dl-photo-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #4a3d22;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #241f18 0%, #241f18 100%);
+  color: #241f18;
+  text-align: left;
+  transition: transform 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dl-photo-btn:active {
+  transform: scale(0.99);
+}
+
+.dl-photo-btn:disabled {
+  opacity: 0.72;
+}
+
+.dl-photo-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background: #241f18;
+  color: #f0dcae;
+}
+
+.dl-photo-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dl-photo-copy b {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.dl-photo-copy em {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #241f18;
+  color: #f0dcae;
+  font-size: 11px;
+  font-style: normal;
+  letter-spacing: 0.6px;
+}
+
+.dl-photo-copy small {
+  color: #8a8272;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.dl-photo-msg {
+  margin: 6px 2px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #1d2e24;
+  color: #2f6b47;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.dl-spin {
+  animation: dl-spin 900ms linear infinite;
+}
+
+@keyframes dl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 椁愭 ---------- */
+
+.dl-slots {
+  display: flex;
+  gap: 6px;
+}
+
+.dl-slot {
+  flex: 1;
+  min-height: 34px;
+  border: 1px solid #e6dcc7;
+  border-radius: 10px;
+  background: #241f18;
+  color: #a89e8a;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.dl-slot.on {
+  border-color: #241f18;
+  background: #241f18;
+  color: #f3e4c4;
+}
+
+/* ---------- 鐑噺涓昏緭鍏?---------- */
+
+.dl-kcal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 10px;
+  border: 1px solid #4a3d22;
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(184, 137, 59, 0.14), rgba(184, 137, 59, 0) 60%),
+    #241f18;
+}
+
+.dl-kcal-label {
+  color: #8a6423;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.dl-kcal-box {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.dl-kcal-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #241f18;
+  font-size: 34px;
+  font-weight: 850;
+  letter-spacing: -1px;
+  outline: none;
+}
+
+.dl-kcal-input::placeholder {
+  color: #d8cdb6;
+  font-weight: 700;
+}
+
+/* 鏁板瓧妗嗛噷閭ｄ袱鏉′笂涓嬬澶村湪灏忓睆涓婂緢纰嶇溂 */
+.dl-kcal-input::-webkit-outer-spin-button,
+.dl-kcal-input::-webkit-inner-spin-button,
+.dl-macro-box input::-webkit-outer-spin-button,
+.dl-macro-box input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.dl-kcal-unit {
+  flex: none;
+  color: #8a8272;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dl-quick {
+  display: flex;
+  gap: 6px;
+}
+
+.dl-quick-btn {
+  flex: 1;
+  min-height: 30px;
+  border: 1px solid #ecdfc6;
+  border-radius: 9px;
+  background: #241f18;
+  color: #a89e8a;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-quick-btn.on {
+  border-color: #b8893b;
+  background: #241f18;
+  color: #8a6423;
+}
+
+.dl-remaining {
+  margin: 0;
+  color: #8a8272;
+  font-size: 11px;
+}
+
+/* ---------- 钀ュ吇绱?---------- */
+
+.dl-macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dl-macro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 10px;
+  border: 1px solid #ece2cf;
+  border-radius: 12px;
+  background: #241f18;
+}
+
+.dl-macro-label {
+  color: #8a8272;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dl-macro-box {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.dl-macro-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #241f18;
+  font-size: 16px;
+  font-weight: 800;
+  outline: none;
+}
+
+.dl-macro-box input::placeholder {
+  color: #cfc4ae;
+}
+
+.dl-macro-unit {
+  color: #a79c88;
+  font-size: 11px;
+}
+
+/* ---------- 鏇村 ---------- */
+
+.dl-more {
+  border-top: 1px dashed #ece2cf;
+  padding-top: 10px;
+}
+
+.dl-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #a89e8a;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.dl-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dl-more[open] > summary {
+  margin-bottom: 8px;
+}
+
+.dl-more-caret {
+  color: #b8893b;
+}
+
+/* ---------- 閿欒 / 搴曢儴鎸夐挳 ---------- */
+
+.dl-err {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #3a1d1a;
+  color: #a8452c;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.dl-dish {
+  margin: 0;
+  color: #8a8272;
+  font-size: 11px;
+}
+
+.dl-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px 0 2px;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0) 0%, #241f18 36%);
+}
+
+.dl-cancel {
+  flex: none;
+  min-height: 50px;
+  padding: 0 18px;
+  border: 1px solid #e6dcc7;
+  border-radius: 14px;
+  background: #241f18;
+  color: #a89e8a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dl-save {
+  flex: 1;
+  min-height: 50px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #d8b061, #b8893b);
+  color: #1b1509;
+  font-size: 14px;
+  font-weight: 850;
+  box-shadow: 0 10px 20px -12px rgba(122, 90, 30, 0.9), inset 0 1px 0 rgba(255, 240, 207, 0.7);
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+.dl-save:active {
+  transform: scale(0.99);
+}
+
+/* 杩樻病濉儹閲忔椂鏄€屽崐浜€嶈€屼笉鏄鐢細鐐逛竴涓嬩細鎻愮ず鍏堝～鐑噺 */
+.dl-save.idle {
+  background: linear-gradient(135deg, #e8dcc2, #d9c8a4);
+  color: #8a7a5c;
+  box-shadow: none;
+}

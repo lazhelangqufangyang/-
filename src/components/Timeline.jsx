@@ -178,7 +178,7 @@ export default function Timeline({ sheet, profile, onSkip, onReorder, minimal = 
         {doing.map((s, i) => (<SlotRow key={s.id} slot={s} order={i + 1} dragging={drag?.id === s.id} dropTarget={drag?.over === s.id} dy={drag?.dy ?? 0} onOpen={setOpen} onToggleSkip={onSkip} onHandleDown={handleDown} onHandleMove={handleMove} onHandleUp={handleUp}/>))}
         {!doing.length ? (<div className="timeline-empty">
           <b>今天还没有动作</b>
-          <span>点右上角「调整」，或者去自由训练挑几个。</span>
+          <span>去自由训练挑几个动作。</span>
         </div>) : null}
       </div>
       {off.length ? (<div className="skipped-card">

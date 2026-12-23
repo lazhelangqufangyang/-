@@ -28,6 +28,19 @@ CREATE TABLE IF NOT EXISTS sessions (
   CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=ascii COLLATE=ascii_bin;
 
+-- AI 教练每天用了多少次、花了多少 token：只记账，不存问题、回答或训练数据。
+CREATE TABLE IF NOT EXISTS ai_usage (
+  user_id BIGINT UNSIGNED NOT NULL,
+  day DATE NOT NULL,
+  turns INT UNSIGNED NOT NULL DEFAULT 0,
+  photos INT UNSIGNED NOT NULL DEFAULT 0,
+  prompt_tokens INT UNSIGNED NOT NULL DEFAULT 0,
+  completion_tokens INT UNSIGNED NOT NULL DEFAULT 0,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, day),
+  CONSTRAINT fk_ai_usage_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS oauth_states (
   state CHAR(32) NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -133,8 +146,14 @@ CREATE TABLE IF NOT EXISTS profiles (
   home_only TINYINT(1) NOT NULL DEFAULT 0,
   avoid_names JSON NULL,
   day_areas JSON NULL COMMENT 'weekday → 部位名',
+  method VARCHAR(20) NULL COMMENT '训练方式（分化）id，见前端 engine/splits.js；长期生效',
+  method_picks JSON NULL COMMENT '用户点进周计划的动作 id 列表，长期生效',
   onboarded TINYINT(1) NOT NULL DEFAULT 0,
   favorites JSON NULL,
+  week_plan JSON NULL COMMENT '本周日期层：拖拽 / 加减动作后的周计划，按日期存',
+  symptom_logs JSON NULL COMMENT '训练时记过的刺痛记录，用于日历标记',
+  readiness_logs JSON NULL COMMENT '每天的恢复自评：睡眠 / 酸痛 / 疲劳 / 压力',
+  session_logs JSON NULL COMMENT '力量训练的整次 RPE',
   uploaded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (user_id),
   CONSTRAINT fk_profiles_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE

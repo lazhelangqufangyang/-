@@ -655,6 +655,29 @@
 }
 
 /* 一行一个动作：名字 + 剂量概览 + 爱心 + 加入今天 */
+.mv-thumb {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 52px;
+  height: 46px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--text-dim);
+}
+
+.mv-thumb img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #f1eadd;
+}
+
 .mv-row {
   display: flex;
   align-items: center;
@@ -779,5 +802,4 @@
 .picked-row + .faint {
   margin-top: 8px;
 }
-
 

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="format-detection" content="telephone=no" />
+<title>环境自检 · 练</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 18px 16px 40px;
+    background: #f7f2e8;
+    color: #171512;
+    font: 15px/1.55 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.5px; }
+  .sub { margin: 0 0 16px; color: #6f675a; font-size: 12.5px; }
+  .card {
+    margin-bottom: 10px;
+    padding: 12px 14px;
+    border: 1px solid #e3d2ae;
+    border-radius: 14px;
+    background: #fffdf8;
+    box-shadow: 0 6px 16px -14px #7a5a1e;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: 1.2px; color: #8a6423; }
+  .row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed #ece2cf; }
+  .row:last-child { border-bottom: 0; }
+  .k { color: #6f675a; font-size: 12.5px; }
+  .v { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; word-break: break-all; }
+  .v small { font-weight: 500; color: #8a8272; }
+  .big { font-size: 15px; }
+  .probe { position: relative; height: 44px; margin-top: 6px; border: 1px dashed #c9b995; border-radius: 10px; }
+  .probe i { position: absolute; left: 0; top: 0; width: 100px; height: 30px; background: #e8c49f; border-radius: 8px; }
+  .probe b { position: absolute; right: 8px; bottom: 4px; font-size: 11px; color: #6f675a; font-weight: 600; }
+  button {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 4px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #d8b061, #b8893b);
+    color: #1b1509;
+    font: inherit;
+    font-weight: 800;
+  }
+  .ok { color: #2f6b47; }
+  .warn { color: #a8452c; }
+  .note { margin: 14px 0 0; color: #8a8272; font-size: 11.5px; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <h1>环境自检</h1>
+  <p class="sub">在钉钉和微信里各打开一次，对比这几行数字就能看出差别在哪。</p>
+
+  <div class="card">
+    <h2>视口（决定“看起来多大”）</h2>
+    <div class="row"><span class="k">内宽 innerWidth</span><span class="v big" id="iw">—</span></div>
+    <div class="row"><span class="k">内高 innerHeight</span><span class="v big" id="ih">—</span></div>
+    <div class="row"><span class="k">设备像素比 DPR</span><span class="v" id="dpr">—</span></div>
+    <div class="row"><span class="k">屏幕 screen</span><span class="v" id="scr">—</span></div>
+    <div class="row"><span class="k">document 宽</span><span class="v" id="dw">—</span></div>
+    <div class="row"><span class="k">横向滚动</span><span class="v" id="ox">—</span></div>
+  </div>
+
+  <div class="card">
+    <h2>缩放 / 字体</h2>
+    <div class="row"><span class="k">visualViewport 缩放</span><span class="v big" id="vs">—</span></div>
+    <div class="row"><span class="k">根字号（应 16px）</span><span class="v big" id="rootfs">—</span></div>
+    <div class="row"><span class="k">1rem 实测</span><span class="v" id="rempx">—</span></div>
+    <div class="row"><span class="k">系统字体缩放</span><span class="v" id="fontscale">—</span></div>
+    <div class="probe"><i id="probeBox"></i><b>这块应当是 100 × 30</b></div>
+    <div class="row" style="margin-top:6px"><span class="k">色块实测</span><span class="v" id="probepx">—</span></div>
+  </div>
+
+  <div class="card">
+    <h2>环境</h2>
+    <div class="row"><span class="k">判定</span><span class="v" id="which">—</span></div>
+    <div class="row"><span class="k">安全区 top/bottom</span><span class="v" id="safe">—</span></div>
+    <div class="row"><span class="k">UA</span><span class="v" id="ua" style="font-weight:500;font-size:11px;line-height:1.45"></span></div>
+  </div>
+
+  <button type="button" id="copy">复制这份报告</button>
+  <p class="note">
+    重点看两处：<br />
+    ① 两家 <b>innerWidth</b> 差多少 —— 差得多，就是同一套 px 被塞进不同宽度，比例自然不同；<br />
+    ② <b>根字号 / 1rem</b> 是不是还是 16px —— 不是，就是 App 的“字体大小”把整页放大了。
+  </p>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent;
+  var vv = window.visualViewport;
+
+  $('iw').textContent = window.innerWidth + ' px';
+  $('ih').textContent = window.innerHeight + ' px';
+  $('dpr').textContent = (window.devicePixelRatio || 1).toFixed(2);
+  $('scr').textContent = screen.width + ' × ' + screen.height;
+  $('dw').textContent = document.documentElement.clientWidth + ' px';
+
+  function checkOverflow() {
+    var over = document.documentElement.scrollWidth - window.innerWidth;
+    var el = $('ox');
+    if (over > 1) {
+      el.textContent = '有，溢出 ' + over + 'px';
+      el.className = 'v warn';
+    } else {
+      el.textContent = '没有';
+      el.className = 'v ok';
+    }
+  }
+  checkOverflow();
+
+  $('vs').textContent = vv ? vv.scale.toFixed(2) : '不支持';
+
+  var rootFS = getComputedStyle(document.documentElement).fontSize;
+  $('rootfs').textContent = rootFS;
+
+  // 用 1rem 撑一个不可见的块，量出真实 rem
+  var ruler = document.createElement('div');
+  ruler.style.cssText = 'position:absolute;visibility:hidden;height:1rem;width:1rem;';
+  document.body.appendChild(ruler);
+  var remPx = ruler.getBoundingClientRect().width;
+  $('rempx').textContent = remPx.toFixed(2) + ' px';
+  ruler.remove();
+
+  // 系统字体缩放：能拿到就用，拿不到标“未知”
+  var fs = '未知（浏览器不暴露）';
+  try {
+    if (window.getComputedStyle(document.body).webkitTextSizeAdjust) { /* noop */ }
+    var m = ua.match(/Android[^;]*;\s*([^)]*)\)/);
+    if (m) fs = 'UA 片段：' + m[1].trim().slice(0, 28);
+  } catch (e) {}
+
+  // 字体缩放：用 canvas 的原始字形宽度当基准，跟 DOM 里同样字号的实测宽度比。
+  // canvas 不受 text-size-adjust 影响，比值 >1 就是 App 把文字放大了。
+  var span = document.createElement('span');
+  span.textContent = 'MMMMMMMMMM';
+  span.style.cssText = 'position:absolute;visibility:hidden;font-size:16px;font-family:serif;white-space:nowrap;';
+  document.body.appendChild(span);
+  var domW = span.getBoundingClientRect().width;
+  span.remove();
+
+  var canvasW = 0;
+  try {
+    var ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = '16px serif';
+    canvasW = ctx.measureText('MMMMMMMMMM').width;
+  } catch (e) {}
+
+  var inflate = canvasW ? domW / canvasW : 1;
+  if (canvasW && inflate > 1.06) {
+    fs = '文字被放大 ×' + inflate.toFixed(2);
+    $('fontscale').className = 'v warn';
+  } else if (canvasW && inflate < 0.94) {
+    fs = '文字被缩小 ×' + inflate.toFixed(2);
+    $('fontscale').className = 'v warn';
+  } else {
+    fs = '正常（未缩放）';
+    $('fontscale').className = 'v ok';
+  }
+  $('fontscale').textContent = fs;
+
+  var box = $('probeBox').getBoundingClientRect();
+  $('probepx').textContent = Math.round(box.width) + ' × ' + Math.round(box.height) + ' px';
+
+  var env = [];
+  if (/DingTalk/i.test(ua)) env.push('钉钉');
+  if (/MicroMessenger/i.test(ua)) env.push('微信');
+  if (/wxwork/i.test(ua)) env.push('企业微信');
+  if (!env.length) env.push('普通浏览器');
+  if (/iPhone|iPad|iPod/i.test(ua)) env.push('iOS');
+  if (/Android/i.test(ua)) env.push('Android');
+  $('which').textContent = env.join(' · ');
+
+  var probeSafe = document.createElement('div');
+  probeSafe.style.cssText = 'position:fixed;left:0;top:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);';
+  document.body.appendChild(probeSafe);
+  var csSafe = getComputedStyle(probeSafe);
+  $('safe').textContent = (parseFloat(csSafe.paddingTop) || 0) + ' / ' + (parseFloat(csSafe.paddingBottom) || 0);
+  probeSafe.remove();
+
+  $('ua').textContent = ua;
+
+  $('copy').addEventListener('click', function () {
+    var lines = [
+      '环境：' + $('which').textContent,
+      'innerWidth/Height：' + window.innerWidth + ' × ' + window.innerHeight,
+      'DPR：' + (window.devicePixelRatio || 1).toFixed(2),
+      'screen：' + screen.width + ' × ' + screen.height,
+      'visualViewport.scale：' + (vv ? vv.scale.toFixed(2) : '不支持'),
+      '根字号：' + rootFS + '，1rem 实测：' + remPx.toFixed(2) + 'px',
+      '字体缩放判定：' + fs,
+      '色块：' + Math.round(box.width) + ' × ' + Math.round(box.height),
+      '安全区：' + $('safe').textContent,
+      'UA：' + ua
+    ].join('\n');
+    var done = function () { $('copy').textContent = '已复制 ✓'; setTimeout(function () { $('copy').textContent = '复制这份报告'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lines).then(done, function () { window.prompt('复制这一段：', lines); });
+    } else {
+      window.prompt('复制这一段：', lines);
+    }
+  });
+})();
+</script>
+</body>
+</html>

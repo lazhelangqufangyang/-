@@ -195,6 +195,18 @@
   margin-bottom: 24px;
 }
 
+.plan-start {
+  margin: 0 0 14px;
+}
+
+.plan-recovery {
+  margin: 0 0 16px;
+}
+
+.plan-recovery .recovery-card {
+  margin: 0;
+}
+
 .plan-heading {
   display: flex;
   align-items: flex-start;
@@ -1127,7 +1139,7 @@
   position: relative;
   display: block;
   width: 100%;
-  height: 78px;
+  aspect-ratio: 1649 / 1430;
   border-radius: 12px;
   overflow: hidden;
   background: linear-gradient(135deg, var(--tone-a), var(--tone-b));
@@ -1172,6 +1184,43 @@
   right: 9px;
   bottom: 9px;
   color: rgba(28, 30, 36, 0.48);
+}
+
+.move-thumb.has-image::before,
+.move-thumb.has-image::after {
+  display: none;
+}
+
+.move-thumb-img {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #f1eadd;
+}
+
+.cross-train-tile {
+  cursor: default;
+}
+
+.cross-train-tile:active {
+  transform: none;
+}
+
+.cross-train .section-heading {
+  align-items: flex-start;
+}
+
+.cross-train .move-tile-meta {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: normal;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .move-tile-add {
@@ -2258,8 +2307,6 @@ body:has(.theme-obsidian) .tabbar button[aria-current='page'] .ico {
   border-color: #e3d2ae;
   color: #7a5a1e;
 }
-
-
 
 
 

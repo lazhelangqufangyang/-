@@ -1,4 +1,4 @@
-const CACHE = 'fitplan-v53';
+const CACHE = 'fitplan-v55';
 const CORE = [
   '/',
   '/index.html',
@@ -9,12 +9,7 @@ const CORE = [
   '/images/clouds.jpg',
   '/images/helmet.jpg',
   '/images/plan.jpg',
-  '/images/direct.jpg',
   '/images/pick.jpg',
-  '/images/part-chest.jpg',
-  '/images/part-back.jpg',
-  '/images/part-arm.jpg',
-  '/images/part-core.jpg',
   '/images/icon-192.png',
   '/images/icon-512.png'
 ];
@@ -45,7 +40,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   // /api 是会话和订阅状态，缓存下来会让你以为还登着
-  if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/functions/v1/app')) return;
   // 落地页不接管：navigate 回写会把落地页 HTML 污染进应用壳缓存
   if (url.pathname.startsWith('/landing/')) return;
 

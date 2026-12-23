@@ -26,6 +26,7 @@ public class SessionController {
         AccountService.Handle handle = AccountService.handleOf(user);
         Map<String, Object> out = new LinkedHashMap<>();
         // 支付宝账号只回 uid 后四位，账号密码登录回登录名：全量 uid 不出后端
+        out.put("accountKey", AccountService.accountKeyOf(AccountService.userIdOf(user)));
         out.put("kind", handle.kind());
         out.put("handle", handle.label());
         out.put("mustChangePassword", AccountService.mustChangePassword(user));

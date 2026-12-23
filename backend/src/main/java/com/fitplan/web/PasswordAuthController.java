@@ -11,7 +11,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Pattern;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,7 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class PasswordAuthController {
 
-    private static final Pattern LOGIN_NAME = Pattern.compile("[\\p{L}\\p{N}._-]{3,32}");
+    /** 账号名基本不限：只卡长度和控制字符，中英文、空格、标点都能用 */
+    private static final int NAME_MAX = 32;
     private static final String BAD_CREDENTIALS = "账号或密码不对。再试三次会冷十分钟。";
 
     private final AccountService account;
@@ -102,6 +102,7 @@ public class PasswordAuthController {
     private Map<String, Object> issued(long userId, String loginName, String plan, boolean mustChangePassword) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("token", account.createSession(userId));
+        out.put("accountKey", AccountService.accountKeyOf(userId));
         out.put("kind", "password");
         out.put("handle", loginName);
         out.put("plan", plan);
@@ -116,8 +117,11 @@ public class PasswordAuthController {
             throw new ApiException(400, "要填账号名。");
         }
         String name = raw.trim().toLowerCase(Locale.ROOT);
-        if (!LOGIN_NAME.matcher(name).matches()) {
-            throw new ApiException(400, "账号名 3–32 个字符，只能用中英文、数字和 . _ -。");
+        if (name.codePointCount(0, name.length()) > NAME_MAX) {
+            throw new ApiException(400, "账号名最多 " + NAME_MAX + " 个字符。");
+        }
+        if (name.codePoints().anyMatch(Character::isISOControl)) {
+            throw new ApiException(400, "账号名里不能有控制字符。");
         }
         return name;
     }

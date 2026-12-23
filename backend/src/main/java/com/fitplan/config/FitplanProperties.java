@@ -18,6 +18,8 @@ public class FitplanProperties {
     private final Alipay alipay = new Alipay();
     private final Pay pay = new Pay();
     private final Admin admin = new Admin();
+    private final Ai ai = new Ai();
+    private final Vision vision = new Vision();
 
     public boolean isHealthDetail() {
         return healthDetail;
@@ -77,6 +79,14 @@ public class FitplanProperties {
 
     public Admin getAdmin() {
         return admin;
+    }
+
+    public Ai getAi() {
+        return ai;
+    }
+
+    public Vision getVision() {
+        return vision;
     }
 
     public String trimmedFront() {
@@ -250,6 +260,143 @@ public class FitplanProperties {
 
         public void setIps(String ips) {
             this.ips = ips;
+        }
+    }
+
+    /** AI 教练：key 留空就整体不启用；额度、超时、输入长度都在这里调，不写死在代码里 */
+    public static class Ai {
+
+        private String key = "";
+        private String baseUrl = "https://api.deepseek.com/v1";
+        private String model = "deepseek-chat";
+        private int dailyTurns = 15;
+        private int timeoutSeconds = 30;
+        private int maxInputChars = 800;
+        private int maxContextChars = 12000;
+        private int maxOutputTokens = 700;
+
+        public String getKey() {
+            return key;
+        }
+
+        public void setKey(String key) {
+            this.key = key;
+        }
+
+        public String getBaseUrl() {
+            return baseUrl;
+        }
+
+        public void setBaseUrl(String baseUrl) {
+            this.baseUrl = baseUrl;
+        }
+
+        public String getModel() {
+            return model;
+        }
+
+        public void setModel(String model) {
+            this.model = model;
+        }
+
+        public int getDailyTurns() {
+            return dailyTurns;
+        }
+
+        public void setDailyTurns(int dailyTurns) {
+            this.dailyTurns = dailyTurns;
+        }
+
+        public int getTimeoutSeconds() {
+            return timeoutSeconds;
+        }
+
+        public void setTimeoutSeconds(int timeoutSeconds) {
+            this.timeoutSeconds = timeoutSeconds;
+        }
+
+        public int getMaxInputChars() {
+            return maxInputChars;
+        }
+
+        public void setMaxInputChars(int maxInputChars) {
+            this.maxInputChars = maxInputChars;
+        }
+
+        public int getMaxContextChars() {
+            return maxContextChars;
+        }
+
+        public void setMaxContextChars(int maxContextChars) {
+            this.maxContextChars = maxContextChars;
+        }
+
+        public int getMaxOutputTokens() {
+            return maxOutputTokens;
+        }
+
+        public void setMaxOutputTokens(int maxOutputTokens) {
+            this.maxOutputTokens = maxOutputTokens;
+        }
+    }
+
+    /** 拍照估热量：和文字模型分开配，key 留空就整体不启用，前端不显示拍照入口 */
+    public static class Vision {
+
+        private String key = "";
+        // 视觉专用模型；要换豆包或别的 OpenAI 兼容接口只改 baseUrl / model / key
+        private String baseUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1";
+        private String model = "qwen3-vl-plus";
+        private int dailyPhotos = 3;
+        private int timeoutSeconds = 60;
+        private int maxImageBytes = 1600000;
+
+        public String getKey() {
+            return key;
+        }
+
+        public void setKey(String key) {
+            this.key = key;
+        }
+
+        public String getBaseUrl() {
+            return baseUrl;
+        }
+
+        public void setBaseUrl(String baseUrl) {
+            this.baseUrl = baseUrl;
+        }
+
+        public String getModel() {
+            return model;
+        }
+
+        public void setModel(String model) {
+            this.model = model;
+        }
+
+        public int getDailyPhotos() {
+            return dailyPhotos;
+        }
+
+        public void setDailyPhotos(int dailyPhotos) {
+            this.dailyPhotos = dailyPhotos;
+        }
+
+        public int getTimeoutSeconds() {
+            return timeoutSeconds;
+        }
+
+        public void setTimeoutSeconds(int timeoutSeconds) {
+            this.timeoutSeconds = timeoutSeconds;
+        }
+
+        public int getMaxImageBytes() {
+            return maxImageBytes;
+        }
+
+        public void setMaxImageBytes(int maxImageBytes) {
+            this.maxImageBytes = maxImageBytes;
         }
     }
 }

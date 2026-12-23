@@ -1,0 +1,157 @@
+﻿/* ============================================================
+   鎴戠殑 路 浼氬憳锛圥ro锛夛細涓€寮犱富鍗?+ 鏉冪泭鍒楄〃 + 灏忓瓧璇存槑
+   閰嶈壊娌跨敤濂舵补搴?+ 閲戯紝Pro 鐘舵€佹崲鎴愭繁鑹插崱
+   ============================================================ */
+
+.member-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 24px;
+}
+
+.member-loading {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+/* ---------- 涓诲崱 ---------- */
+.member-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 20px;
+  background: linear-gradient(150deg, #1a140e 0%, #2b2118 62%, #3a2c1d 100%);
+  border: 1px solid rgba(216, 178, 110, 0.28);
+  box-shadow: 0 16px 38px rgba(23, 21, 18, 0.18);
+}
+
+.member-hero-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.member-plan {
+  color: #f6e6c8;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.member-expire {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+}
+
+.member-hero-line {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.member-buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.member-price {
+  color: #f0dcae;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.member-price i {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.member-buy .btn {
+  min-width: 132px;
+}
+
+.member-pay-off {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Pro 鐘舵€侊細閲戣竟浜竴鐐?*/
+.member-hero.is-pro {
+  border-color: rgba(216, 178, 110, 0.62);
+  box-shadow: 0 16px 38px rgba(23, 21, 18, 0.22), inset 0 0 60px rgba(216, 178, 110, 0.08);
+}
+
+.member-notice {
+  margin: 0;
+}
+
+/* ---------- 鏉冪泭 ---------- */
+.member-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.member-benefits-title {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.member-benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.member-benefit-ico {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #241f18;
+  color: #8a6423;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.member-benefit > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.member-benefit b {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ---------- 灏忓瓧 ---------- */
+.member-fineprint {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 鏀粯杩樻病鎺ラ€氭椂鎸夐挳鏄?disabled锛氶粯璁ょ殑 opacity .45 浼氳閲戝簳鍙樻殫閲戙€佹繁鑹插瓧鐩存帴绯婃帀锛?   鐪嬭捣鏉ュ儚"鍧忎簡"銆傝繖閲屾敼鎴愭槑纭殑鐏扮櫧绂佺敤鎬侊紝瀛椾篃璇诲緱娓呫€?*/
+.member-buy .btn:disabled {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.7);
+  cursor: not-allowed;
+}

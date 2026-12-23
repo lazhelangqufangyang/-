@@ -1,7 +1,9 @@
 import { byId, EXERCISES, fitsEquipment, homeSwap } from './exercises.js';
-import { AREA_CHOICES, isPrimeFor, ROLE_ONLY_AREAS } from './areas.js';
+import { AREA_CHOICES, isPrimeFor, isPrimeForAny, ROLE_ONLY_AREAS } from './areas.js';
 import { injuryAreas, isHomeMode, resolveExercise, tierOf } from './load.js';
 import { weekdayName } from './goals.js';
+import { defaultWeekdaysFor, methodOf, planModeWeek } from './splits.js';
+import { buildActivityFramework, isActivityPath } from './paths.js';
 import { uid } from './time.js';
 import { todayIso } from './time.js';
 const TEMPLATES = {
@@ -107,6 +109,22 @@ const TEMPLATES = {
         mainLiftId: 'machine-shoulder-press',
         exerciseIds: ['machine-shoulder-press', 'lateral-raise', 'rear-del-fly', 'hammer-curl'],
         cardioMin: 8
+    },
+    肩: {
+        role: '肩',
+        focus: '三角前 / 中 / 后束',
+        headline: '器械推肩为主项，侧平举和后束把三个束补齐，手臂不占这一天的量',
+        mainLiftId: 'machine-shoulder-press',
+        exerciseIds: ['machine-shoulder-press', 'lateral-raise', 'rear-del-fly', 'face-pull', 'db-front-raise'],
+        cardioMin: 8
+    },
+    手臂: {
+        role: '手臂',
+        focus: '二头 / 三头',
+        headline: '窄距卧推负责三头的大重量，弯举和下压负责补量，手臂单独一天练透',
+        mainLiftId: 'close-grip-bench',
+        exerciseIds: ['close-grip-bench', 'bb-curl', 'cable-triceps-pushdown', 'hammer-curl', 'overhead-extension'],
+        cardioMin: 6
     }
 };
 const SPLITS = {
@@ -130,21 +148,26 @@ export function splitFor(days, novice = false) {
  * 深蹲那种顺带练到核心的不算，宁可一天少两个动作也不拿它凑数。
  */
 function areaTemplate(p, area) {
+    // 「背+肩」这种一天多个部位：按各部位的主动肌取并集，不再逼用户一天只选一个
+    const parts = String(area ?? '').split('+').map((s) => s.trim()).filter(Boolean);
+    if (!parts.length)
+        return null;
+    const label = parts.join('+');
     const home = isHomeMode(p);
     const rank = (ex) => (ex.heavy ? 0 : ex.kind === 'compound' ? 1 : 2);
-    const prime = EXERCISES.filter((ex) => isPrimeFor(ex, area) && fitsEquipment(ex, home) && !p.avoidNames.some((k) => k.length > 1 && ex.name.includes(k))).sort((a, b) => rank(a) - rank(b));
+    const prime = EXERCISES.filter((ex) => isPrimeForAny(ex, parts) && fitsEquipment(ex, home) && !p.avoidNames.some((k) => k.length > 1 && ex.name.includes(k))).sort((a, b) => rank(a) - rank(b));
     if (!prime.length)
         return null;
     const head = prime[0];
     const canMain = head.heavy || head.kind === 'compound';
-    const short = prime.length < 4 ? `，库里主要练${area}的只有 ${prime.length} 个动作，没拿顺带练到的凑数` : '';
+    const short = prime.length < 4 ? `，库里主要练${label}的只有 ${prime.length} 个动作，没拿顺带练到的凑数` : '';
     return {
-        role: area,
-        focus: `你点的 ${area}`,
-        headline: `这天你点了「${area}」：${canMain ? `主项 ${head.name}，重量照常按递增热身组往上推` : '没有够格当主项的大重量动作，组间休息全按辅助动作给'}${short}`,
+        role: label,
+        focus: `你点的 ${label}`,
+        headline: `这天你点了「${label}」：${canMain ? `主项 ${head.name}，重量照常按递增热身组往上推` : '没有够格当主项的大重量动作，组间休息全按辅助动作给'}${short}`,
         mainLiftId: canMain ? head.id : null,
         exerciseIds: prime.slice(0, 6).map((ex) => ex.id),
-        cardioMin: area === '腿' || area === '臀' ? 0 : 8
+        cardioMin: parts.some((a) => a === '腿' || a === '臀') ? 0 : 8
     };
 }
 function applyPriority(t, goal) {
@@ -170,11 +193,17 @@ function applyPriority(t, goal) {
         if (!copy.exerciseIds.includes('hip-thrust'))
             copy.exerciseIds.splice(1, 0, 'hip-thrust');
     }
-    if (goal.kindKey === 'endurance')
-        copy.cardioMin = copy.cardioMin + 8;
+    // 运动表现：主项后插一个爆发力动作（高翻），和纯增肌/力量区分开
+    if (goal.kindKey === 'performance' && !copy.exerciseIds.includes('power-clean'))
+        copy.exerciseIds.splice(1, 0, 'power-clean');
+    // 有氧：减脂每天都要有氧，健康体适能/康复/耐力次之，增肌/健美最省
+    if (goal.kindKey === 'endurance' || goal.kindKey === 'fitness' || goal.kindKey === 'rehab')
+        copy.cardioMin = copy.cardioMin + 15;
     if (goal.kindKey === 'lean')
-        copy.cardioMin = copy.cardioMin + 6;
-    if (goal.kindKey === 'bulk')
+        copy.cardioMin = copy.cardioMin + 18;
+    if (goal.kindKey === 'performance')
+        copy.cardioMin = copy.cardioMin + 10;
+    if (goal.kindKey === 'bulk' || goal.kindKey === 'aesthetics')
         copy.cardioMin = Math.max(0, copy.cardioMin - 5);
     if (goal.kindKey === 'strength')
         copy.cardioMin = Math.min(copy.cardioMin, 8);
@@ -258,19 +287,37 @@ function preferFavorites(resolved, mainId, favorites, p, areas, note, home) {
 }
 export function buildFramework(p, goal, keep, favorites = []) {
     const weeks = goal?.weeks ?? 8;
+    const paths = Array.isArray(p.paths) && p.paths.length ? p.paths : (typeof p.path === 'string' && p.path ? [p.path] : []);
+    const gymPaths = paths.filter((x) => x === 'gym' || x === 'home');
+    const activityPaths = paths.filter(isActivityPath);
+    // 混合：健身房/居家 + 跑步/球类等，力量日和活动日交错排
+    if (activityPaths.length && gymPaths.length)
+        return buildMixedFramework(p, goal, keep, favorites, activityPaths, gymPaths);
+    // 纯非健身房途径（跑步/球类/游泳/太极/骑行）走活动计划，不套组×次数×重量那套
+    if (activityPaths.length)
+        return buildActivityFramework(p, goal, keep);
     const novice = tierOf(p) === 0;
+    const method = methodOf(p.method);
     const given = p.weekdays ?? null;
     const assumed = [];
-    // 空数组是「你一天都没点」，跟没问过（null）不一样，不能拿默认四天盖掉它
-    let weekdays = given ? [...given].sort((a, b) => a - b) : [];
+    // 空数组是「你一天都没点」，跟没问过（null）不一样，不能拿默认四天盖掉它；
+    // 手改过的 JSON 里混进 0–6 以外的星期就丢掉，否则按天取模板会取到 undefined
+    let weekdays = given
+        ? [...new Set(given.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b)
+        : [];
     if (given === null) {
-        weekdays = [1, 2, 3, 4];
-        assumed.push('训练日没问过你，先按周一到周四四天排，「运动」页下面的「这周怎么练」可以改');
+        weekdays = method ? defaultWeekdaysFor(method.defaultDays) : [1, 2, 3, 4];
+        assumed.push(method
+            ? `训练日没问过你，按「${method.name}」先排 ${weekdays.length} 天（${weekdays.map(weekdayName).join('、')}），在「运动」页的「调整」里可以改`
+            : '训练日没问过你，先按周一到周四四天排，「运动」页下面的「这周怎么练」可以改');
     }
     if (!p.goalWish.trim()) {
         assumed.push('你没写想练成什么样，这一轮按「八周把训练建立起来，重量稳步上升」排');
     }
     const roles = splitFor(weekdays.length, novice);
+    // 选了训练方式就按方式摊：先把用户点的动作分到每天，缺的动作数用该方式的默认动作补；
+    // 没选方式的老用户仍然走原来的「按天数套分化模板」。
+    const modePlan = method ? planModeWeek(p, method.id, weekdays, TEMPLATES) : null;
     const areas = injuryAreas(p);
     const home = isHomeMode(p);
     const total = p.sessionMinutes;
@@ -288,7 +335,9 @@ export function buildFramework(p, goal, keep, favorites = []) {
     }
     const days = weekdays.map((weekday, i) => {
         const area = p.dayAreas?.[String(weekday)] ?? '';
-        const fallback = TEMPLATES[roles[i]] ?? TEMPLATES['推'];
+        const fallback = modePlan
+            ? modePlan.days[i] ?? TEMPLATES[roles[i]] ?? TEMPLATES['推']
+            : TEMPLATES[roles[i]] ?? TEMPLATES['推'];
         let raw = fallback;
         if (area && ROLE_ONLY_AREAS[area])
             raw = TEMPLATES[ROLE_ONLY_AREAS[area]] ?? fallback;
@@ -307,12 +356,18 @@ export function buildFramework(p, goal, keep, favorites = []) {
             const ex = byId(id);
             if (!ex)
                 continue;
+            // 明确不要有氧：动作列表里也不能留跑步机、划船机这类有氧行，
+            // 否则只把分钟数设 0 会剩下一行「1 组 × 0 次」的怪东西
+            if (p.noCardio && ex.pattern === 'cardio')
+                continue;
             const placed = placeExercise(ex, p, areas, substitutions, home);
             if (placed && !resolved.includes(placed.id))
                 resolved.push(placed.id);
         }
         const alloc = allocation(total, p.noCardio ? 0 : tuned.cardioMin);
-        const mainLift = tuned.mainLiftId ? byId(tuned.mainLiftId) : null;
+        let mainLift = tuned.mainLiftId ? byId(tuned.mainLiftId) : null;
+        if (mainLift && p.noCardio && mainLift.pattern === 'cardio')
+            mainLift = null;
         const main = mainLift ? placeExercise(mainLift, p, areas, substitutions, home) : null;
         let mainId = main ? main.id : null;
         let headline = tuned.headline;
@@ -334,7 +389,8 @@ export function buildFramework(p, goal, keep, favorites = []) {
                 resolved.unshift(mainId);
             }
         }
-        preferFavorites(resolved, mainId, favorites, p, areas, substitutions, home);
+        if (!modePlan || area)
+            preferFavorites(resolved, mainId, favorites, p, areas, substitutions, home);
         return {
             weekday,
             focus: tuned.focus,
@@ -349,6 +405,27 @@ export function buildFramework(p, goal, keep, favorites = []) {
             cooldownMin: alloc.cooldown
         };
     });
+    // 被伤病/器械/避让在最后一步拿掉的动作也算「没排进去」，预览里要说得出来
+    const modeUnplaced = modePlan ? [...modePlan.unplaced] : [];
+    if (modePlan) {
+        const usedIds = new Set(days.flatMap((d) => d.exerciseIds));
+        const injured = injuryAreas(p);
+        for (const id of new Set(p.methodPicks ?? [])) {
+            const ex = byId(id);
+            if (!ex || usedIds.has(ex.id) || modeUnplaced.some((u) => u.id === ex.id))
+                continue;
+            modeUnplaced.push({
+                id: ex.id,
+                name: ex.name,
+                reason: injured.some((a) => ex.avoid?.includes(a))
+                    ? '和你记录的伤病冲突，已换成同类的安全动作'
+                    : '按器械条件或避让要求，这一周没排进它'
+            });
+        }
+        assumed.push(`按「${method.name}」排一周 ${days.length} 天：${days.map((d) => d.role).join(' / ')}`);
+        for (const u of modeUnplaced)
+            assumed.push(`「${u.name}」没排进这一版：${u.reason}`);
+    }
     return {
         // 改计划是重建同一个框架，不是开新一轮：起始日期一动，第几周和重量推算就全断了
         id: keep?.id ?? uid('fw'),
@@ -359,7 +436,47 @@ export function buildFramework(p, goal, keep, favorites = []) {
         weeks: buildWeeks(weeks, novice),
         rules: progressionRules(days.length, novice),
         goal,
+        // 训练方式跟着框架一起存：之后「调整」里能还原这次选的方式和动作
+        mode: method
+            ? {
+                id: method.id,
+                name: method.name,
+                picks: [...new Set((p.methodPicks ?? []).filter((x) => typeof x === 'string' && byId(x)))],
+                unplaced: modeUnplaced,
+                days: days.length
+            }
+            : null,
         assumed
+    };
+}
+/** 健身房 + 活动混合：力量日和活动日交错排进同一周 */
+function buildMixedFramework(p, goal, keep, favorites, activityPaths, gymPaths) {
+    const given = p.weekdays;
+    const weekdays = (Array.isArray(given) && given.length
+        ? [...new Set(given.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b)
+        : defaultWeekdaysFor(Math.min(6, Math.max(4, gymPaths.length + activityPaths.length * 2))));
+    const gymDays = [];
+    const actDays = [];
+    weekdays.forEach((wd, i) => {
+        if (i % 2 === 0)
+            gymDays.push(wd);
+        else
+            actDays.push(wd);
+    });
+    const homeOnly = gymPaths.includes('home') && !gymPaths.includes('gym');
+    const gymFw = buildFramework({ ...p, paths: ['gym'], homeOnly, weekdays: gymDays }, goal, null, favorites);
+    const actFw = buildActivityFramework({ ...p, paths: activityPaths, weekdays: actDays }, goal, null);
+    const days = [...gymFw.days, ...actFw.days].sort((a, b) => a.weekday - b.weekday);
+    const paths = [...gymPaths, ...activityPaths];
+    return {
+        ...gymFw,
+        days,
+        weeks: gymFw.weeks,
+        rules: [...(gymFw.rules ?? []), ...(actFw.rules ?? [])],
+        path: 'mixed',
+        paths,
+        crossTrain: actFw.crossTrain ?? null,
+        assumed: [...(gymFw.assumed ?? []), ...(actFw.assumed ?? [])]
     };
 }
 function buildWeeks(n, novice = false) {

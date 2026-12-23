@@ -40,7 +40,8 @@ public class RecordsService {
         "sex", "age", "height_cm", "weight_kg", "body_fat_pct", "experience_years", "last_solid_block",
         "injuries", "injuries_answered", "commercial_gym", "extra_equipment", "weekdays", "session_minutes",
         "goal_wish", "goal", "sleep_hours", "daily_steps", "diet_restrictions", "no_cardio", "home_only",
-        "avoid_names", "day_areas", "onboarded", "favorites"
+        "avoid_names", "day_areas", "method", "method_picks", "onboarded", "favorites",
+        "week_plan", "symptom_logs", "readiness_logs", "session_logs"
     };
 
     private static final String[] FRAMEWORK_COLUMNS = {
@@ -162,6 +163,11 @@ public class RecordsService {
         out.put("profile", rowToProfile(row));
         out.put("onboarded", boolOf(row.get("onboarded")));
         out.put("favorites", jsonValue(row.get("favorites"), JsonUtil.array()));
+        // 本周日期层和刺痛记录：客户端整份备份里带着，旧客户端没传就是 null / []
+        out.put("weekPlan", jsonValue(row.get("week_plan"), null));
+        out.put("symptomLogs", jsonValue(row.get("symptom_logs"), JsonUtil.array()));
+        out.put("readinessLogs", jsonValue(row.get("readiness_logs"), JsonUtil.array()));
+        out.put("sessionLogs", jsonValue(row.get("session_logs"), JsonUtil.array()));
         List<Map<String, Object>> framework = jdbc.queryForList(
             "SELECT " + String.join(",", FRAMEWORK_COLUMNS) + " FROM frameworks WHERE user_id = ? LIMIT 1", userId);
         out.put("framework", framework.isEmpty() ? null : rowToFramework(framework.get(0)));
@@ -240,8 +246,14 @@ public class RecordsService {
             truthyFlag(at(p, "homeOnly")),
             jsonOr(at(p, "avoidNames"), JsonUtil.array()),
             jsonOr(at(p, "dayAreas"), JsonUtil.object()),
+            text(at(p, "method"), "训练方式", 20, false),
+            jsonIfArray(at(p, "methodPicks"), JsonUtil.array()),
             truthyFlag(at(state, "onboarded")),
-            jsonIfArray(at(state, "favorites"), JsonUtil.array())
+            jsonIfArray(at(state, "favorites"), JsonUtil.array()),
+            jsonNullable(at(state, "weekPlan")),
+            jsonIfArray(at(state, "symptomLogs"), JsonUtil.array()),
+            jsonIfArray(at(state, "readinessLogs"), JsonUtil.array()),
+            jsonIfArray(at(state, "sessionLogs"), JsonUtil.array())
         };
     }
 
@@ -383,6 +395,8 @@ public class RecordsService {
         out.put("homeOnly", boolOf(r.get("home_only")));
         out.put("avoidNames", jsonValue(r.get("avoid_names"), JsonUtil.array()));
         out.put("dayAreas", jsonValue(r.get("day_areas"), JsonUtil.object()));
+        out.put("method", r.get("method"));
+        out.put("methodPicks", jsonValue(r.get("method_picks"), JsonUtil.array()));
         return out;
     }
 

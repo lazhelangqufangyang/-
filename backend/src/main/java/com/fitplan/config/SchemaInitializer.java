@@ -78,6 +78,8 @@ public class SchemaInitializer {
             upgradePasswordFlags();
             upgradeOrders();
             upgradeMealLogs();
+            upgradeAiUsage();
+            upgradeProfiles();
             log.info("[fitplan-api] 建表就位（{}）", schema.toAbsolutePath());
         } catch (Exception e) {
             log.warn("[fitplan-api] 建表没跑完：{}", e.getMessage());
@@ -158,6 +160,14 @@ public class SchemaInitializer {
         }
     }
 
+    /** 拍照估热量要单独记次数；老库的 ai_usage 只有 turns，启动时补 photos 列 */
+    private void upgradeAiUsage() {
+        if (columnType("ai_usage", "turns") == null) {
+            return;
+        }
+        addColumn("ai_usage", "photos", "INT UNSIGNED NOT NULL DEFAULT 0 AFTER turns");
+    }
+
     /** 老库的饮食记录没有微量元素列：云端整份备份要能带上，所以在启动时逐列补 */
     private void upgradeMealLogs() {
         if (columnType("meal_logs", "log_id") == null) {
@@ -170,6 +180,20 @@ public class SchemaInitializer {
         addColumn("meal_logs", "vitamin_d_mcg", "DECIMAL(7,1) NULL AFTER potassium_mg");
         addColumn("meal_logs", "vitamin_b12_mcg", "DECIMAL(7,1) NULL AFTER vitamin_d_mcg");
         addColumn("meal_logs", "magnesium_mg", "DECIMAL(8,1) NULL AFTER vitamin_b12_mcg");
+    }
+
+    /** 老库的档案没有训练方式和自选动作：这是长期设定，换设备也要带着走，启动时补两列 */
+    private void upgradeProfiles() {
+        if (columnType("profiles", "day_areas") == null) {
+            return;
+        }
+        addColumn("profiles", "method", "VARCHAR(20) NULL COMMENT '训练方式（分化）id' AFTER day_areas");
+        addColumn("profiles", "method_picks", "JSON NULL COMMENT '自选动作 id 列表' AFTER method");
+        // 本周日期层和刺痛记录：之前在云端的整份备份里没带，重新登录/换设备后调整就还原了
+        addColumn("profiles", "week_plan", "JSON NULL COMMENT '本周日期层：拖拽 / 加减动作后的周计划' AFTER favorites");
+        addColumn("profiles", "symptom_logs", "JSON NULL COMMENT '训练时记过的刺痛记录' AFTER week_plan");
+        addColumn("profiles", "readiness_logs", "JSON NULL COMMENT '每天的恢复自评：睡眠 / 酸痛 / 疲劳 / 压力' AFTER symptom_logs");
+        addColumn("profiles", "session_logs", "JSON NULL COMMENT '力量训练的整次 RPE' AFTER readiness_logs");
     }
 
     /** 返回该列的类型，列不存在返回 null */

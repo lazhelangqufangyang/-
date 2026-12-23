@@ -78,9 +78,6 @@ export default function PersonalRecord({
       <div className="relative p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#8A6423]">
-              PERSONAL RECORD
-            </span>
             <h2 className="mt-1 text-lg font-extrabold tracking-tight">个人最好成绩</h2>
           </div>
           <span className="shrink-0 rounded-full border border-[#EAE2D4] bg-[#F8F3E9] px-2.5 py-1 text-[10px] font-bold text-[#6F675A]">

@@ -25,17 +25,22 @@ public final class PasswordPolicy {
         return raw;
     }
 
-    /** 注册和改密：8–64 位，不能全是数字 */
+    /** 注册和改密：8–64 位，不能全是数字。两条规则写在同一句里，报错一次就把话说全 */
     public static String forNew(String raw, String label) {
         if (raw == null || raw.isEmpty()) {
             throw new ApiException(400, "要填" + label + "。");
         }
         if (raw.length() < MIN || raw.length() > MAX) {
-            throw new ApiException(400, label + "要 " + MIN + "–" + MAX + " 个字符。");
+            throw new ApiException(400, rule(label));
         }
         if (raw.chars().allMatch(Character::isDigit)) {
-            throw new ApiException(400, label + "不能全是数字。");
+            throw new ApiException(400, rule(label));
         }
         return raw;
+    }
+
+    /** 前端也照这句显示规则，前后端说的必须是同一套 */
+    public static String rule(String label) {
+        return label + "要 " + MIN + "–" + MAX + " 位，不能全是数字。";
     }
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PasswordInput from '../components/PasswordInput.jsx';
+import { InlineStatus } from '../components/Feedback.jsx';
 import { changePassword, logOut } from '../api/account.js';
 
 /**
@@ -91,14 +92,13 @@ export default function ChangePasswordPage({ onDone, onLogout }) {
               </button>
             </form>
 
-            {error ? <div className="login-error">{error}</div> : null}
+            {error ? <InlineStatus tone="danger">{error}</InlineStatus> : null}
 
             <div className="login-alt-row">
               <button type="button" className="login-link" onClick={() => void leave()} disabled={busy}>
                 退出登录
               </button>
             </div>
-            <div className="login-note">新密码 8–64 位，不能全是数字；改完就用新密码登录。</div>
           </div>
         </main>
       </div>

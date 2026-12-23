@@ -6,6 +6,7 @@ import { injuryAreas, loadInputName, loadLabel } from '../engine/load.js';
 import { swapAdvice } from '../ai.js';
 import EffortSlider from '../components/EffortSlider.jsx';
 import PostureCheck from '../components/PostureCheck.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.tsx';
 import { poseProfile } from '../engine/poseProfile.js';
 import { badgesEarnedOn } from '../engine/badges.js';
 import { MatchaPowderReveal } from '../components/MatchaPowderReveal';
@@ -62,6 +63,7 @@ export default function SessionPage({ sheet, profile, settings, logs, activityLo
     const [aiBusy, setAiBusy] = useState(false);
     const [aiNote, setAiNote] = useState('');
     const [checkOpen, setCheckOpen] = useState(null);
+    const [confirmExit, setConfirmExit] = useState(false);
     const [showReward, setShowReward] = useState(false);
     const [showBadge, setShowBadge] = useState(false);
     /** 翻面卡片的背面高度：量出来再给外层，整张卡才能像纸一样翻过去 */
@@ -117,6 +119,14 @@ export default function SessionPage({ sheet, profile, settings, logs, activityLo
     const activeSlots = useMemo(() => (sheet ? sheet.slots.filter((x) => !sheet.skipped.includes(x.id)) : []), [sheet]);
     const totalSets = useMemo(() => activeSlots.reduce((s, x) => s + x.setPlan.length, 0), [activeSlots]);
     const loggedSets = useMemo(() => activeSlots.reduce((s, x) => s + x.setPlan.filter((_, i) => logMap.has(setKey(x.id, i))).length, 0), [activeSlots, logMap]);
+    // 退出前问一句：已经记了组还直接跳回首页，用户会以为白练了
+    const askExit = () => {
+        if (loggedSets > 0) {
+            setConfirmExit(true);
+            return;
+        }
+        onExit();
+    };
     /** 今天这一练刚解锁的徽章：和摘掉今天记录后的状态比一次 */
     const newBadges = useMemo(
         () => (sheet ? badgesEarnedOn({ setLogs: logs, activityLogs, sheets }, sheet.date) : []),
@@ -225,7 +235,7 @@ export default function SessionPage({ sheet, profile, settings, logs, activityLo
     return (<div className="sess-page">
       <header className="sess-head">
         <div className="sess-head-line">
-          <button type="button" className="sess-exit" onClick={onExit}>‹ 退出</button>
+          <button type="button" className="sess-exit" onClick={askExit}>‹ 退出</button>
           <span className="sess-live"><i/>训练中</span>
         </div>
         <h1>{title}</h1>
@@ -242,6 +252,8 @@ export default function SessionPage({ sheet, profile, settings, logs, activityLo
             const finishedThis = isLift && doneCount >= slot.setPlan.length;
             const ex = slot.exId ? byId(slot.exId) : null;
             const pose = poseProfile(ex);
+            const isLateralRaise = slot.exId === 'lateral-raise';
+            const dropOn = isLift && hasDropSet(slot);
             return (<article className={`sess-card${finishedThis ? ' finished' : ''}${isLift ? '' : ' sess-card-lite'}`} key={slot.id}>
               <div className="sess-card-head">
                 <span className="sess-card-index num">{finishedThis ? '✓' : order + 1}</span>
@@ -265,6 +277,29 @@ export default function SessionPage({ sheet, profile, settings, logs, activityLo
                   </button>) : null}
                 <button type="button" className="sess-remove" onClick={() => onSkip(slot.id)} aria-label="今天不练这个动作">×</button>
               </div>
+
+              {isLift && isLateralRaise ? (<div className="sess-variant">
+                <div className="sess-variant-top">
+                  <span className="sess-variant-label">动作版本</span>
+                  <span className="sess-variant-note">{dropOn ? '最后一组做 2–3 档递减' : '按常规组完成'}</span>
+                </div>
+                <div className="sess-variant-options" role="group" aria-label="哑铃侧平举版本">
+                  <button type="button" aria-pressed={!dropOn} onClick={() => {
+                      if (dropOn)
+                          onDropSet?.(slot.id);
+                  }}>
+                    {!dropOn ? <span className="sess-variant-check" aria-hidden="true">✓</span> : null}
+                    原版
+                  </button>
+                  <button type="button" aria-pressed={dropOn} onClick={() => {
+                      if (!dropOn)
+                          onDropSet?.(slot.id);
+                  }}>
+                    {dropOn ? <span className="sess-variant-check" aria-hidden="true">✓</span> : null}
+                    递减版
+                  </button>
+                </div>
+              </div>) : null}
 
               {!isLift ? (<div className="sess-block">
                 <p>{slot.note}</p>
@@ -385,7 +420,6 @@ export default function SessionPage({ sheet, profile, settings, logs, activityLo
                 {slot.kind !== 'ramp' ? (<div className="sess-card-foot">
                   <button type="button" className="sess-add-set" onClick={() => onAddSet(slot.id)}><span aria-hidden="true">＋</span>加一组</button>
                   <div className="sess-card-tools">
-                    {slot.exId === 'lateral-raise' ? (<button type="button" className={`sess-tool${hasDropSet(slot) ? ' on' : ''}`} onClick={() => onDropSet(slot.id)}>递减组</button>) : null}
                     <button type="button" className="sess-tool" onClick={() => {
                         if (swapOpen === slot.id) {
                             setSwapOpen(null);
@@ -487,5 +521,19 @@ export default function SessionPage({ sheet, profile, settings, logs, activityLo
       </div>)}
 
       {checkOpen ? <PostureCheck exercise={checkOpen} heightCm={profile?.heightCm} goal={profile?.goal} onClose={() => setCheckOpen(null)}/> : null}
+
+      <ConfirmDialog
+        open={confirmExit}
+        title={`已经记了 ${loggedSets} 组，现在退出？`}
+        desc="记下的组都会保留，随时能在「记录」里补。"
+        confirmLabel="退出训练"
+        cancelLabel="继续训练"
+        tone="warning"
+        onCancel={() => setConfirmExit(false)}
+        onConfirm={() => {
+          setConfirmExit(false);
+          onExit();
+        }}
+      />
     </div>);
 }

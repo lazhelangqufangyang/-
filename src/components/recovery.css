@@ -1,0 +1,439 @@
+/* 杩愬姩椤甸《閮ㄧ殑璺ㄥぉ鎭㈠寤鸿锛氳交鍗?+ 鍒嗘鎺у埗鍣紝闀胯В閲婃敹杩涖€岀湅渚濇嵁銆嶃€?*/
+.recovery-card {
+  margin: 0 0 10px;
+  padding: 14px 16px 12px;
+  border: 1px solid #e4dccd;
+  border-radius: 16px;
+  background: #241f18;
+  color: #241f18;
+  box-shadow: 0 8px 22px rgba(74, 58, 30, 0.045);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.recovery-card.is-normal {
+  border-color: #d6e2cb;
+  background: linear-gradient(160deg, #f8fbf4, #241f18 58%);
+}
+
+.recovery-card.is-watch {
+  border-color: #e8d8b4;
+  background: linear-gradient(160deg, #fcf8ee, #241f18 58%);
+}
+
+.recovery-card.is-reduce {
+  border-color: #e6cb95;
+  background: linear-gradient(160deg, #241f186e5, #241f18 62%);
+}
+
+.recovery-card.is-rest {
+  border-color: #e8b8a8;
+  background: linear-gradient(160deg, #241f180eb, #241f18 62%);
+}
+
+.recovery-card.is-rest-day {
+  border-color: #e2dbcc;
+  background: #fbf9f3;
+}
+
+.rc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rc-headline {
+  margin: 0;
+  min-width: 0;
+  color: #241f18;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.25px;
+}
+
+.rc-basis-toggle {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: #7a5a1e;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rc-basis-toggle svg {
+  transition: transform 160ms var(--ease, ease);
+}
+
+.rc-basis-toggle.is-open svg {
+  transform: rotate(90deg);
+}
+
+.rc-basis-toggle:active {
+  opacity: 0.65;
+}
+
+.rc-summary {
+  margin: 5px 0 0;
+  color: #c9bda4;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* 浠婂ぉ / 鏄庡ぉ / 鍚庡ぉ锛氳交閲忓垎娈垫帶鍒跺櫒锛屽彧楂樹寒褰撳墠椤?*/
+.rc-segment {
+  display: flex;
+  gap: 2px;
+  margin-top: 11px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #f1eadc;
+}
+
+.rc-seg {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #a89e8a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 160ms ease, box-shadow 160ms ease, color 160ms ease;
+}
+
+.rc-seg:active {
+  opacity: 0.7;
+}
+
+.rc-seg.on {
+  background: #241f18;
+  color: #241f18;
+  box-shadow: 0 1px 3px rgba(23, 21, 18, 0.1);
+}
+
+.rc-seg-rel {
+  font-weight: 700;
+}
+
+.rc-seg-label {
+  font-weight: 800;
+}
+
+.rc-seg.is-normal .rc-seg-label {
+  color: #3f6b3d;
+}
+
+.rc-seg.is-watch .rc-seg-label {
+  color: #8a6423;
+}
+
+.rc-seg.is-reduce .rc-seg-label {
+  color: #a96517;
+}
+
+.rc-seg.is-rest .rc-seg-label {
+  color: #b14b32;
+}
+
+.rc-seg.is-rest-day .rc-seg-label {
+  color: #7b7466;
+}
+
+.rc-seg:not(.on) .rc-seg-label {
+  color: #8a8172;
+}
+
+/* 浠婃棭鐘舵€侊細妯悜鑳跺泭鏍囩 */
+.rc-readiness {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.rc-readiness::-webkit-scrollbar {
+  display: none;
+}
+
+.rc-ready-pill {
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 4px 9px;
+  border: 1px solid #e9e0cf;
+  border-radius: 999px;
+  background: #241f18;
+  color: #c9bda4;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rc-ready-pill:active {
+  transform: scale(0.97);
+}
+
+.rc-ready-emoji {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.rc-ready-label {
+  color: #8a8172;
+}
+
+.rc-ready-pill b {
+  color: #3f3a31;
+  font-weight: 700;
+}
+
+.rc-ready-pill.is-empty {
+  border-style: dashed;
+}
+
+.rc-ready-pill.is-empty b {
+  color: #a89d88;
+  font-weight: 600;
+}
+
+/* 灞曞紑鍚庣殑渚濇嵁涓庡～鍐欏尯 */
+.rc-detail {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid #ece3d3;
+}
+
+.rc-detail-text {
+  margin: 0;
+  color: #3f3a31;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.rc-reasons {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  color: #a89e8a;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.rc-reasons li + li {
+  margin-top: 2px;
+}
+
+.rc-note {
+  margin: 5px 0 0;
+  color: #8a8172;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* 娆＄骇鎸夐挳锛氫笉鍐嶇敤閲戣壊涓绘寜閽牱寮忥紝椤甸潰鍙暀銆屽紑濮嬭缁冦€嶄竴涓富鎸夐挳 */
+.rc-apply {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: 1px solid #d9bd82;
+  border-radius: 10px;
+  background: #241f18;
+  color: #7a5a1e;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rc-apply:active {
+  background: #241f18;
+}
+
+.rc-applied {
+  display: inline-flex;
+  margin-top: 6px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: #eaf3e3;
+  color: #3f6b3d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rc-check {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f8f3e9;
+}
+
+.rc-check-title {
+  color: #7a5a1e;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rc-check-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  color: #a89e8a;
+  font-size: 12px;
+}
+
+.rc-check-row > span {
+  flex: 0 0 44px;
+  font-weight: 700;
+}
+
+.rc-sore-areas {
+  align-items: flex-start;
+}
+
+.rc-options {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rc-options button {
+  padding: 4px 9px;
+  border: 1px solid #e3d6be;
+  border-radius: 999px;
+  background: #241f18;
+  color: #4a4238;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rc-options button[aria-pressed='true'] {
+  border-color: #c9a24b;
+  background: #c9a24b;
+  color: #17120a;
+  font-weight: 700;
+}
+
+.rc-footnote {
+  margin: 8px 0 0;
+  padding-top: 7px;
+  border-top: 1px dashed #e7dfd0;
+  color: #8a8172;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+@media (max-width: 350px) {
+  .recovery-card {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .rc-headline {
+    font-size: 15px;
+  }
+
+  .rc-ready-pill {
+    padding-left: 5px;
+    padding-right: 5px;
+    gap: 3px;
+    font-size: 11.5px;
+  }
+
+  .rc-ready-emoji {
+    font-size: 13px;
+  }
+
+  .rc-check-row > span {
+    flex-basis: 40px;
+  }
+}
+
+/* 恢复建议卡落在浅色训练页里：补回可读的底色和文字色。 */
+.recovery-card {
+  background: #fffdf8;
+  color: #241f18;
+}
+
+.recovery-card.is-normal {
+  background: linear-gradient(160deg, #f8fbf4, #fffdf8 58%);
+}
+
+.recovery-card.is-watch {
+  background: linear-gradient(160deg, #fcf8ee, #fffdf8 58%);
+}
+
+.recovery-card.is-reduce {
+  background: linear-gradient(160deg, #fcf5e8, #fffdf8 62%);
+}
+
+.recovery-card.is-rest {
+  background: linear-gradient(160deg, #fdf0ec, #fffdf8 62%);
+}
+
+.rc-summary,
+.rc-reasons,
+.rc-check-row {
+  color: #6f675a;
+}
+
+.rc-seg {
+  color: #857a68;
+}
+
+.rc-seg.on {
+  background: #fff;
+  color: #241f18;
+}
+
+.rc-ready-pill {
+  border-color: #e7dfd0;
+  background: #fffdf8;
+  color: #6f675a;
+}
+
+.rc-apply,
+.rc-apply:active {
+  background: #fff9ec;
+}
+
+.rc-options button {
+  background: #fffdf8;
+}

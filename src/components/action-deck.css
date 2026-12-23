@@ -1,0 +1,475 @@
+﻿.ac-deck {
+  position: relative;
+  margin: 6px 0 8px;
+  padding: 8px 0 6px;
+  overflow: hidden;
+  border-radius: 20px;
+  background:
+    radial-gradient(90% 70% at 92% 0%, #e8e0ce 0%, transparent 58%),
+    radial-gradient(80% 70% at 4% 100%, #e9e2d4 0%, transparent 62%),
+    #cfcec6;
+  color: #20211c;
+  isolation: isolate;
+  box-shadow: inset 0 1px 0 #f7f2e6, 0 12px 28px -26px #24251b;
+}
+
+.ac-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(#777b6e21 1px, transparent 1px), linear-gradient(90deg, #777b6e21 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse at center, #000 18%, #0006 92%);
+}
+
+.ac-deck::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #241f188, transparent 24%, transparent 78%, #24251b0a);
+}
+
+.ac-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 15px 2px;
+}
+
+.ac-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  color: #5e6257;
+}
+
+.ac-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: #6d7066;
+}
+
+.ac-top-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 22px;
+  margin-left: 7px;
+  padding: 0 7px;
+  border: 1px solid #a9a79c;
+  border-radius: 7px;
+  background: #241f18;
+  color: #4d5046;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ac-stage {
+  position: relative;
+  z-index: 2;
+  height: 150px;
+  perspective: 1000px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  /* 娑撱倛绔熼惃鍕濠婃垼绻橀弶銉ュ晙濠婃垵鍤崢浼欑礉鏉堝湱绱悾娆庣闁捁钂嬫潻鍥ㄦ诞閿涘奔绗夌憰浣衡€栭崚?*/
+  mask-image: linear-gradient(90deg, transparent 0, #000 11%, #000 89%, transparent 100%);
+}
+
+.ac-deck.is-dragging .ac-stage {
+  cursor: grabbing;
+}
+
+.ac-deck.is-still .ac-stage {
+  cursor: default;
+}
+
+.ac-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 14px;
+  will-change: transform, opacity;
+}
+
+.ac-card-face {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #e7dfd0;
+  border-radius: inherit;
+  background: linear-gradient(165deg, #241f18 0%, #241f18 62%, #1d1913 100%);
+  box-shadow: 0 18px 30px -24px #24251b73, 0 2px 0 #241f18 inset;
+  padding: 10px 10px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ac-card-face::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  width: 130px;
+  height: 130px;
+  right: -50px;
+  top: -34px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--card-tint, #c9c0ac) 0%, transparent 70%);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.ac-card-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #241f1870;
+  background: linear-gradient(180deg, transparent 56%, #1d1913a8 100%);
+}
+
+.ac-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 19px;
+}
+
+.ac-area {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: #20211c;
+  color: #f4e7cc;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ac-x {
+  position: absolute;
+  z-index: 5;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(23, 21, 18, 0.05);
+  color: #a89e8a;
+  transition: opacity 180ms ease;
+}
+
+.ac-card-name {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  margin-top: 8px;
+  max-width: 100%;
+  color: #241f18;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.22;
+  letter-spacing: -0.35px;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ac-card-muscles {
+  position: relative;
+  z-index: 1;
+  margin-top: 5px;
+  color: #a89e8a;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.ac-card-dose {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-top: auto;
+  padding-top: 9px;
+  color: #6a6255;
+  font-size: 11px;
+}
+
+.ac-card-dose b {
+  color: #241f18;
+  font-size: 17px;
+  letter-spacing: -0.5px;
+}
+
+.ac-card-dose i {
+  margin: 0 2px;
+  color: #c9bda4;
+  font-style: normal;
+}
+
+.ac-hit {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* 瀹告彃鐣幋鎰剁窗鐏忓繐鏄傜€靛摜澧濋棃顫瑐娑撳秴鍟€閻╂牕銇囬崷鍡欑彿閿涘牅绱伴崢瀣╃秶閺嶅洭顣介敍澶涚礉
+   閺€瑙勫灇閸氬秴鐡ф稉瀣桨娑撯偓閺嬫氨璞㈤懝鎻掔毈閼宠泛娉敍宀€澧濋棃銏℃殻娴ｆ捁娴嗛幋鎰澖閼藉嘲绨?*/
+.ac-done {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  height: 18px;
+  margin-top: 6px;
+  padding: 0 7px 0 5px;
+  border: 1px solid #2f8f5b40;
+  border-radius: 6px;
+  background: #eaf5ee;
+  color: #2f8f5b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.ac-done-mark {
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #2f8f5b;
+  color: #f4fbf6;
+}
+
+/* 瀹告彃鐣幋鎰簰閸氬氦鍊㈤懖澶婃倳鐠佲晙缍呯紒娆掑厡閸ュ绱濈亸蹇曞闂堫澀绗夋导姘皨 */
+.ac-card.is-done .ac-card-muscles {
+  display: none;
+}
+
+.ac-card.is-done .ac-card-face {
+  background: linear-gradient(165deg, #241f18 0%, #1d2e24 62%, #1d2e24 100%);
+}
+
+.ac-card.is-done .ac-card-name {
+  color: #2c5540;
+}
+
+.ac-card.is-done .ac-card-muscles,
+.ac-card.is-done .ac-card-dose {
+  color: #5c7a67;
+}
+
+.ac-card.is-done .ac-card-dose b {
+  color: #2c5540;
+}
+
+.ac-plus {
+  z-index: 90;
+  /* 缁岀儤顢戦弮鎯邦唨閸掓澘涔忔潏鐧哥礉閸欏疇绔熼弫鏉戞健閻ｆ瑧绮版径瀵告磮濮樻潙宓冮敍鍫滅秴缂冾喚鏁?.is-empty 鐟曞棛娲婇敍?*/
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.ac-deck.is-empty .ac-plus {
+  left: 33%;
+}
+
+.ac-plus-btn {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1.5px dashed #aaa99f;
+  border-radius: 14px;
+  background: #1d1913;
+  color: #5f6257;
+  cursor: pointer;
+}
+
+.ac-plus-ring {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 1px;
+  border-radius: 50%;
+  background: #20211c;
+  color: #f4e7cc;
+}
+
+.ac-plus-btn b {
+  font-size: 12.5px;
+}
+
+.ac-plus-btn small {
+  color: #a89e8a;
+  font-size: 11px;
+}
+
+.ac-hint {
+  position: relative;
+  z-index: 3;
+  margin: 0 16px;
+  color: #6d7066;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+@media (max-width: 360px) {
+  .ac-stage {
+    height: 140px;
+  }
+  .ac-card-name {
+    font-size: 13.5px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   2026-12-07 閻楀本顢戦敍姘缁?閳?婢с劑绮﹂悧灞藉酱
+   濞ｈ精澹婇崣浼存桨閹跺﹦鑳岄懝鑼剨閻楀矁鈥栭崙鐑樻降閿涘苯褰村▽澶哥閺夛繝娼氶柧婊勫伎鏉堢櫢绱濋崪灞肩瑐闂堛垽鍋呭鐘崇箒閼?   閵嗗矁鍤滈悽杈唲缂佸啨鈧秵妲搁崥灞肩婵傛顕㈢懛鈧敍娑氱秹閺嶇厧甯囬崚鏉垮殤娑斿海婀呮稉宥堫潌閿涘苯褰ч悾娆庣閻愮懓鍩㈡惔锔藉妳閵?   ------------------------------------------------------------------ */
+.ac-deck {
+  background:
+    radial-gradient(120% 90% at 50% -16%, #4d4433 0%, #4d443300 62%),
+    radial-gradient(90% 70% at 100% 116%, #3a2b19 0%, #3a2b1900 58%),
+    linear-gradient(168deg, #2b2820 0%, #1e1c16 62%, #17150f 100%);
+  border: 1px solid #4a4030;
+  border-top-color: #7d6a3e;
+  box-shadow:
+    inset 0 1px 0 #c9a24b30,
+    inset 0 0 38px #00000055,
+    0 22px 40px -34px #100d08;
+}
+
+/* 閻楀本顢戞惔鏇犳睏閿涙碍鏌夊纾嬫彧婢跺娲堥崢瀣灇閺嗘鍣惧鏉戝祪閿涘本鐦崣浼存桨娴滎喕绔村锝忕礉闁繐鍤粚褰掋€婇崪宀€绐橀崘?*/
+.ac-deck-hero {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 46%;
+  opacity: 0.46;
+  filter: grayscale(0.08) brightness(0.95) contrast(1.02);
+  mask-image: radial-gradient(92% 124% at 50% 48%, #000 40%, #0000 95%);
+  transition: opacity 220ms ease;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 缁岀儤顢戦敍鍫滅搐閹垱妫╅敍澶涚窗閺佹潙绱舵径瀵告磮閹碱剙鍩岄崣瀹犵珶閺佹潙褰ч棁鎻掑毉閺夈儻绱濋崝鐘插娇閻楀矁顔€閸掓澘涔忔潏骞库偓?   娑斿澧犳潻娆撳櫡閻劌寮介崥鎴︿紕缂冣晜濡告稉顓㈡？濞叉甯€娴滃棴绱濈紒鎾寸亯閸欘亜澧挎稉銈堢珶閻ㄥ嫭鎸夐懞渚库偓浣圭壌閺堫剛婀呮稉宥堫潌婢跺娲堥妴?*/
+.ac-deck.is-empty .ac-deck-hero {
+  inset: 0 0 0 auto;
+  width: 44%;
+  object-fit: contain;
+  object-position: right 56%;
+  opacity: 0.72;
+  filter: grayscale(0.08) brightness(0.95) contrast(0.98);
+  mask-image: linear-gradient(90deg, #0000 0%, #000 32%);
+}
+
+/* 閸欎即娼版稉濠冩煙娑撯偓閻╁繐绶㈠杈╂畱閸忓绱濈拋鈺€鑵戦梻瀵告畱閻楀苯鍎氱悮顐や紖閻撗呮絻 */
+.ac-deck::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: -34%;
+  left: 50%;
+  width: 130%;
+  height: 120%;
+  translate: -50% 0;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, #c9a24b1a 0%, #c9a24b00 68%);
+}
+
+.ac-grid {
+  background-image:
+    linear-gradient(#c9a24b0e 1px, transparent 1px),
+    linear-gradient(90deg, #c9a24b0e 1px, transparent 1px);
+  background-size: 20px 20px;
+  mask-image: radial-gradient(ellipse at 50% 38%, #000 22%, #0000 88%);
+}
+
+.ac-deck::after {
+  background:
+    linear-gradient(180deg, #0b0a07ab 0%, #0b0a0700 30%),
+    linear-gradient(0deg, #0b0a07b3 0%, #0b0a0700 17%),
+    linear-gradient(90deg, #0b0a078f 0%, #0b0a0700 24%),
+    linear-gradient(180deg, #241f1812, transparent 18%, transparent 76%, #0000003d),
+    radial-gradient(120% 60% at 50% 0%, #241f180f, transparent 60%);
+}
+
+.ac-eyebrow {
+  color: #d9b76b;
+  text-shadow: 0 1px 0 #00000080;
+}
+
+.ac-count {
+  color: #c7bfae;
+}
+
+.ac-top-add {
+  min-height: 34px;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: #e6d8ba;
+  font-weight: 650;
+}
+
+.ac-hint {
+  color: #c2b9a7;
+}
+
+.ac-card-face {
+  border-color: #efe7d6;
+  box-shadow: 0 22px 34px -24px #000000d9, 0 2px 0 #241f18 inset, 0 0 0 1px #00000014;
+}
+
+.ac-plus-btn {
+  border-color: #c9a24b5c;
+  background: linear-gradient(170deg, #241f180a, #241f1803);
+  color: #e3d8c2;
+}
+
+.ac-plus-ring {
+  background: #c9a24b1f;
+  color: #e6c680;
+  box-shadow: inset 0 0 0 1px #c9a24b66;
+}
+
+.ac-plus-btn small {
+  color: #c9bda4;
+}

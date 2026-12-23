@@ -3,7 +3,10 @@ import { User } from 'lucide-react';
 import { loadState, saveState } from './store.js';
 import { buildFramework } from './engine/week.js';
 import { addPlannedSet, buildSheet, cutPlannedSet, moveSlot, swapSlotExercise, toggleDropSet, wantAreasOf } from './engine/day.js';
-import { buildWeekPlan, fwForWeek, mondayOf, planKey } from './engine/weekplan.js';
+import { buildWeekPlan, fwForWeek, mondayOf, moveDay, planKey, setDayExercises } from './engine/weekplan.js';
+import { syncTodayAfterDayEdit } from './engine/planEdits.js';
+import { recoveryAdvice } from './engine/recovery.js';
+import { applyCoachActions } from './coach/plan.js';
 import { todayIso, weekdayOf } from './engine/time.js';
 import { byId } from './engine/exercises.js';
 // 一级页面都在 pages/，可复用组件在 components/，业务引擎在 engine/
@@ -22,6 +25,8 @@ import ProfilePage from './pages/ProfilePage';
 import MovesPage from './pages/MovesPage';
 import PickPage from './pages/PickPage.jsx';
 import PlanPage from './pages/PlanPage.jsx';
+import CoachPage from './pages/CoachPage.jsx';
+import AdjustBoardPage from './pages/AdjustBoardPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import { pickUpTokenFromHash, readSession, sessionToken, setSessionToken } from './api/account.js';
 import { seedDemoIfRequested } from './demo/seedDemo.js';
@@ -33,23 +38,15 @@ if (import.meta.env.DEV)
 
 const NAV_TABS = [
     { href: '#/train', label: '运动', ico: 'dumbbell' },
-    { href: '#/moves', label: '动作', ico: 'zeus' },
+    { href: '#/coach', label: '教练', ico: 'zeus' },
     { href: '#/log', label: '记录', ico: 'log' },
     { href: '#/diet', label: '饮食', ico: 'rice' },
     { href: '#/settings', label: '个人', ico: 'user' }
 ];
 /**
- * 底部五个板块各占一条历史：手机的返回键按一下就是回到上一个板块。
- * 板块内部的页面（执行、加动作、选部位、设置子页）只改写当前这条，不另占一步。
+ * 底部板块和板块内的页面都各占一条历史：
+ * 返回键按一下，回到刚才操作的那一页。
  */
-const TAB_HREFS = NAV_TABS.map((t) => t.href);
-function tabOfRoute(r) {
-    if (r === 'settings' || String(r).startsWith('settings/'))
-        return '#/settings';
-    if (r === 'diet' || String(r).startsWith('diet/'))
-        return '#/diet';
-    return TAB_HREFS.find((h) => h === `#/${r}`) ?? '';
-}
 /** 底部导航的图形标：stroke 走 currentColor，选中态跟着变红 */
 function TabIco({ name }) {
     if (name === 'user') {
@@ -82,7 +79,7 @@ function TabIco({ name }) {
     </svg>);
 }
 /** 可以路由到的第一级；session、pick、plan 和 setup 不在底部导航里 */
-const ROUTES = ['train', 'moves', 'log', 'diet', 'settings', 'session', 'pick', 'plan', 'trends'];
+const ROUTES = ['train', 'coach', 'moves', 'log', 'diet', 'settings', 'session', 'pick', 'plan', 'planbuild', 'trends'];
 /** 不登录也能进的页面：登录、首次改密和管理端自己的登录入口 */
 const GUEST_ROUTES = ['login', 'change-password', 'admin'];
 /** 设置里的模块，每个都是一个子页面 */
@@ -91,6 +88,8 @@ const SETTINGS_MODULES = ['profile', 'account', 'data', 'safety'];
 const DIET_MODULES = ['today', 'food', 'week', 'history'];
 const TITLES = {
     train: '训练',
+    coach: 'AI 教练',
+    planbuild: '调整',
     moves: '动作库',
     log: '训练记录',
     diet: '饮食',
@@ -132,29 +131,44 @@ function normalize(hash, onboarded) {
     return ROUTES.includes(head) ? head : 'train';
 }
 export default function App() {
-    // 开屏只在需要的时候放：管理端、登录页、首次改密页都直接进目标页
+    // 每次重新进入应用都放斯巴达开屏：管理端、登录页、首次改密页直接进目标页
     const [splash, setSplash] = useState(() => {
         if (isAdminHash())
-            return false;
+            return 0;
         // 直接打开登录/改密地址时不放开场，手机和桌面都一样
         if (/^#\/(login|change-password)\b/.test(window.location.hash))
-            return false;
+            return 0;
         if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('__dev'))
-            return false;
-        // 其余情况（含桌面端未登录）都先走两秒开场，再落到登录页或运动页
-        return true;
+            return 0;
+        return 1;
     });
+    // 切到后台再回来也重放开屏；应用被系统回收后重开，则会走上面的初始值再放一次。
+    useEffect(() => {
+        let wentBackground = false;
+        const onVisibility = () => {
+            if (document.visibilityState === 'hidden') {
+                wentBackground = true;
+                return;
+            }
+            if (!wentBackground || document.visibilityState !== 'visible' || isAdminHash())
+                return;
+            wentBackground = false;
+            setSplash((n) => (n || 0) + 1);
+        };
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => document.removeEventListener('visibilitychange', onVisibility);
+    }, []);
     // 直接打开 #/admin 时不放用户开屏；从别处跳到管理端时也把开屏收掉
     useEffect(() => {
         const onHash = () => {
             if (isAdminHash())
-                setSplash(false);
+                setSplash(0);
         };
         window.addEventListener('hashchange', onHash);
         return () => window.removeEventListener('hashchange', onHash);
     }, []);
     return (<>
-      {splash ? <SplashPage onEnter={() => setSplash(false)} /> : null}
+      {splash ? <SplashPage key={splash} onEnter={() => setSplash(0)} /> : null}
       <AppInner />
     </>);
 }
@@ -208,24 +222,44 @@ function AppInner() {
         }
         return next;
     });
-    const tabRef = useRef(tabOfRoute(route));
+    /** 应用内历史层数：0 表示当前这一页没有可回退的应用内上一页 */
+    const navDepthRef = useRef(0);
+    if (!navDepthRef.current && Number.isFinite(Number(window.history.state?.__fitplanNav)))
+        navDepthRef.current = Math.max(0, Number(window.history.state.__fitplanNav));
     /** 记一条运动时，动作要去「动作」页挑；这里存着还没提交的那一条 */
     const [recPick, setRecPick] = useState(null);
+    /** 调整页 → 动作库：给某一天挑动作 / 给智能安排挑动作。 */
+    const [dayPick, setDayPick] = useState(null);
+    const [planPick, setPlanPick] = useState(null);
+    const [planPickResult, setPlanPickResult] = useState(null);
+    useEffect(() => {
+        // 给当前历史记录盖上应用内层数，刷新后仍知道能不能退一步
+        try {
+            window.history.replaceState({ ...(window.history.state || {}), __fitplanNav: navDepthRef.current }, '', window.location.href);
+        }
+        catch {
+            /* 历史记录不可写时只影响返回优化 */
+        }
+    }, []);
     useEffect(() => {
         const onHash = () => {
+            const depth = Number(window.history.state?.__fitplanNav);
+            if (Number.isFinite(depth))
+                navDepthRef.current = Math.max(0, depth);
             let next = normalize(window.location.hash, state.onboardingDone || isLoggedIn);
             // 令牌没了还想去训练页：直接改回登录页，别把应用界面露出来
             if (!sessionToken() && !GUEST_ROUTES.includes(next)) {
                 history.replaceState(null, '', '#/login');
                 next = 'login';
             }
-            const tab = tabOfRoute(next);
-            if (tab)
-                tabRef.current = tab;
             setRoute(next);
         };
         window.addEventListener('hashchange', onHash);
-        return () => window.removeEventListener('hashchange', onHash);
+        window.addEventListener('popstate', onHash);
+        return () => {
+            window.removeEventListener('hashchange', onHash);
+            window.removeEventListener('popstate', onHash);
+        };
     }, [state.onboardingDone, isLoggedIn]);
     // 设置页拿到真实令牌后，同步成登录态；Mock 登录则直接写本地标记。
     useEffect(() => {
@@ -242,18 +276,58 @@ function AppInner() {
     useEffect(() => {
         saveState(state);
     }, [state]);
-    const go = useCallback((href) => {
+    const go = useCallback((href, options = {}) => {
         // 没有令牌时只放行登录/改密/管理端，其余地址一律回登录页
         if (!sessionToken() && !GUEST_ROUTES.includes(normalize(href, true)))
             href = '#/login';
-        const tab = TAB_HREFS.includes(href) ? href : '';
-        // 只有跨板块才留一条历史，板块内部怎么跳都改写当前这条：手机的返回键按一下就是上一个板块
-        if (tab && tab !== tabRef.current) window.location.hash = href;
-        else history.replaceState(null, '', href);
-        if (tab)
-            tabRef.current = tab;
+        // 每次进入新页面都留一条历史，返回键按一下就回到刚才那一页；
+        // 完成流程时可用 replace 收掉中间页，避免返回时在两层之间来回跳。
+        if (href !== window.location.hash) {
+            if (options?.replace === true) {
+                window.history.replaceState({ ...(window.history.state || {}), __fitplanNav: navDepthRef.current }, '', href);
+            }
+            else {
+                navDepthRef.current += 1;
+                window.history.pushState({ __fitplanNav: navDepthRef.current }, '', href);
+            }
+        }
         setRoute(normalize(href, true));
     }, []);
+    /** 返回刚才操作的那一页；从外部直接打开、没有上一页时退回指定页面 */
+    const goBack = useCallback((fallbackHref = '#/train') => {
+        if (navDepthRef.current > 0) {
+            window.history.back();
+            return;
+        }
+        go(fallbackHref, { replace: true });
+    }, [go]);
+    /** 教练的改计划 / 记一笔：应用引擎给出的新状态。 */
+    const applyCoach = useCallback((next) => {
+        setState(next);
+    }, []);
+    /** 调整页：拖动某天到另一天。 */
+    const moveWeekDays = useCallback((from, to) => {
+        setState((s) => ({ ...s, weekPlan: moveDay(s.weekPlan, from, to) }));
+    }, []);
+    /** 调整页：增删某天的动作，后面进训练页时会同步今天的执行表。 */
+    const applyWeekEdits = useCallback((edits) => {
+        setState((s) => {
+            let weekPlan = s.weekPlan;
+            for (const [date, ids] of Object.entries(edits))
+                weekPlan = setDayExercises(weekPlan, date, ids);
+            return { ...s, weekPlan };
+        });
+    }, []);
+    /** 智能安排：按所选分化和自选动作重排本周。 */
+    const applyModePlan = useCallback((method, picks) => {
+        setState((s) => {
+            const profile = { ...s.profile, method, methodPicks: [...new Set(picks)] };
+            const framework = buildFramework(profile, profile.goal ?? null, { id: s.framework?.id, startDate: s.framework?.startDate }, s.favorites);
+            const weekPlan = buildWeekPlan(framework, mondayOf(todayIso()));
+            return { ...s, profile, framework, weekPlan, sheets: s.sheets.filter((x) => x.date !== todayIso()) };
+        });
+        goBack('#/train');
+    }, [goBack]);
     // 带着「首次改密」标记的会话刷新页面、换设备进来：也直接落到改密页
     useEffect(() => {
         if (!isLoggedIn)
@@ -280,9 +354,101 @@ function AppInner() {
     }, [isLoggedIn, go]);
     const today = todayIso();
     const sheet = useMemo(() => state.sheets.find((s) => s.date === today) ?? null, [state.sheets, today]);
+    const recovery = useMemo(() => {
+        try {
+            return recoveryAdvice(state, today);
+        }
+        catch {
+            return null;
+        }
+    }, [state, today]);
     // 自选动作只管一天：昨天点的不会跑到今天来
     const pickedToday = useMemo(() => (state.pickedDate === today ? state.picked : []), [state.picked, state.pickedDate, today]);
     const patch = useCallback((p) => setState((s) => ({ ...s, ...p })), []);
+    /** 全局反馈条：成功提示一条文字；带撤销时 8 秒，否则 5 秒自动收。 */
+    const [toast, setToast] = useState(null);
+    const toastTimerRef = useRef(null);
+    const stateRef = useRef(state);
+    stateRef.current = state;
+    const showToast = useCallback((text, undo) => {
+        if (toastTimerRef.current)
+            window.clearTimeout(toastTimerRef.current);
+        setToast({ id: Date.now(), text, undo });
+        toastTimerRef.current = window.setTimeout(() => setToast(null), undo ? 8000 : 5000);
+    }, []);
+    const dismissToast = useCallback(() => {
+        if (toastTimerRef.current)
+            window.clearTimeout(toastTimerRef.current);
+        setToast(null);
+    }, []);
+    useEffect(() => () => {
+        if (toastTimerRef.current)
+            window.clearTimeout(toastTimerRef.current);
+    }, []);
+    /** 换页时收掉全局反馈条，不让它跟着旧页面漂到新页面。 */
+    useEffect(() => {
+        dismissToast();
+    }, [route, dismissToast]);
+    /** 今早睡眠 / 酸痛 / 疲劳 / 压力：可只填知道的，同一字段再点一下就是清掉。 */
+    const saveReadiness = useCallback((patch) => {
+        setState((s) => {
+            const list = s.readinessLogs ?? [];
+            const mine = list.filter((x) => x.date === today);
+            const base = mine.slice().sort((a, b) => String(a.ts ?? '').localeCompare(String(b.ts ?? ''))).at(-1);
+            const ts = new Date().toISOString();
+            const merged = { ...(base ?? { id: `readiness-${Date.now().toString(36)}`, date: today }), ...patch, ts };
+            const out = { id: merged.id, date: today, ts };
+            for (const key of ['sleep', 'soreness', 'fatigue', 'stress']) {
+                const n = Number(merged[key]);
+                if (merged[key] != null && Number.isFinite(n) && n >= 1 && n <= 3)
+                    out[key] = n;
+            }
+            const areas = Array.isArray(merged.sorenessAreas)
+                ? [...new Set(merged.sorenessAreas.filter((x) => typeof x === 'string'))]
+                : [];
+            if (out.soreness != null && out.soreness < 3 && areas.length)
+                out.sorenessAreas = areas;
+            const hasValue = ['sleep', 'soreness', 'fatigue', 'stress'].some((key) => out[key] != null);
+            return { ...s, readinessLogs: [...list.filter((x) => x.date !== today), ...(hasValue ? [out] : [])] };
+        });
+    }, [today]);
+    /**
+     * 采用恢复建议：
+     * - 减量 = 这一天每个动作少 1 组（setsCut），以后生成这一天的表时生效；
+     * - 休息 = 这一天改成休息日，今天的表同步收掉计划行，已记的组和历史记录不动。
+     */
+    const applyRecovery = useCallback((date, mode) => {
+        const before = stateRef.current;
+        const baseWeek = before.weekPlan;
+        if (!baseWeek?.days || !(date in baseWeek.days) || !baseWeek.days[date])
+            return;
+        const current = baseWeek.days[date];
+        const currentIds = current.exerciseIds ?? [];
+        const nextDay = mode === 'rest'
+            ? null
+            : { ...current, setsCut: Math.max(1, Math.min(3, Number(current.setsCut) || 1)) };
+        let next = {
+            ...before,
+            weekPlan: { ...baseWeek, days: { ...baseWeek.days, [date]: nextDay } }
+        };
+        let label = mode === 'rest' ? '改成休息日' : '减量，每个动作少 1 组';
+        if (date === today) {
+            if (mode === 'rest') {
+                next = syncTodayAfterDayEdit(next, date, currentIds, [], today);
+            }
+            else {
+                const todaySheet = next.sheets.find((x) => x.date === today);
+                const logged = todaySheet ? next.setLogs.some((l) => l.sheetId === todaySheet.id) : false;
+                // 还没开练就丢掉今天这张旧表，回到运动页会按减量后的计划重排；开练了就不换 sheetId
+                if (todaySheet && !logged)
+                    next = { ...next, sheets: next.sheets.filter((x) => x.date !== today) };
+                else if (todaySheet && logged)
+                    label = '减量已记入计划，今天已开练的表不重建';
+            }
+        }
+        setState(next);
+        showToast(`已采用恢复建议：${label}`, () => setState(before));
+    }, [showToast, today]);
     const weekStart = mondayOf(today);
     // 周计划层跟着框架走：框架重排或换周就重铺日期，拖拽和改动作只动这一层
     useEffect(() => {
@@ -317,12 +483,12 @@ function AppInner() {
             framework: s.framework && framework ? { ...framework, id: s.framework.id, startDate: s.framework.startDate } : framework,
             onboardingDone: true
         }));
-        go('#/train');
+        go('#/train', { replace: true });
     }, [go]);
     /** 首屏选「直接开始使用」：一个问题都不问，进运动页就能开始 */
     const chooseDirect = useCallback(() => {
         setState((s) => ({ ...s, onboardingDone: true }));
-        go('#/train');
+        go('#/train', { replace: true });
     }, [go]);
     /** 首屏选「自动生成训练清单」：先把那两问答了（每问都能跳过），答完才排框架 */
     const choosePlan = useCallback(() => go('#/setup'), [go]);
@@ -402,8 +568,8 @@ function AppInner() {
                 }
             };
         });
-        go('#/train');
-    }, [today, go]);
+        goBack('#/train');
+    }, [today, goBack]);
     /**
      * 自由训练：表上只有你自己点过的动作，一个都没点就是一张空表。
      * 今天的表已经记过组就不重建 —— 换一张表等于换 sheetId，上午记的组就找不到家了。
@@ -546,40 +712,80 @@ function AppInner() {
         setRecPick((r) => (r ? { ...r, exIds: r.exIds.includes(exId) ? r.exIds.filter((x) => x !== exId) : [...r.exIds, exId] } : r));
     }, []);
     /** 挑完回记录页；清空是提交那条记录之后做的 */
-    const endRecPick = useCallback(() => go('#/log'), [go]);
+    const endRecPick = useCallback(() => goBack('#/log'), [goBack]);
     const clearRecPick = useCallback(() => setRecPick(null), []);
+    const startDayPick = useCallback((date, ids) => {
+        setDayPick({ date, ids: Array.isArray(ids) ? [...ids] : [] });
+        setPlanPick(null);
+        go('#/moves');
+    }, [go]);
+    const toggleDayPick = useCallback((exId) => {
+        setDayPick((p) => (p ? { ...p, ids: p.ids.includes(exId) ? p.ids.filter((x) => x !== exId) : [...p.ids, exId] } : p));
+    }, []);
+    const finishDayPick = useCallback(() => {
+        if (!dayPick)
+            return;
+        applyWeekEdits({ [dayPick.date]: dayPick.ids });
+        setDayPick(null);
+        goBack('#/planbuild');
+    }, [dayPick, applyWeekEdits, goBack]);
+    const startPlanPick = useCallback((ids, method) => {
+        setPlanPick({ ids: Array.isArray(ids) ? [...ids] : [], method: method ?? null });
+        setDayPick(null);
+        go('#/moves');
+    }, [go]);
+    const togglePlanPick = useCallback((exId) => {
+        setPlanPick((p) => (p ? { ...p, ids: p.ids.includes(exId) ? p.ids.filter((x) => x !== exId) : [...p.ids, exId] } : p));
+    }, []);
+    const finishPlanPick = useCallback(() => {
+        if (!planPick)
+            return;
+        setPlanPickResult({ ids: planPick.ids, method: planPick.method ?? null });
+        setPlanPick(null);
+        goBack('#/planbuild');
+    }, [planPick, goBack]);
     /** 记录页里「记下」一条：先落库，再把这次挑选清干净，下次进来自动回到日历而不是添加入口 */
     const addActivityFromLog = useCallback((a) => {
         addActivity(a);
         clearRecPick();
-    }, [addActivity, clearRecPick]);
+        showToast('已记一笔');
+    }, [addActivity, clearRecPick, showToast]);
     const handleLogout = useCallback(() => {
         setSessionToken(null);
         setIsLoggedIn(false);
         // 退出后统一回登录页：应用里的任何页面都不允许未登录停留
-        go('#/login');
+        go('#/login', { replace: true });
     }, [go]);
     const removeActivity = useCallback((id) => {
+        const before = stateRef.current;
         setState((s) => ({ ...s, activityLogs: s.activityLogs.filter((x) => x.id !== id) }));
-    }, []);
+        showToast('已删除这条运动记录', () => setState(before));
+    }, [showToast]);
     /** 记录页左滑删掉一条按组记录：只清这一天这个动作的组，不动别的 */
     const removeExercise = useCallback((date, exId) => {
+        const before = stateRef.current;
         setState((s) => ({ ...s, setLogs: s.setLogs.filter((l) => !(l.date === date && l.exId === exId)) }));
-    }, []);
+        showToast(`已删除「${byId(exId)?.name ?? '该动作'}」的记录`, () => setState(before));
+    }, [showToast]);
     /** 删掉这天的记录：按组记的组和自己记的运动一起清掉，那张表本身留着 */
     const removeDayLogs = useCallback((date) => {
+        const before = stateRef.current;
         setState((s) => ({
             ...s,
             setLogs: s.setLogs.filter((l) => l.date !== date),
             activityLogs: s.activityLogs.filter((a) => a.date !== date)
         }));
-    }, []);
+        showToast('已删除这一天的记录', () => setState(before));
+    }, [showToast]);
     const addMeal = useCallback((m) => {
         setState((s) => ({ ...s, mealLogs: [...s.mealLogs, m] }));
-    }, []);
+        showToast('已记录这一餐');
+    }, [showToast]);
     const removeMeal = useCallback((id) => {
+        const before = stateRef.current;
         setState((s) => ({ ...s, mealLogs: s.mealLogs.filter((x) => x.id !== id) }));
-    }, []);
+        showToast('已删除这条饮食记录', () => setState(before));
+    }, [showToast]);
     /** 同一天再记一次体重/腰围就覆盖那一天，不堆重复点 */
     const saveMeasure = useCallback((entry) => {
         setState((s) => ({
@@ -607,36 +813,38 @@ function AppInner() {
     if (route === 'login') {
         return (<LoginPage onLoggedIn={() => {
                 setIsLoggedIn(true);
-                go('#/train');
+                go('#/train', { replace: true });
             }}/>);
     }
     // 首次登录强制改密：整屏独立，改完才回运动页
     if (route === 'change-password') {
-        return (<ChangePasswordPage onDone={() => go('#/train')} onLogout={() => {
+        return (<ChangePasswordPage onDone={() => go('#/train', { replace: true })} onLogout={() => {
                 setIsLoggedIn(false);
-                go('#/login');
+                go('#/login', { replace: true });
             }}/>);
     }
     // 「我的档案」搬进设置了，但它本身是整屏的分步表单，跟训练执行页一样不套底部导航
     if (route === 'settings/profile') {
-        return (<OnboardingPage initial={state.profile} settings={state.settings} favorites={state.favorites} editing onExit={() => go('#/settings')} onDone={(profile, _goal, framework) => {
+        return (<OnboardingPage initial={state.profile} settings={state.settings} favorites={state.favorites} editing onExit={() => goBack('#/settings')} onDone={(profile, _goal, framework) => {
                 setState((s) => ({ ...s, profile, framework: framework ?? null }));
-                go('#/settings');
+                goBack('#/settings');
             }}/>);
     }
     // 管理端整屏独立，不套用户底部导航
     if (route === 'admin') {
         return <AdminPage />;
     }
+    const askMatch = /[?&]ask=([^&]*)/.exec(typeof window !== 'undefined' ? window.location.hash : '');
+    const askParam = askMatch ? decodeURIComponent(askMatch[1]) : '';
     const tab = route.split('/')[0];
     const isTrain = tab === 'train';
-    const isBarePage = route === 'log' || route === 'settings' || route === 'moves' || route === 'diet' || route.startsWith('diet/');
-    const fullPage = route === 'trends' || route === 'session' || route === 'pick' || route === 'plan';
+    const isBarePage = route === 'log' || route === 'settings' || route === 'coach' || route === 'moves' || route === 'diet' || route.startsWith('diet/');
+    const fullPage = route === 'trends' || route === 'session' || route === 'pick' || route === 'plan' || route === 'planbuild';
     const weekNo = state.framework
         ? Math.min(state.framework.weeksTotal, Math.floor((Date.now() - new Date(`${state.framework.startDate}T00:00:00`).getTime()) / 86400000 / 7) + 1)
         : null;
     return (<div className={`app${fullPage ? '' : ' app-shell'}`}>
-      {route === 'trends' ? (<TrendsPage state={state} onBack={() => go('#/log')} onSaveMeasure={saveMeasure}/>) : route === 'session' ? (<SessionPage sheet={sheet} profile={state.profile} settings={state.settings} logs={state.setLogs} activityLogs={state.activityLogs} sheets={state.sheets} onSwap={swap} onSkip={toggleSkip} onAddSet={addSet} onCutSet={cutSet} onDropSet={dropSet} onAddLogs={addLogs} onExit={() => go('#/train')} onGoPick={openPick}/>) : route === 'pick' ? (<PickPage profile={state.profile} picked={pickedToday} favorites={state.favorites} onToggle={togglePick} onDone={() => go('#/session')}/>) : route === 'plan' ? (<PlanPage framework={state.framework} wantAreas={wantAreasOf(sheet?.input ?? { totalMinutes: null, wantArea: null })} todayFocus={state.weekPlan?.days?.[today]?.focus ?? sheet?.focus ?? ''} free={sheet?.input.free ?? false} onBack={() => go('#/train')} onGenerate={overrideToday}/>) : (<>
+      {route === 'trends' ? (<TrendsPage state={state} onBack={() => goBack('#/log')} onSaveMeasure={saveMeasure}/>) : route === 'session' ? (<SessionPage sheet={sheet} profile={state.profile} settings={state.settings} logs={state.setLogs} activityLogs={state.activityLogs} sheets={state.sheets} onSwap={swap} onSkip={toggleSkip} onAddSet={addSet} onCutSet={cutSet} onDropSet={dropSet} onAddLogs={addLogs} onExit={() => goBack('#/train')} onGoPick={openPick}/>) : route === 'pick' ? (<PickPage profile={state.profile} picked={pickedToday} favorites={state.favorites} onToggle={togglePick} onDone={() => goBack('#/session')}/>) : route === 'planbuild' ? (<AdjustBoardPage weekPlan={state.weekPlan} profile={state.profile} favorites={state.favorites} returnedPicks={planPickResult?.ids ?? null} returnedMethod={planPickResult?.method ?? null} onConsumePicks={() => setPlanPickResult(null)} onBack={() => goBack('#/train')} onMoveDay={moveWeekDays} onEditDays={applyWeekEdits} onAddExercises={startDayPick} onOpenMoves={startPlanPick} onApply={applyModePlan}/>) : route === 'plan' ? (<PlanPage framework={state.framework} wantAreas={wantAreasOf(sheet?.input ?? { totalMinutes: null, wantArea: null })} todayFocus={state.weekPlan?.days?.[today]?.focus ?? sheet?.focus ?? ''} free={sheet?.input.free ?? false} onBack={() => goBack('#/train')} onGenerate={overrideToday}/>) : (<>
           <DesktopSide tab={tab} isLoggedIn={isLoggedIn} onGo={go} onLogin={() => go('#/login')}/>
           {!isBarePage && (<header className={`topbar${isTrain ? ' train-head' : ''}`}>
             <div>
@@ -650,8 +858,9 @@ function AppInner() {
             </div>
           </header>)}
           <main className="screen" style={isBarePage ? { padding: 0, maxWidth: 'none' } : undefined}>
-            {tab === 'train' ? (<TrainingPage profile={state.profile} sheet={sheet} weekPlan={state.weekPlan} favorites={state.favorites} logs={state.setLogs} picked={pickedToday} onSkip={toggleSkip} onReorder={reorder} onRegenerateFramework={regenerateFramework} onStart={startWorkout} onStartDirect={startDirect} onGoPlan={() => go('#/plan')} onGoSetup={() => go('#/setup')} onGoMoves={() => go('#/moves')} onTogglePick={togglePick}/>) : null}
-            {tab === 'moves' ? (<MovesPage picked={pickedToday} onTogglePick={togglePick} favorites={state.favorites} onToggleFavorite={toggleFavorite} recPicked={recPick ? recPick.exIds : null} recDate={recPick?.date ?? ''} onToggleRecPick={toggleRecPick} onFinishRecPick={endRecPick}/>) : null}
+            {tab === 'train' ? (<TrainingPage profile={state.profile} sheet={sheet} weekPlan={state.weekPlan} crossTrain={state.framework?.crossTrain} recovery={recovery} onSaveReadiness={saveReadiness} onApplyRecovery={applyRecovery} favorites={state.favorites} logs={state.setLogs} picked={pickedToday} onSkip={toggleSkip} onReorder={reorder} onRegenerateFramework={regenerateFramework} onStart={startWorkout} onStartDirect={startDirect} onGoPlan={() => go('#/planbuild')} onGoSetup={() => go('#/setup')} onGoMoves={() => go('#/moves')} onTogglePick={togglePick}/>) : null}
+            {tab === 'coach' ? (<CoachPage state={state} onApply={applyCoach} onGo={go} ask={askParam}/>) : null}
+            {tab === 'moves' ? (<MovesPage picked={pickedToday} onTogglePick={togglePick} favorites={state.favorites} onToggleFavorite={toggleFavorite} recPicked={recPick ? recPick.exIds : null} recDate={recPick?.date ?? ''} onToggleRecPick={toggleRecPick} onFinishRecPick={endRecPick} dayPicked={dayPick ? dayPick.ids : null} dayDate={dayPick?.date ?? ''} onToggleDayPick={toggleDayPick} onFinishDayPick={finishDayPick} planPicked={planPick ? planPick.ids : null} onTogglePlanPick={togglePlanPick} onFinishPlanPick={finishPlanPick}/>) : null}
             {tab === 'log' ? (<RecordPage sheets={state.sheets} logs={state.setLogs} activities={state.activityLogs} recPick={recPick} onStartPick={startRecPick} onToggleRecPick={toggleRecPick} onPickDone={endRecPick} onDismissPick={clearRecPick} onAdd={addActivityFromLog} onRemove={removeActivity} onRemoveExercise={removeExercise} onGoToday={() => go('#/train')} onOpenTrends={() => go('#/trends')}/>) : null}
             {tab === 'diet' ? (<DietPage profile={state.profile} meals={state.mealLogs} sub={route.split('/')[1] ?? ''} onGo={go} onAdd={addMeal} onRemove={removeMeal} onGoToday={() => go('#/train')} onGoProfile={() => go('#/settings/profile')}/>) : null}
             {tab === 'settings' ? (route === 'settings'
@@ -665,6 +874,15 @@ function AppInner() {
               </button>))}
           </nav>
         </>)}
+      {toast ? (<div className="app-toast" role="status" aria-live="polite">
+          <span>{toast.text}</span>
+          {toast.undo ? (<button type="button" onClick={() => {
+                const undo = toast.undo;
+                dismissToast();
+                undo?.();
+            }}>撤销</button>) : null}
+          <button type="button" onClick={dismissToast} aria-label="关闭提示">✕</button>
+        </div>) : null}
     </div>);
 }
 /** 选了「今天自由练」或「直接开始使用」都不把周框架交给引擎：这一张表现排，框架本身不动 */

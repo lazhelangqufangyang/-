@@ -1,0 +1,242 @@
+﻿/* 閼奉亞鏁辩拋顓犵矊姒涙垵宕遍敍姘綁閹存劙銆夐棃銏㈩儑娑撯偓閸фぜ鈧瞼鍙庨悧鍥﹀瘜鐟欏棜顫庨妴宥冣偓?   閼冲本娅欓幑銏″灇閺嗘挳娲︽禍鎴濈湴閿涘潷ublic/images/storm.jpg閿涘苯鎷板鈧崷娲€夐崥灞肩瀵媴绱氶敍?   閻ｆ瑥鍤崣鍏呯瑐鐟欐帞娈戞径鈺佸帨閿涘苯涔忔笟褍甯囧ǎ鍙樼箽鐠囦胶娅х€涙褰茬拠姹団偓?*/
+.free-compact {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 136px;
+  margin: 0 0 9px;
+  padding: 16px 16px 16px 18px;
+  border-radius: 20px;
+  background: #1a1f29;
+  color: #241f18;
+  isolation: isolate;
+  box-shadow: 0 16px 28px -24px #241f18, inset 0 1px 0 #241f1814;
+}
+
+.free-compact-hero {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 34%;
+  opacity: 0.62;
+  filter: grayscale(0.1) brightness(0.95) contrast(1);
+}
+
+/* 瀹革箒绔熼崢瀣箒娣囨繄娅х€涙绱濋崣瀹犵珶閺€鎯х磻鐠佲晙绨仦鍌炴苟閸戠儤娼?*/
+.free-compact-veil {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(96deg, #0b0e14e6 0%, #0b0e14d1 26%, #0b0e14a1 52%, #0b0e1466 78%, #0b0e1433 100%),
+    radial-gradient(78% 130% at 102% -10%, #c9a24b33 0%, #c9a24b00 62%);
+}
+
+.free-compact-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.free-compact-copy .train-eyebrow {
+  color: #d7ae5c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.free-compact-copy b {
+  color: #241f18df7;
+  font-size: 27px;
+  line-height: 1.14;
+  letter-spacing: -0.9px;
+  text-shadow: 0 2px 14px #00000073;
+}
+
+.free-compact-copy small {
+  max-width: 100%;
+  margin-top: 1px;
+  color: #c9c2b5;
+  font-size: 11px;
+  line-height: 1.45;
+  /* 缁愬嫬鐫嗙€逛礁褰查幋顏呮焽娑旂喍绗夐幎妯诲灇娑撱倛顢戦敍宀勭拨閸楋紕娈戦懞鍌氼殧娑撳秷鍏樻稊?*/
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.free-compact-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  color: #e4dccd;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.free-compact-meta em {
+  color: #f2dca9;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 850;
+}
+
+.free-compact-meta i {
+  width: 1px;
+  height: 9px;
+  background: #241f182e;
+}
+
+.free-compact-start {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 130px;
+  min-height: 64px;
+  padding: 0 14px 0 18px;
+  border: 1px solid #ffe3a99c;
+  border-radius: 17px;
+  background: linear-gradient(142deg, #e0bc72 0%, #c99b41 46%, #b5862f 100%);
+  color: #1d1608;
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: -0.2px;
+  box-shadow: 0 12px 24px -14px #000000d9, inset 0 1px 0 #241f180cfb3;
+  transition: transform 140ms cubic-bezier(0.33, 0, 0.2, 1), box-shadow 140ms ease;
+}
+
+.free-compact-start:active {
+  transform: scale(0.965);
+  box-shadow: 0 6px 14px -12px #000000d9, inset 0 1px 0 #241f180cfb3;
+}
+
+.free-compact-start span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.08;
+}
+
+.free-compact-start small {
+  margin-top: 3px;
+  color: #5a451f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.plan-empty-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 2px 2px 14px;
+  padding: 10px 12px;
+  border: 1px dashed #ded3bf;
+  border-radius: 12px;
+  color: #8a8071;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.plan-empty-mini button {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: #8a6423;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 0;
+}
+
+.training-home .week-strip {
+  margin-bottom: 10px;
+}
+
+.training-home .home-section {
+  margin-top: 8px;
+}
+
+/* 鍛ㄨ鍒掞細浣滀负涓嬫柟璁粌鍖虹殑 section header锛屽拰銆岃皟鏁淬€嶆枃瀛楅摼宸﹀彸瀵归綈 */
+.train-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 2px 8px;
+}
+
+.train-section-title {
+  margin: 0;
+  min-width: 0;
+  color: #241f18;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+}
+
+.train-section-title span {
+  margin-left: 2px;
+  color: #8a8172;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.section-link {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 6px 2px 6px 12px;
+  border: 0;
+  background: transparent;
+  color: #7a5a1e;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.section-link:active {
+  opacity: 0.65;
+}
+
+/* 鑷敱璁粌鍗′笂娆¤鏂囨鎻愰珮瀵规瘮 */
+.free-compact-copy small {
+  color: #e9e1d2;
+  font-size: 12px;
+}
+
+.free-compact-copy .train-eyebrow {
+  color: #e6c680;
+}
+
+.free-compact-meta {
+  color: #eee5d6;
+}
+
+.free-compact-start {
+  min-width: 120px;
+  min-height: 52px;
+  border-radius: 14px;
+}

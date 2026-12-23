@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BROWSE_AREAS, EXERCISES, byId } from '../engine/exercises.js';
+import { exerciseImage } from '../engine/exercise-images.js';
 import { weekdayName } from '../engine/goals.js';
 import { todayIso, weekdayOf } from '../engine/time.js';
 import { mondayOf, weekDates } from '../engine/weekplan.js';
 import Timeline from '../components/Timeline.jsx';
+import RecoveryCard from '../components/RecoveryCard.jsx';
 import '../training.css';
 
 const MODE_KEY = 'fitplan.trainMode';
@@ -110,9 +112,14 @@ function ModeTabs({ mode, onChange }) {
 function MoveThumb({ ex, large = false }) {
     const key = areaOf(ex);
     const [a, b] = AREA_TONE[key] ?? AREA_TONE.core;
-    return (<span className={`move-thumb${large ? ' large' : ''}`} style={{ '--tone-a': a, '--tone-b': b }} aria-hidden="true">
+    const image = exerciseImage(ex.id);
+    return (<span className={`move-thumb${large ? ' large' : ''}${image ? ' has-image' : ''}`} style={{ '--tone-a': a, '--tone-b': b }} aria-hidden="true">
       <span className="move-thumb-word">{AREA_SHORT[key] ?? '练'}</span>
       <Icon name="dumbbell" size={large ? 28 : 21} className="move-thumb-ico"/>
+      {image ? (<img className="move-thumb-img" src={image} alt="" loading="lazy" decoding="async" onError={(e) => {
+            e.currentTarget.style.display = 'none';
+            e.currentTarget.closest('.move-thumb')?.classList.remove('has-image');
+        }}/>) : null}
     </span>);
 }
 
@@ -165,7 +172,7 @@ function PreviewList({ day }) {
     </div>);
 }
 
-function PlanToday({ sheet, weekPlan, selected, today, profile, onSelect, onSkip, onReorder, onGoPlan, onTogglePick }) {
+function PlanToday({ sheet, weekPlan, selected, today, profile, onSelect, onSkip, onReorder, onGoPlan, onTogglePick, onStart, canStart, recovery, onSaveReadiness, onApplyRecovery }) {
     const isToday = selected === today;
     const day = weekPlan?.days?.[selected] ?? null;
     const ids = day?.exerciseIds ?? [];
@@ -210,6 +217,21 @@ function PlanToday({ sheet, weekPlan, selected, today, profile, onSelect, onSkip
               </button>))}
           </div>) : null}
       </div>
+      {isToday && canStart ? (<div className="plan-start">
+          <button type="button" className="cta-main" onClick={onStart}>
+            <span className="cta-main-copy">
+              <b>
+                开始训练
+                {count ? <span className="cta-count"> ({count} 个动作)</span> : null}
+              </b>
+              <small>{sets} 组 · 今天</small>
+            </span>
+            <span className="cta-main-arrow"><Icon name="arrow" size={20}/></span>
+          </button>
+        </div>) : null}
+      {isToday && recovery ? (<div className="plan-recovery">
+          <RecoveryCard advice={recovery} onSaveReadiness={onSaveReadiness} onApply={onApplyRecovery}/>
+        </div>) : null}
       {isToday
         ? (sheet ? <Timeline sheet={sheet} profile={profile} onSkip={onSkip} onReorder={onReorder} minimal/> : <RestCard today/>)
         : (day ? <PreviewList day={day}/> : <RestCard/>)}
@@ -264,6 +286,32 @@ function MoveCarousel({ title, subtitle, items, picked, onToggle, onGoMoves }) {
     </section>);
 }
 
+/** 球类专项的交叉训练建议：这项运动需要哪些能力、补短板练什么动作 */
+function CrossTrainCard({ crossTrain }) {
+    if (!crossTrain?.moves?.length)
+        return null;
+    const moves = crossTrain.moves.map((m) => ({ ...m, ex: byId(m.id) })).filter((m) => m.ex);
+    if (!moves.length)
+        return null;
+    return (<section className="home-section cross-train" aria-label={`${crossTrain.sport} 专项补短板`}>
+      <div className="section-heading">
+        <div>
+          <h2>{crossTrain.sport} 专项补短板</h2>
+          {crossTrain.needs ? <p>{crossTrain.needs}</p> : null}
+        </div>
+      </div>
+      <div className="move-scroll" role="list">
+        {moves.map((m) => (
+          <div key={m.id} className="move-tile cross-train-tile" role="listitem" title={m.why}>
+            <MoveThumb ex={m.ex}/>
+            <span className="move-tile-name">{m.ex.name}</span>
+            <span className="move-tile-meta">{m.why}</span>
+          </div>
+        ))}
+      </div>
+    </section>);
+}
+
 function FreeHero({ onStart }) {
     return (<section className="free-hero">
       <div className="free-hero-glow" aria-hidden="true"/>
@@ -284,14 +332,18 @@ function FreeHero({ onStart }) {
     </section>);
 }
 
-function FreeMode({ logs, favorites, picked, onTogglePick, onStartDirect, onGoMoves }) {
+function FreeMode({ logs, favorites, picked, onTogglePick, onStartDirect, onGoMoves, crossTrain, recovery, onSaveReadiness, onApplyRecovery }) {
     const quick = useMemo(() => quickExercises(logs, favorites), [logs, favorites]);
     const recent = useMemo(() => recentExercises(logs, 8), [logs]);
     const title = recent.length ? '经常练的动作' : favorites.length ? '收藏的动作' : '推荐动作';
-    const subtitle = recent.length ? '最近练过的，点一下加入今天' : favorites.length ? '你收藏的动作，点一下加入今天' : '从全身复合动作开始，比较不容易白练';
+    const subtitle = '';
 
     return (<div className="free-mode">
       <FreeHero onStart={onStartDirect}/>
+      {recovery ? (<div className="plan-recovery">
+          <RecoveryCard advice={recovery} onSaveReadiness={onSaveReadiness} onApply={onApplyRecovery}/>
+        </div>) : null}
+      <CrossTrainCard crossTrain={crossTrain}/>
 
       {picked.length ? (<div className="current-picks">
         <div className="current-picks-head">
@@ -317,6 +369,10 @@ export default function TrainingPage({
     profile,
     sheet,
     weekPlan,
+    crossTrain,
+    recovery,
+    onSaveReadiness,
+    onApplyRecovery,
     favorites,
     logs,
     picked,
@@ -357,52 +413,50 @@ export default function TrainingPage({
     const todayDay = weekPlan?.days?.[today] ?? null;
     const quick = useMemo(() => quickExercises(logs, favorites), [logs, favorites]);
     const recent = useMemo(() => recentExercises(logs, 8), [logs]);
-    const planSticky = mode === 'plan' && hasPlan && (Boolean(sheet) || Boolean(todayDay?.exerciseIds?.length));
-    const freeLike = mode === 'free' || (!hasPlan && picked.length > 0);
-    const freeSticky = freeLike && picked.length > 0;
-    const sticky = planSticky || freeSticky;
+    // 计划模式把「开始训练」放在周日期下面；只有自由训练选过动作后，才留底部开始按钮。
+    const freeSticky = mode === 'free' && picked.length > 0;
+    const sticky = freeSticky;
     const canStartToday = Boolean(sheet) || Boolean(todayDay?.exerciseIds?.length);
     const handleGenerate = () => {
         if (profile?.goal) onRegenerateFramework();
         else onGoSetup();
     };
     const quickTitle = recent.length ? '最近练过' : favorites.length ? '收藏动作' : '推荐动作';
-    const quickSubtitle = recent.length ? '上次练过的，点一下加入今天' : favorites.length ? '你收藏的动作，点一下加入今天' : '从复合动作开始，比较不容易白练';
-    const startFree = mode === 'free';
-    const shownSlots = sheet ? sheet.slots.filter((x) => !sheet.skipped.includes(x.id)) : [];
-    const ctaCount = startFree ? picked.length : sheet ? shownSlots.filter((x) => x.setPlan.length > 0).length : picked.length;
-    const ctaSets = shownSlots.reduce((n, x) => n + x.setPlan.length, 0);
+    const quickSubtitle = '';
+    const ctaCount = picked.length;
 
     return (<div className={`training-home theme-obsidian${sticky ? ' has-sticky' : ''}`}>
       <ModeTabs mode={mode} onChange={setMode}/>
 
       <div className="train-panel" key={mode}>
-        {mode === 'plan' ? (<>
-          <WeekStrip weekPlan={weekPlan} today={today} selected={selected} onSelect={setSelected}/>
-          {hasPlan ? (<>
-            <PlanToday sheet={sheet} weekPlan={weekPlan} selected={selected} today={today} profile={profile} onSelect={setSelected} onSkip={onSkip} onReorder={onReorder} onGoPlan={onGoPlan} onTogglePick={onTogglePick}/>
+        <WeekStrip weekPlan={weekPlan} today={today} selected={selected} onSelect={setSelected}/>
+        {mode === 'plan' ? (hasPlan ? (<>
+            <PlanToday sheet={sheet} weekPlan={weekPlan} selected={selected} today={today} profile={profile} onSelect={setSelected} onSkip={onSkip} onReorder={onReorder} onGoPlan={onGoPlan} onTogglePick={onTogglePick} onStart={onStart} canStart={canStartToday} recovery={recovery} onSaveReadiness={onSaveReadiness} onApplyRecovery={onApplyRecovery}/>
+            <CrossTrainCard crossTrain={crossTrain}/>
             <MoveCarousel title={quickTitle} subtitle={quickSubtitle} items={quick} picked={picked} onToggle={onTogglePick} onGoMoves={onGoMoves}/>
           </>) : (<>
             <EmptyPlan profile={profile} onGenerate={handleGenerate} onStartDirect={onStartDirect}/>
+            {recovery ? (<div className="plan-recovery">
+                <RecoveryCard advice={recovery} onSaveReadiness={onSaveReadiness} onApply={onApplyRecovery}/>
+              </div>) : null}
+            <CrossTrainCard crossTrain={crossTrain}/>
             <MoveCarousel title={quickTitle} subtitle={quickSubtitle} items={quick} picked={picked} onToggle={onTogglePick} onGoMoves={onGoMoves}/>
             <div className="empty-footnote">
               <Icon name="flame" size={15}/>
               先练起来也可以：生成的计划随时能在「改计划」里重排。
             </div>
-          </>)}
-        </>) : (<FreeMode logs={logs} favorites={favorites} picked={picked} onTogglePick={onTogglePick} onStartDirect={onStartDirect} onGoMoves={onGoMoves}/>)}
+          </>))
+          : (<FreeMode logs={logs} favorites={favorites} picked={picked} onTogglePick={onTogglePick} onStartDirect={onStartDirect} onGoMoves={onGoMoves} crossTrain={crossTrain} recovery={recovery} onSaveReadiness={onSaveReadiness} onApplyRecovery={onApplyRecovery}/>)}
       </div>
 
       {sticky ? (<div className="cta-dock">
-        <button type="button" className="cta-main" onClick={freeLike ? onStartDirect : onStart} disabled={!freeLike && !canStartToday}>
+        <button type="button" className="cta-main" onClick={onStartDirect}>
           <span className="cta-main-copy">
             <b>
-              {startFree ? '开始自由训练' : '开始训练'}
+              开始自由训练
               {ctaCount ? <span className="cta-count"> ({ctaCount} 个动作)</span> : null}
             </b>
-            <small>{startFree
-                ? `${picked.length} 个动作 · 练到哪算哪`
-                : sheet ? `${ctaSets} 组 · 今天` : picked.length ? '按今天挑的动作开始' : '按今天的计划开始'}</small>
+            <small>{picked.length} 个动作 · 练到哪算哪</small>
           </span>
           <span className="cta-main-arrow"><Icon name="arrow" size={20}/></span>
         </button>

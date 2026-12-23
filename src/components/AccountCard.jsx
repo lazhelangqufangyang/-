@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import PasswordInput from './PasswordInput.jsx';
+import { InlineStatus } from './Feedback.jsx';
+import ConfirmDialog from './ConfirmDialog.tsx';
 import { checkHealth, closeAccount, createProOrder, logOut, orderStatus, readPlan, readSession, refreshOrder, sessionToken, signInHref, signInWithPassword } from '../api/account.js';
 /** 跳去收银台之前记下这一单，回来时用它查一次到账 */
 const ORDER_KEY = 'fitplan.order';
@@ -20,6 +22,8 @@ export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' 
     const [acct, setAcct] = useState(null);
     const [plan, setPlan] = useState(null);
     const [msg, setMsg] = useState('');
+    const [msgTone, setMsgTone] = useState('info');
+    const [confirmClose, setConfirmClose] = useState(false);
     const [busy, setBusy] = useState(false);
     const [name, setName] = useState('');
     const [password, setPassword] = useState('');
@@ -56,14 +60,16 @@ export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' 
             setHealth(null);
             setAcct(null);
             setPlan(null);
-            setMsg('连不上登录服务。这台设备上的记录不受影响，照常练照常记。');
+            setMsg('连不上登录服务。本机记录不受影响，可继续练和记。');
+            setMsgTone('danger');
             return;
         }
         setHealth(hc);
         if (hc.db !== 'up') {
             setAcct(null);
             setPlan(null);
-            setMsg('登录服务在，但它的数据库没通，现在登不上。');
+            setMsg('登录服务在，但数据库没通，暂时登不上。');
+            setMsgTone('warning');
             return;
         }
         if (!sessionToken()) {
@@ -109,18 +115,22 @@ export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' 
                 localStorage.removeItem(ORDER_KEY);
                 await refresh();
                 setMsg('这一单已退款到支付宝，Pro 权益已收回。');
+                setMsgTone('info');
             }
             else if (state.status === 'paid') {
                 localStorage.removeItem(ORDER_KEY);
                 await refresh();
                 setMsg('这一单到账了。');
+                setMsgTone('success');
             }
             else if (state.status === 'closed') {
                 localStorage.removeItem(ORDER_KEY);
                 setMsg('交易已关闭，没有扣款。');
+                setMsgTone('info');
             }
             else {
-                setMsg('支付结果还没回来，稍后会自动到账，也可以点「重新读一遍」再查。');
+                setMsg('支付结果还没回来，稍后自动到账，也可以重新读一遍。');
+                setMsgTone('warning');
             }
         })();
         return () => {
@@ -137,6 +147,7 @@ export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' 
         }
         catch (e) {
             setMsg(e.message);
+            setMsgTone('danger');
             setBusy(false);
         }
     };
@@ -152,23 +163,40 @@ export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' 
         setAcct(null);
         setPlan(null);
         setBusy(false);
-        setMsg(failed || '退出了。云端那一行还留着，要彻底删就点注销。');
+        setMsg(failed || '已退出登录。');
+        setMsgTone(failed ? 'danger' : 'success');
         // 设置页退出后要回到登录页；登录页自己退不用额外跳
         onLoggedOut?.();
     };
     const close = () => {
-        if (!window.confirm('注销会删掉云端关于你的那一行（uid、订阅状态、会话）。本机记录不受影响，要留底先导出 JSON。继续？'))
-            return;
         setBusy(true);
         closeAccount()
             .then(() => {
             setAcct(null);
             setPlan(null);
-            setMsg('云端那一行已经删了。');
+            setMsg('云端账号已注销。');
+            setMsgTone('success');
         })
-            .catch((e) => setMsg(`注销没成：${e.message}`))
+            .catch((e) => {
+            setMsg(`注销没成：${e.message}`);
+            setMsgTone('danger');
+        })
             .finally(() => setBusy(false));
     };
+    const confirmDialog = (<ConfirmDialog
+        open={confirmClose}
+        title="注销云端账号？"
+        desc="会删除云端这一行（账号、订阅状态、会话）。本机记录不受影响，要留底请先导出 JSON。"
+        confirmLabel="注销"
+        cancelLabel="取消"
+        tone="danger"
+        busy={busy}
+        onCancel={() => setConfirmClose(false)}
+        onConfirm={() => {
+            setConfirmClose(false);
+            close();
+        }}
+    />);
     const alipayReady = health?.alipay === 'configured';
     // 登录页专用排版：表单逻辑与设置页共用，只是换一套结构和样式
     if (variant === 'login') {
@@ -194,7 +222,7 @@ export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' 
                 <button type="button" className="login-link" onClick={() => void out()} disabled={busy}>
                   退出这台设备
                 </button>
-                <button type="button" className="login-link danger" onClick={close} disabled={busy}>
+                <button type="button" className="login-link danger" onClick={() => setConfirmClose(true)} disabled={busy}>
                   注销云端账号
                 </button>
               </div>
@@ -214,8 +242,8 @@ export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' 
                   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
                   <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="密码" ariaLabel="密码" autoComplete="current-password"/>
                 </div>
-                <button className="login-submit" type="submit" disabled={busy}>
-                  登 录
+                <button className="login-submit" type="submit" disabled={busy || !name.trim() || !password}>
+                  {busy ? '登录中…' : '登录'}
                 </button>
               </form>
               <div className="login-alt-row">
@@ -227,9 +255,10 @@ export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' 
                   </a>) : (<span className="login-muted">支付宝未开通</span>)}
               </div>
             </>)}
-          {authMsg ? <div className="login-error">{authMsg}</div> : null}
-          {msg ? <div className="login-notice">{msg}</div> : null}
+          {authMsg ? <InlineStatus tone="danger">{authMsg}</InlineStatus> : null}
+          {msg ? <InlineStatus tone={msgTone}>{msg}</InlineStatus> : null}
           <div className="login-note">登录后才能使用训练记录与云端备份</div>
+          {confirmDialog}
         </div>);
     }
     return (<div className="card">
@@ -258,7 +287,7 @@ export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' 
             <button className="btn ghost" onClick={() => void out()} disabled={busy}>
               退出这台设备
             </button>
-            <button className="btn danger" onClick={close} disabled={busy}>
+            <button className="btn danger" onClick={() => setConfirmClose(true)} disabled={busy}>
               注销云端那一行
             </button>
           </>) : (<a className={`btn primary${alipayReady ? '' : ' off'}`} href={alipayReady ? signInHref() : undefined} aria-disabled={!alipayReady}>
@@ -282,19 +311,20 @@ export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' 
             <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="至少 8 位，不能全是数字" ariaLabel="密码"/>
           </div>
           <div className="btnbar">
-            <button className="btn primary" onClick={() => void signIn('/auth/login')} disabled={busy}>
+            <button className="btn primary" onClick={() => void signIn('/auth/login')} disabled={busy || !name.trim() || !password}>
               登录
             </button>
-            <button className="btn ghost" onClick={() => void signIn('/auth/register')} disabled={busy}>
+            <button className="btn ghost" onClick={() => void signIn('/auth/register')} disabled={busy || !name.trim() || !password}>
               注册一个新账号
             </button>
           </div>
-          {authMsg ? <div className="missing">{authMsg}</div> : null}
+          {authMsg ? <InlineStatus tone="danger">{authMsg}</InlineStatus> : null}
           <div className="faint small">
-            库里存的是密码的散列，明文不落库，忘了找不回来 —— 本机的 JSON 导出永远是保底。
+            库里存的是密码的散列，明文不落库，忘了找不回来；本机 JSON 导出是保底。
           </div>
         </div>) : null}
 
-      {msg ? <div className="notice stack-sm">{msg}</div> : null}
+      {msg ? <InlineStatus tone={msgTone}>{msg}</InlineStatus> : null}
+      {confirmDialog}
     </div>);
 }

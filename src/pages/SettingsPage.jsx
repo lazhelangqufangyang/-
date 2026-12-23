@@ -4,10 +4,11 @@ import { apiBaseCustom, apiBaseLabel, loginBadge, readPlan, sessionToken, setApi
 import { clearCloudRecords, countLines, pullRecords, pushRecords, receiptText } from '../api/records.js';
 import AccountCard from '../components/AccountCard.jsx';
 import InstallPwa from '../components/InstallPwa.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.tsx';
 import { Button, Card, Field, Notice } from '../components/ui.jsx';
 /** 设置里的模块：一个模块一个按钮，点进去是一个子页面 */
 const MODULES = [
-    { key: 'profile', href: '#/settings/profile', title: '我的档案', desc: '身体数据、一周练哪几天、想练成什么样；也可以不设目标自由练', ico: '☺' },
+    { key: 'profile', href: '#/settings/profile', title: '我的档案', desc: '身体数据、运动方式、想练成什么样、每周可练时间，都在四屏问答里改', ico: '☺' },
     { key: 'account', href: '#/settings/account', title: '账号', desc: '账号密码或支付宝授权登录；云端只认账号和订阅，记录要你自己点上传', ico: '◎' },
     { key: 'data', href: '#/settings/data', title: '数据与备份', desc: '导出 JSON、导入 JSON、Pro 云端整份备份和拉回、清空本机数据', ico: '≣' },
     { key: 'safety', href: '#/settings/safety', title: '安全边界', desc: '这个应用不做什么：不诊断、不冲极限、不断食', ico: '⚠' }
@@ -69,7 +70,7 @@ export default function SettingsPage({ state, sub, onGo, onSave, onImport, onLog
 }
 function Sub({ title, onGo, children }) {
     return (<div>
-      <Button variant="ghost" className="backbtn" onClick={() => onGo('#/settings')}>
+      <Button variant="ghost" className="backbtn" onClick={() => onGo('#/settings', { replace: true })}>
         ‹ 返回设置
       </Button>
       <div className="faint small sub-label">
@@ -113,6 +114,7 @@ function BaseRow() {
 }
 function DataPanel({ state, onImport }) {
     const [msg, setMsg] = useState('');
+    const [confirm, setConfirm] = useState(null);
     const fileRef = useRef(null);
     const download = () => {
         const blob = new Blob([exportJson(state)], { type: 'application/json' });
@@ -137,8 +139,6 @@ function DataPanel({ state, onImport }) {
         fr.readAsText(file);
     };
     const wipe = () => {
-        if (!window.confirm('清空本机所有数据（档案、周框架、训练记录、Key）？这一步不能撤销，先导出一份 JSON 再清。'))
-            return;
         localStorage.removeItem(STORAGE_KEY);
         localStorage.clear();
         window.location.hash = '#/setup';
@@ -161,11 +161,28 @@ function DataPanel({ state, onImport }) {
             e.target.value = '';
         }}/>
       <div className="btnbar stack-sm">
-        <Button variant="danger" onClick={wipe}>
+        <Button variant="danger" onClick={() => setConfirm({
+              title: '清空本机所有数据？',
+              desc: '会清掉档案、周框架、训练记录和 Key。这一步不能撤销，建议先导出 JSON。',
+              onConfirm: wipe
+          })}>
           清空本机数据
         </Button>
       </div>
       {msg ? <Notice>{msg}</Notice> : null}
+      <ConfirmDialog
+        open={Boolean(confirm)}
+        title={confirm?.title ?? ''}
+        desc={confirm?.desc}
+        confirmLabel="清空"
+        cancelLabel="取消"
+        tone="danger"
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          confirm?.onConfirm?.();
+          setConfirm(null);
+        }}
+      />
     </Card>);
 }
 /** 云端那一份是整份覆盖：传之前和拉回来之前都确认一次 */
@@ -174,6 +191,7 @@ function CloudPanel({ state, onImport }) {
     const [busy, setBusy] = useState(false);
     const [conflict, setConflict] = useState('');
     const [plan, setPlan] = useState(null);
+    const [confirm, setConfirm] = useState(null);
     // 云端同步是 Pro 权益：先读一次订阅，免费版直接把按钮锁上并给升级入口
     useEffect(() => {
         if (!sessionToken())
@@ -215,16 +233,12 @@ function CloudPanel({ state, onImport }) {
         }
     };
     const upload = () => {
-        if (!window.confirm(`云端这一份会被整份换成此刻本机的记录（${countLines(state)}）。继续？`))
-            return;
         void run(async () => `已传到云端：${receiptText(await pushRecords(state))}`);
     };
     const forceUpload = () => {
         void run(async () => `已覆盖云端那一份：${receiptText(await pushRecords(state, true))}`);
     };
     const download = () => {
-        if (!window.confirm('这会问云端要一份回来覆盖本机记录。本机这份建议先导出 JSON 留底。继续？'))
-            return;
         void run(async () => {
             const next = await pullRecords(state);
             onImport(next);
@@ -232,8 +246,6 @@ function CloudPanel({ state, onImport }) {
         });
     };
     const erase = () => {
-        if (!window.confirm('只删云端那一份，本机记录不动。继续？'))
-            return;
         void run(async () => {
             await clearCloudRecords();
             return '云端那一份删了。本机的还在。';
@@ -247,13 +259,28 @@ function CloudPanel({ state, onImport }) {
           <Button variant="ghost" className="ml-2" onClick={() => { window.location.hash = '#/settings/account'; }}>去升级 Pro</Button>
         </Notice>) : null}
       <div className="btnbar stack-sm">
-        <Button onClick={upload} disabled={busy || proLocked}>
+        <Button onClick={() => setConfirm({
+              title: '覆盖云端记录？',
+              desc: `云端这一份会被整份换成此刻本机的记录（${countLines(state)}）。`,
+              confirmLabel: '传到云端',
+              onConfirm: upload
+          })} disabled={busy || proLocked}>
           传到云端
         </Button>
-        <Button onClick={download} disabled={busy || proLocked}>
+        <Button onClick={() => setConfirm({
+              title: '用云端覆盖本机？',
+              desc: '本机这份会被云端整份替换，建议先导出 JSON 留底。',
+              confirmLabel: '从云端拉回',
+              onConfirm: download
+          })} disabled={busy || proLocked}>
           从云端拉回
         </Button>
-        <Button variant="ghost" onClick={erase} disabled={busy}>
+        <Button variant="ghost" onClick={() => setConfirm({
+              title: '删除云端记录？',
+              desc: '只删云端那一份，本机记录不动。',
+              confirmLabel: '删云端',
+              onConfirm: erase
+          })} disabled={busy}>
           删云端那一份
         </Button>
       </div>
@@ -263,11 +290,30 @@ function CloudPanel({ state, onImport }) {
             <Button onClick={forceUpload} disabled={busy}>
               就用本机这份覆盖
             </Button>
-            <Button variant="ghost" onClick={download} disabled={busy}>
+            <Button variant="ghost" onClick={() => setConfirm({
+                  title: '用云端覆盖本机？',
+                  desc: '本机这份会被云端整份替换，建议先导出 JSON 留底。',
+                  confirmLabel: '从云端拉回',
+                  onConfirm: download
+              })} disabled={busy}>
               先把云端那份拉回来
             </Button>
           </div>
         </div>) : null}
       {msg ? <Notice>{msg}</Notice> : null}
+      <ConfirmDialog
+        open={Boolean(confirm)}
+        title={confirm?.title ?? ''}
+        desc={confirm?.desc}
+        confirmLabel={confirm?.confirmLabel ?? '确认'}
+        cancelLabel="取消"
+        tone="warning"
+        busy={busy}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          confirm?.onConfirm?.();
+          setConfirm(null);
+        }}
+      />
     </Card>);
 }

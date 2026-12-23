@@ -55,3 +55,24 @@ fitplan:
     session-hours: ${FITPLAN_ADMIN_SESSION_HOURS:12}
     # 可选 IP 白名单，逗号分隔；留空不限制。直连部署取连接来源 IP，不信任 X-Forwarded-For。
     ips: ${FITPLAN_ADMIN_IPS:}
+  # AI 教练：key 留空时 /api/ai/chat 一律 503；地址、模型、额度都可以用环境变量换，
+  # 换成本地兼容 OpenAI 的服务时只改 base-url 即可。
+  ai:
+    key: ${DEEPSEEK_API_KEY:}
+    base-url: ${FITPLAN_AI_BASE_URL:https://api.deepseek.com/v1}
+    model: ${FITPLAN_AI_MODEL:deepseek-chat}
+    daily-turns: ${FITPLAN_AI_DAILY_TURNS:15}
+    timeout-seconds: ${FITPLAN_AI_TIMEOUT_SECONDS:30}
+    max-input-chars: ${FITPLAN_AI_MAX_INPUT_CHARS:800}
+    max-context-chars: ${FITPLAN_AI_MAX_CONTEXT_CHARS:12000}
+    max-output-tokens: ${FITPLAN_AI_MAX_OUTPUT_TOKENS:700}
+  # 拍照估热量：支持 OpenAI 兼容视觉接口。
+  # 当前用千问视觉专用模型 qwen3-vl-plus；换豆包只改 base-url/model/key。
+  vision:
+    key: ${FITPLAN_VISION_API_KEY:}
+    base-url: ${FITPLAN_VISION_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+    model: ${FITPLAN_VISION_MODEL:qwen3-vl-plus}
+    daily-photos: ${FITPLAN_VISION_DAILY_PHOTOS:3}
+    timeout-seconds: ${FITPLAN_VISION_TIMEOUT_SECONDS:60}
+    # 客户端会把图片压到 1024px 左右；这里再兜一道，防止有人直接传大图
+    max-image-bytes: ${FITPLAN_VISION_MAX_IMAGE_BYTES:1600000}

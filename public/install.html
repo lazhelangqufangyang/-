@@ -1,0 +1,339 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F7F2E8" />
+<meta name="description" content="把「练」装到手机主屏幕：iPhone 用 Safari 添加到主屏幕，安卓用 Chrome 安装应用。" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/images/icon-192.png" />
+<link rel="apple-touch-icon" href="/images/icon-180.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>装到手机上 · 练</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 22px) 18px calc(env(safe-area-inset-bottom, 0px) + 28px);
+    background: radial-gradient(120% 80% at 50% 0%, #fdf6e8 0%, #f7f2e8 52%, #f2ece0 100%);
+    color: #171512;
+    font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    min-height: 100dvh;
+  }
+  .wrap { max-width: 430px; margin: 0 auto; }
+
+  .head { display: flex; align-items: center; gap: 13px; margin-bottom: 16px; }
+  .logo {
+    flex: none; width: 60px; height: 60px; border-radius: 17px;
+    background: #171512; display: grid; place-items: center;
+    box-shadow: 0 12px 22px -14px #171512;
+  }
+  .logo svg { width: 33px; height: 33px; }
+  .head h1 { margin: 0; font-size: 21px; letter-spacing: -0.6px; }
+  .head p { margin: 3px 0 0; color: #6f675a; font-size: 12.5px; }
+
+  .card {
+    margin-bottom: 11px; padding: 15px 16px;
+    border: 1px solid #e6dcc7; border-radius: 18px;
+    background: #fffdf8; box-shadow: 0 12px 26px -24px #7a5a1e;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 13.5px; letter-spacing: -0.2px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card h2 .tag { font-size: 10px; font-weight: 700; color: #8a6423; background: #fbf2e0; border: 1px solid #ecd9b4; border-radius: 6px; padding: 2px 6px; }
+  .card p { margin: 0; color: #6f675a; font-size: 12.5px; }
+  .card p + p { margin-top: 6px; }
+
+  .primary {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 52px; margin-top: 12px;
+    border: 0; border-radius: 15px;
+    background: linear-gradient(135deg, #e0bc72, #c99b41 52%, #b5862f);
+    color: #1b1509; font: inherit; font-weight: 800; font-size: 15px;
+    box-shadow: 0 12px 24px -14px #00000066, inset 0 1px 0 #fff0cf99;
+  }
+  .primary:active { transform: scale(0.985); }
+  .ghost {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 46px; margin-top: 9px;
+    border: 1px solid #e3d2ae; border-radius: 13px;
+    background: #fffdf8; color: #6f675a; font: inherit; font-weight: 700; font-size: 13px;
+  }
+
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px dashed #ece2cf; }
+  .steps li:last-child { border-bottom: 0; }
+  .num {
+    flex: none; width: 21px; height: 21px; margin-top: 2px;
+    border-radius: 50%; background: #171512; color: #f3e4c4;
+    display: grid; place-items: center; font-size: 11px; font-weight: 800;
+  }
+  .steps b { display: block; font-size: 13.5px; }
+  .steps small { display: block; margin-top: 1px; color: #8a8272; font-size: 11.5px; line-height: 1.5; }
+
+  .warn {
+    display: flex; gap: 9px; margin-bottom: 11px; padding: 12px 14px;
+    border: 1px solid #e9c9a2; border-radius: 15px;
+    background: #fdf3e6; color: #8a5a1e; font-size: 12.5px; line-height: 1.55;
+  }
+  .warn b { color: #7a4a12; }
+  .ok { border-color: #cfe3d5; background: #f2f8f3; color: #2f6b47; }
+
+  .url {
+    margin-top: 9px; padding: 10px 12px;
+    border: 1px dashed #e3d2ae; border-radius: 12px;
+    background: #fffdf8; font-size: 11.5px; color: #6f675a;
+    word-break: break-all;
+  }
+  .foot { margin-top: 14px; text-align: center; color: #8a8272; font-size: 11px; line-height: 1.7; }
+  .foot a { color: #8a6423; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#f3e4c4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5v5M7.5 7v10M16.5 7v10M20 9.5v5M7.5 12h9"/>
+      </svg>
+    </div>
+    <div>
+      <h1>把「练」装到手机上</h1>
+      <p id="detect">正在识别你用的浏览器…</p>
+    </div>
+  </div>
+
+  <div id="banner" class="warn hide"></div>
+  <div id="done" class="warn ok hide"><span>✓</span><span>已经装在这台手机上了，可以直接关掉这个页面。</span></div>
+
+  <div id="androidCard" class="card hide">
+    <h2>安卓 · 一键安装</h2>
+    <p>点下面的按钮，系统会问一次「要安装吗」，确认就装好了。</p>
+    <button type="button" class="primary" id="installBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>
+      安装到手机
+    </button>
+  </div>
+
+  <div id="stepsCard" class="card hide">
+    <h2><span id="stepsTitle">按这几步装</span><span class="tag hide" id="stepsFrom">识别到</span></h2>
+    <ul class="steps" id="stepsList"></ul>
+  </div>
+
+  <!-- 安卓：不管 https 也能装，直接下安装包 -->
+  <div id="apkCard" class="card hide">
+    <h2>安卓 · 直接下安装包<span class="tag">不用 https</span></h2>
+    <p>不想折腾浏览器菜单，就直接下载安卓安装包，点一下装好，桌面出现「练」。</p>
+    <a class="primary" href="/apk.html" style="text-decoration:none">去下载安装包</a>
+  </div>
+
+  <div id="escapeCard" class="card hide">
+    <h2>先在系统浏览器里打开</h2>
+    <p>你现在这个浏览器装不了 App。把地址复制出来，粘到 Chrome 或手机自带浏览器：</p>
+    <div class="url" id="escapeUrl"></div>
+    <button type="button" class="primary" id="copyTop">复制链接</button>
+    <p style="margin-top:9px;font-size:11.5px;color:#8a8272">复制后：打开 Chrome / Safari → 长按地址栏 → 粘贴 → 回车，再回到这一页。</p>
+  </div>
+
+  <div class="card">
+    <h2>这个地址</h2>
+    <div class="url" id="curUrl"></div>
+    <button type="button" class="ghost" id="copyBtn">复制链接</button>
+  </div>
+
+  <p class="foot">
+    装完不占内存，数据还是在这台手机上。<br />
+    先不装也能用：<a id="goApp" href="/">直接打开网页版</a>
+  </p>
+</div>
+
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  var $ = function (id) { return document.getElementById(id); };
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var inWeChat = /MicroMessenger/i.test(ua);
+  var inDing = /DingTalk/i.test(ua);
+  var inQQ = /QQ\/|QQBrowser|MQQBrowser/i.test(ua);
+  var inUC = /UCBrowser|UCWEB/i.test(ua);
+  var inQuark = /Quark/i.test(ua);
+  var inHuawei = /HuaweiBrowser|HUAWEI|HMSCore/i.test(ua);
+  var inMi = /MiuiBrowser|XiaoMi|Miui/i.test(ua);
+  var inVivo = /VivoBrowser/i.test(ua);
+  var inOppo = /HeyTapBrowser|OppoBrowser/i.test(ua);
+  var isWebView = /;\s*wv\)/i.test(ua);
+  var isChrome = /Chrome\/\d+/i.test(ua) && !isWebView && !inQQ && !inUC && !inQuark && !inHuawei && !inMi && !inVivo && !inOppo && !inWeChat && !inDing && !/Edg/i.test(ua);
+  var isEdge = /EdgA|Edg\//i.test(ua);
+  var isSafari = /Safari/i.test(ua) && !/Chrome|CriOS|FxiOS|EdgiOS/i.test(ua);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var secure = window.isSecureContext;
+
+  var names = [];
+  if (inWeChat) names.push('微信');
+  if (inDing) names.push('钉钉');
+  if (inQQ) names.push('QQ 浏览器');
+  if (inUC) names.push('UC 浏览器');
+  if (inQuark) names.push('夸克');
+  if (inHuawei) names.push('华为浏览器');
+  if (inMi) names.push('小米浏览器');
+  if (inVivo) names.push('vivo 浏览器');
+  if (inOppo) names.push('OPPO 浏览器');
+  if (isWebView && !names.length) names.push('App 内置浏览器');
+  if (!names.length) {
+    if (/CriOS/i.test(ua)) names.push('Chrome（iOS）');
+    else if (/FxiOS/i.test(ua)) names.push('Firefox（iOS）');
+    else if (isEdge) names.push('Edge');
+    else if (isChrome) names.push('Chrome');
+    else if (isSafari) names.push('Safari');
+    else names.push('浏览器');
+  }
+  if (isIOS) names.push('iOS');
+  else if (isAndroid) names.push('Android');
+  var browserName = names.join(' · ');
+  $('detect').textContent = '检测到：' + browserName;
+  $('curUrl').textContent = location.origin + '/';
+  $('escapeUrl').textContent = location.origin + '/install.html';
+  $('stepsFrom').textContent = names[0];
+
+  function setSteps(title, list) {
+    $('stepsTitle').textContent = title;
+    $('stepsList').innerHTML = list.map(function (it, i) {
+      return '<li><span class="num">' + (i + 1) + '</span><span><b>' + it[0] + '</b><small>' + it[1] + '</small></span></li>';
+    }).join('');
+    $('stepsCard').classList.remove('hide');
+  }
+
+  if (standalone) {
+    $('done').classList.remove('hide');
+    $('stepsCard').classList.add('hide');
+    $('androidCard').classList.add('hide');
+  }
+
+  var embedded = inWeChat || inDing || isWebView || inQQ || inUC || inQuark;
+  var notes = [];
+
+  if (embedded && !standalone) {
+    $('escapeCard').classList.remove('hide');
+    notes.push('<b>这个浏览器装不了 App</b><br />点右上角「⋯」→「在浏览器打开」，或者用下面的「复制链接」粘到 Chrome / Safari。');
+  }
+
+  if (isAndroid && !secure && !standalone) {
+    notes.push('<b>这个地址是 http，浏览器不会弹「安装」</b><br />不过安卓可以绕过它：直接下载安装包装上去，效果一样。');
+  }
+
+  if (notes.length) {
+    var w = $('banner');
+    w.classList.remove('hide');
+    w.innerHTML = '<span>⚠︎</span><span>' + notes.join('<br /><br />') + '</span>';
+  }
+
+  if (isIOS) {
+    if (isSafari) {
+      setSteps('Safari · 添加到主屏幕', [
+        ['点屏幕底部中间的「分享」', '方框带向上箭头 ↑（iPad 在顶部）'],
+        ['在菜单里往下滑', '找到「添加到主屏幕」'],
+        ['点右上角「添加」', '主屏幕上会出现「练」']
+      ]);
+    } else {
+      setSteps('iPhone 上请用 Safari', [
+        ['复制本页地址', '点下面「复制链接」'],
+        ['打开 Safari，粘贴并回车', '只有 Safari 有「添加到主屏幕」'],
+        ['点底部「分享」→ 添加到主屏幕', '微信、Chrome 等都不行']
+      ]);
+      $('escapeCard').classList.remove('hide');
+    }
+    $('androidCard').classList.add('hide');
+  } else if (isAndroid) {
+    $('apkCard').classList.remove('hide');
+    if (isChrome && secure) {
+      setSteps('Chrome · 安装应用', [
+        ['点右上角的三个点 ⋮', '在地址栏右边'],
+        ['选「安装应用」', '没有这一项就选「添加到主屏幕」'],
+        ['点「安装」确认', '主屏幕上会出现「练」']
+      ]);
+    } else if (isChrome) {
+      setSteps('Chrome · 添加到主屏幕', [
+        ['点右上角的三个点 ⋮', '在地址栏右边'],
+        ['选「添加到主屏幕」', 'http 地址没有「安装应用」这一项'],
+        ['点「添加」', '桌面会出现「练」图标，点开是全屏网页']
+      ]);
+    } else if (isEdge) {
+      setSteps('Edge · 添加到手机', [
+        ['点底部或右上角的「…」菜单', ''],
+        ['选「添加到手机」', '或「添加到主屏幕」'],
+        ['确认', '主屏幕出现「练」']
+      ]);
+    } else if (inHuawei || inMi || inVivo || inOppo || inQQ || inUC || inQuark) {
+      setSteps(names[0] + ' · 添加到桌面', [
+        ['点底部的「菜单」', '一般在正下方中间：三条横线或三个点'],
+        ['选「添加到桌面」', '有的写作「添加到主屏幕」「创建快捷方式」'],
+        ['确认', '主屏幕出现「练」']
+      ]);
+    } else {
+      setSteps('用 Chrome 打开', [
+        ['复制本页地址', '点下面「复制链接」'],
+        ['在 Chrome 里粘贴打开', 'Chrome 才有「安装应用」'],
+        ['点 ⋮ → 安装应用', '或「添加到主屏幕」']
+      ]);
+      $('escapeCard').classList.remove('hide');
+    }
+  } else {
+    setSteps('在电脑上打开', [
+      ['把下面这个地址发到手机', '用微信发给自己，或复制到备忘录'],
+      ['手机上点开这个链接', '会自动显示对应的安装步骤'],
+      ['按提示装到主屏幕', 'iPhone 3 步，安卓 2 步']
+    ]);
+  }
+
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    if (isAndroid && !standalone) {
+      $('androidCard').classList.remove('hide');
+      $('stepsCard').classList.add('hide');
+    }
+  });
+
+  $('installBtn').addEventListener('click', function () {
+    if (!deferred) {
+      $('androidCard').classList.add('hide');
+      return;
+    }
+    deferred.prompt();
+    deferred.userChoice.then(function (choice) {
+      if (choice.outcome === 'accepted') $('done').classList.remove('hide');
+      deferred = null;
+    });
+  });
+
+  window.addEventListener('appinstalled', function () {
+    $('done').classList.remove('hide');
+  });
+
+  function copy(text, btn) {
+    var old = btn.textContent;
+    var done = function () {
+      btn.textContent = '已复制 ✓';
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { window.prompt('复制这个链接：', text); });
+    } else {
+      window.prompt('复制这个链接：', text);
+    }
+  }
+  $('copyBtn').addEventListener('click', function () { copy(location.origin + '/', $('copyBtn')); });
+  $('copyTop').addEventListener('click', function () { copy(location.origin + '/install.html', $('copyTop')); });
+
+  if (secure && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
+

@@ -1,0 +1,281 @@
+/*
+ * 鎵嬫満绔瘑搴︼細鍙敹绱ч棿璺濓紝涓嶅啀鏁翠綋缂╂斁銆? *
+ * 涔嬪墠杩欓噷鏄?html { zoom: 0.8 }锛?3px 鐨勬鏂囩湡姝ｅ彧娓叉煋鎴?10.4px锛? * 鑰屼笖 100dvh 鐨勬暣椤靛彧鍗?80% 楂橈紝搴曢儴浼氶湶鍑轰竴鏉″ザ娌硅壊 + 鍗婃埅鍒诲害灏烘按鍗般€? * 鐜板湪鏀规垚銆岀湡瀛楀彿銆嶏細姝ｆ枃 14锛岃鏄?12锛屽皬鏍囩 11.5锛屾爣棰?19鈥?2锛? * 瀵嗗害闈犻棿璺濆拰鐣欑櫧鏀讹紝涓嶉潬鎶婂瓧浣撶缉灏忋€? */
+
+@media (max-width: 640px) {
+  /* 鏁撮〉楂樺害鐨勯〉闈紙鏁欑粌銆佹墽琛岄〉锛夊氨鏄鍙ｉ珮搴︼紱coach.css 鍚庡姞杞斤紝瑕?!important 鎵嶅帇寰椾綇 */
+  .coach-page {
+    height: 100dvh !important;
+  }
+
+  /* 杈撳叆妗嗚璐村湪鏈€搴曚笅锛氭妸鍏嶈矗澹版槑鏀惧埌瀹冧笂闈?*/
+  .coach-sheet .coach-foot {
+    order: 3;
+  }
+
+  .coach-sheet .coach-input {
+    order: 4;
+    margin-bottom: 2px;
+  }
+}
+
+@media (max-width: 520px) {
+  /* 椤舵爮涓庨〉闈㈠ぇ鏍囬 */
+  .topbar {
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 8px;
+    gap: 10px;
+  }
+
+  .topbar h1 {
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+
+  .topbar .sub {
+    font-size: 12px;
+  }
+
+  /* 姝ｆ枃宸﹀彸鐣欑櫧 */
+  main.screen {
+    padding: 8px 14px calc(env(safe-area-inset-bottom, 0px) + 92px);
+  }
+
+  /* 鍗＄墖瀵嗗害 */
+  .card {
+    padding: 14px;
+    margin-bottom: 10px;
+    border-radius: 14px;
+  }
+
+  .card.tight {
+    padding: 11px 14px;
+  }
+
+  .card h3 {
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  /* 楗椤碉細澶ф爣棰樹笌鍥涗釜鍏ュ彛 */
+  .screen-safe-top h1 {
+    font-size: 21px !important;
+    margin-top: 4px !important;
+  }
+
+  /* 璁粌椤碉細妯″紡鍒囨崲鏉?*/
+  .train-seg {
+    border-radius: 14px;
+    margin: 6px 0 14px;
+  }
+
+  .train-seg button {
+    font-size: 14px;
+  }
+
+  /* 璁粌椤碉細鍔ㄤ綔鍗?*/
+  .slot-card {
+    padding: 13px 14px 11px;
+    border-radius: 14px;
+  }
+
+  .slot-stats {
+    margin: 8px 0 2px 40px;
+  }
+
+  .slot-main-dose {
+    font-size: 18px;
+    letter-spacing: -0.5px;
+  }
+
+  .slot-substats {
+    font-size: 12px;
+  }
+
+  /* 杩愬姩椤碉細鏍囬銆佺粺璁°€佸姩浣滃崱銆佹帹鑽愬崱鐗?*/
+  .plan-heading h2 {
+    font-size: 19px;
+    letter-spacing: -0.4px;
+  }
+
+  .plan-focus-inline {
+    font-size: 12.5px;
+  }
+
+  .plan-stat {
+    font-size: 11px;
+  }
+
+  .plan-stat b {
+    font-size: 16px;
+    letter-spacing: -0.4px;
+  }
+
+  .adjust-link {
+    font-size: 12px;
+  }
+
+  .train-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+  }
+
+  .slot-title-row h3 {
+    font-size: 15px;
+    letter-spacing: -0.2px;
+  }
+
+  .slot-role {
+    height: 18px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+
+  .slot-index {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+
+  .slot-meta-line {
+    font-size: 11.5px;
+    margin-top: 1px;
+  }
+
+  .section-heading h2 {
+    font-size: 16px;
+  }
+
+  .section-heading p {
+    font-size: 11.5px;
+  }
+
+  .home-section {
+    margin: 18px 0 2px;
+  }
+
+  /* 璁粌鎵ц椤碉細鏍囬鍜屾暟瀛?*/
+  .sess-head h1 {
+    font-size: 20px;
+    letter-spacing: -0.5px;
+  }
+
+  .sess-head-meta {
+    font-size: 12px;
+  }
+
+  /* 璁板綍椤碉細鍙犳斁缁勪欢鐨勫瓧鍙峰啓鍦ㄥ畠鑷繁鐨勫唴鑱旀牱寮忛噷锛岄渶瑕?!important */
+  .rec-stacked .sm-heading {
+    font-size: 17px !important;
+    letter-spacing: -0.4px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .rec-stacked .sm-title {
+    font-size: 15px !important;
+    line-height: 22px !important;
+  }
+
+  .rec-stacked .sm-tag {
+    font-size: 12px !important;
+    line-height: 18px !important;
+    padding: 0 8px !important;
+  }
+
+  .rec-detail-head h2 {
+    font-size: 16px;
+    letter-spacing: -0.3px;
+  }
+
+  .rec-detail-head h2 span {
+    font-size: 12px;
+  }
+
+  .rec-stacked-legend,
+  .rec-stacked-hint {
+    font-size: 12px;
+  }
+
+  .rec-dock-add {
+    font-size: 15px;
+    height: 50px;
+  }
+
+  /* 璁颁竴绗旇〃鍗?*/
+  .rec-add-label {
+    font-size: 12px;
+  }
+
+  .rec-add-ex-fields label,
+  .rec-add-note span {
+    font-size: 11px;
+  }
+
+  .rec-add-ex-fields input,
+  .rec-add-note input {
+    font-size: 13px;
+    padding: 7px 8px;
+  }
+
+  .rec-pick-btn {
+    font-size: 13px;
+    min-height: 44px;
+  }
+
+  .rec-add-head h1 {
+    font-size: 16px;
+  }
+
+  .rec-add-back,
+  .rec-add-date {
+    font-size: 12px;
+  }
+
+  .rec-area-chip {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 0 11px;
+  }
+
+  .rec-add-ex-head b {
+    font-size: 13px;
+  }
+
+  .rec-add-ex-del {
+    font-size: 11px;
+  }
+
+  .rec-acc-head {
+    font-size: 12px;
+  }
+
+  /* 鍏ㄧ珯缁熶竴鍒般€屾暀缁冦€嶉偅涓€妗ｏ細姝ｆ枃 14锛屾爣棰?21锛屽ぇ鏁板瓧 22 */
+  body {
+    font-size: 14px;
+  }
+
+  .profile-page h1 {
+    font-size: 21px !important;
+    margin-top: 4px !important;
+  }
+
+  .profile-page h2,
+  .profile-page h3 {
+    font-size: 15px !important;
+  }
+
+  .dt-big {
+    font-size: 22px;
+  }
+
+  .btn,
+  .btn.primary,
+  .btn.ghost,
+  .btn.sheet {
+    font-size: 14px;
+  }
+
+  .tag,
+  .chip {
+    font-size: 11.5px;
+  }
+}

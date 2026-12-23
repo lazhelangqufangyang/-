@@ -1,9 +1,20 @@
 import { useMemo, useRef, useState } from 'react';
+import { Dumbbell } from 'lucide-react';
 import { BROWSE_AREAS, EXERCISES, fitsEquipment } from '../engine/exercises.js';
+import { exerciseImage } from '../engine/exercise-images.js';
 import { isHomeMode } from '../engine/load.js';
 import { Button, Pager } from '../components/ui.jsx';
 /** 动作选择每页条数，跟动作库一致 */
 const PAGE_SIZE = 8;
+function ExerciseThumb({ id }) {
+    const image = exerciseImage(id);
+    return (<span className="mv-thumb" aria-hidden="true">
+      <Dumbbell size={17} strokeWidth={1.8}/>
+      {image ? (<img src={image} alt="" loading="lazy" decoding="async" onError={(e) => {
+            e.currentTarget.style.display = 'none';
+        }}/>) : null}
+    </span>);
+}
 /** 给今天挑动作的一屏：点一下就是选上，再点一下撤掉，重量与组数不在这里定 */
 export default function PickPage({ profile, picked, favorites, onToggle, onDone, title = '加动作', doneLabel = '返回开始训练', extra = null }) {
     const [query, setQuery] = useState('');
@@ -53,6 +64,7 @@ export default function PickPage({ profile, picked, favorites, onToggle, onDone,
                     toggle();
                 }
             }}>
+        <ExerciseThumb id={ex.id}/>
         <div className="mv-main">
           <div className="mv-name">{ex.name}</div>
           <div className="mv-meta">

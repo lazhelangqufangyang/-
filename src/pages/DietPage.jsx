@@ -126,18 +126,14 @@ export default function DietPage({ profile, meals, sub = '', onGo, onAdd, onRemo
         week: week.avgKcal != null ? `${week.avgKcal.toLocaleString('zh-CN')} kcal` : '没记',
         history: `${past.length} 天`
     };
-    const headline = targets.target !== null
-        ? `今天已记 ${(todayKcal ?? 0).toLocaleString('zh-CN')} kcal · 目标 ${targets.target.toLocaleString('zh-CN')} kcal`
-        : '先补四个数，才能算出你的参考热量';
     const goView = (key) => onGo?.(key === 'today' ? '#/diet' : `#/diet/${key}`);
     return (<div className="min-h-screen bg-[#F7F2E8] pb-28 text-[#171512]">
       <div className="screen-safe-top mx-auto max-w-md px-4 md:max-w-2xl">
         <header>
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8A6423]">
-            DIET LOG
+            记录饮食
           </div>
           <h1 className="mt-2 text-[28px] font-extrabold tracking-tight">饮食</h1>
-          <p className="mt-1 text-xs font-medium text-[#6F675A]">{headline}</p>
         </header>
 
         <nav className="diet-menu" aria-label="饮食主菜单">
@@ -149,7 +145,7 @@ export default function DietPage({ profile, meals, sub = '', onGo, onAdd, onRemo
         </nav>
 
         <div className="diet-subhead">
-          {sub ? (<button type="button" className="diet-back" onClick={() => onGo?.('#/diet')}>
+          {sub ? (<button type="button" className="diet-back" onClick={() => onGo?.('#/diet', { replace: true })}>
               ← 返回
             </button>) : null}
           <h2>{DIET_VIEWS.find((v) => v.key === view)?.label}</h2>
@@ -159,16 +155,16 @@ export default function DietPage({ profile, meals, sub = '', onGo, onAdd, onRemo
         <div className="diet-view">
           {view === 'today' ? (<>
             <Card>
-              <h3>你的热量参考</h3>
+              <h3>热量目标</h3>
               {targets.target === null ? (<>
                 <div className="dt-target">
-                  <div className="dt-big num dt-empty-note">还没算出参考热量</div>
+                  <div className="dt-big num dt-empty-note">还没有热量目标</div>
                 </div>
                 <div className="dt-bubble" onClick={onGoProfile}>
                   <span className="dt-bubble-ico">✎</span>
                   <span className="dt-bubble-text">
-                    <b>先补四个数</b>
-                    <small>{targets.basis ?? '填上性别、年龄、身高、体重，就能算出你的专属热量参考。'}</small>
+                    <b>完善档案后生成</b>
+                    <small>{targets.basis ?? '补上性别、年龄、身高、体重'}</small>
                   </span>
                   <span className="dt-arrow">›</span>
                 </div>

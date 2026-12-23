@@ -1,0 +1,565 @@
+﻿/* 銆岃涓€椁愩€嶈〃鍗曪細鏆栫焊搴?+ 澧ㄨ壊涓绘寜閽紝鎷嶇収鍏ュ彛鍗曠嫭鍋氭垚澶у崱 */
+.meal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+/* ---------- 鎷嶇収鍏ュ彛 ---------- */
+
+.meal-form-photo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 80px;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid #4a3d22;
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 150% at 100% 0%, rgba(184, 137, 59, 0.18), rgba(184, 137, 59, 0) 56%),
+    linear-gradient(135deg, #241f18 0%, #f8efdf 100%);
+  color: #241f18;
+  text-align: left;
+  box-shadow: 0 5px 16px rgba(122, 90, 30, 0.07);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.meal-form-photo::after {
+  content: '';
+  position: absolute;
+  right: -26px;
+  bottom: -34px;
+  width: 104px;
+  height: 104px;
+  border: 1px solid rgba(184, 137, 59, 0.16);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.meal-form-photo:active {
+  transform: scale(0.99);
+  box-shadow: 0 3px 8px rgba(122, 90, 30, 0.09);
+}
+
+.meal-form-photo-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: #241f18;
+  color: #f3e4c4;
+  box-shadow: 0 4px 10px rgba(23, 21, 18, 0.18);
+}
+
+.meal-form-photo-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.meal-form-photo-copy b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #241f18;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.meal-form-photo-copy b em {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #241f18;
+  color: #f3e4c4;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.meal-form-photo-copy small {
+  color: #8a8071;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.meal-form-photo-arrow {
+  flex: none;
+  color: #b8893b;
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* ---------- 鏃ユ湡 / 椁愭 ---------- */
+
+.meal-form-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #efe4d2;
+  border-radius: 16px;
+  background: #241f18;
+}
+
+.meal-form-date {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.meal-form-date > span,
+.meal-form-slot > span {
+  flex: none;
+  width: 42px;
+  color: #a89e8a;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.meal-form-date input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #4a3d22;
+  border-radius: 12px;
+  background: #241f18;
+  color: #241f18;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.meal-form-date input:focus {
+  outline: 0;
+  border-color: #c9a45c;
+  box-shadow: 0 0 0 3px rgba(184, 137, 59, 0.12);
+}
+
+.meal-form-slot {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.meal-form-slot > span {
+  padding-top: 9px;
+}
+
+.meal-form-slots {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.meal-form-slots button {
+  min-width: 0;
+  height: 36px;
+  padding: 0 2px;
+  border: 1px solid #e6dcc9;
+  border-radius: 10px;
+  background: #241f18;
+  color: #a89e8a;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.meal-form-slots button.on {
+  border-color: #241f18;
+  background: #241f18;
+  color: #241f18;
+}
+
+/* ---------- 鍚冧簡浠€涔?/ 鏈満浼扮畻 ---------- */
+
+.meal-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.meal-form-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.meal-form-label {
+  color: #241f18;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.meal-form-label-note {
+  color: #a89e8a;
+  font-size: 11px;
+}
+
+.meal-form-name {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #4a3d22;
+  border-radius: 14px;
+  background: #241f18;
+  color: #241f18;
+  font-size: 13.5px;
+}
+
+.meal-form-name::placeholder {
+  color: #c9bda4;
+}
+
+.meal-form-name:focus {
+  outline: 0;
+  border-color: #c9a45c;
+  box-shadow: 0 0 0 3px rgba(184, 137, 59, 0.12);
+}
+
+.meal-est {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #ecd9b4;
+  border-radius: 14px;
+  background: #241f18;
+}
+
+.meal-est-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meal-est-head span {
+  color: #6d4f16;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.meal-est-head small {
+  color: #9a7b45;
+  font-size: 11px;
+}
+
+.meal-est-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.meal-est-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid #efe0c6;
+  border-radius: 7px;
+  background: #241f18;
+  color: #3d382f;
+  font-size: 11px;
+}
+
+.meal-est-item em {
+  color: #a89e8a;
+  font-size: 11px;
+  font-style: normal;
+}
+
+.meal-est-item b {
+  color: #8a6423;
+  font-variant-numeric: tabular-nums;
+}
+
+.meal-est-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  color: #a89e8a;
+  font-size: 11px;
+}
+
+.meal-est-macros b {
+  color: #8a6423;
+  font-variant-numeric: tabular-nums;
+}
+
+.meal-est-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meal-est-actions > span {
+  color: #9a7b45;
+  font-size: 11px;
+}
+
+.meal-est-actions button {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #d9bf8d;
+  border-radius: 9px;
+  background: #241f18;
+  color: #7a5a1e;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------- 钀ュ吇鏁板瓧 ---------- */
+
+.meal-form-grid,
+.meal-form-micro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.meal-num {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.meal-num-label {
+  color: #a89e8a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.meal-num-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 11px;
+  border: 1px solid #4a3d22;
+  border-radius: 12px;
+  background: #241f18;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.meal-num-box:focus-within {
+  border-color: #c9a45c;
+  box-shadow: 0 0 0 3px rgba(184, 137, 59, 0.12);
+}
+
+.meal-num-box input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #241f18;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.meal-num-box input:focus {
+  outline: 0;
+  box-shadow: none;
+}
+
+.meal-num-box input::placeholder {
+  color: #b8ae9c;
+  font-size: 12px;
+}
+
+.meal-num-box input::-webkit-outer-spin-button,
+.meal-num-box input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.meal-num-unit {
+  flex: none;
+  color: #a89e8a;
+  font-size: 11px;
+}
+
+/* ---------- 寰噺鍏冪礌 ---------- */
+
+.meal-form-micro {
+  overflow: hidden;
+  border: 1px solid #efe4d2;
+  border-radius: 14px;
+  background: #241f18;
+}
+
+.meal-form-micro summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.meal-form-micro summary::-webkit-details-marker {
+  display: none;
+}
+
+.meal-form-micro summary span {
+  color: #241f18;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.meal-form-micro summary small {
+  color: #a89e8a;
+  font-size: 11px;
+}
+
+.meal-form-micro summary svg {
+  flex: none;
+  margin-left: auto;
+  color: #a89e8a;
+  transition: transform 160ms ease;
+}
+
+.meal-form-micro[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.meal-form-micro-grid {
+  padding: 0 12px 12px;
+}
+
+/* ---------- 澶囨敞 / 鎸夐挳 ---------- */
+
+.meal-form-note {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.meal-form-note > span {
+  color: #a89e8a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.meal-form-note input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #4a3d22;
+  border-radius: 12px;
+  background: #241f18;
+  color: #241f18;
+  font-size: 12.5px;
+}
+
+.meal-form-note input:focus {
+  outline: 0;
+  border-color: #c9a45c;
+  box-shadow: 0 0 0 3px rgba(184, 137, 59, 0.12);
+}
+
+.meal-form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.meal-form-save {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  border-radius: 16px;
+  background: #241f18;
+  color: #241f18;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(23, 21, 18, 0.14);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.meal-form-save:active {
+  transform: scale(0.99);
+}
+
+.meal-form-back {
+  flex: none;
+  width: 92px;
+  height: 50px;
+  border: 1px solid #4a3d22;
+  border-radius: 16px;
+  background: #241f18;
+  color: #a89e8a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 360px) {
+  .meal-form {
+    gap: 14px;
+  }
+
+  .meal-form-meta {
+    padding: 10px;
+  }
+
+  .meal-form-date > span,
+  .meal-form-slot > span {
+    width: 38px;
+    font-size: 11px;
+  }
+
+  .meal-form-slots button {
+    font-size: 11px;
+  }
+
+  .meal-form-photo {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .meal-form-photo-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+
+  .meal-form-save {
+    height: 48px;
+  }
+
+  .meal-form-back {
+    width: 82px;
+    height: 48px;
+  }
+}

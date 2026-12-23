@@ -1,0 +1,252 @@
+﻿/* 鎷嶇収浼扮畻缁撴灉鍗★細璺熸暀缁冮〉鐨勫ザ娌瑰簳銆佹殩閲戣竟涓€濂?*/
+.coach-meal {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #4a3d22;
+  border-radius: 16px;
+  background: #241f18;
+  color: #241f18;
+}
+
+.coach-meal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.coach-meal-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.coach-meal-title b {
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+}
+
+.coach-meal-title small {
+  color: #8a8071;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.coach-meal-total {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: #241f18;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  line-height: 1.1;
+}
+
+.coach-meal-total small {
+  margin-top: 2px;
+  color: #a89e8a;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.coach-meal-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 1px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coach-meal-items li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.coach-meal-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #3d382f;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coach-meal-grams {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border: 1px solid #ece1cc;
+  border-radius: 8px;
+  background: #241f18;
+  color: #8a8071;
+  font-size: 11px;
+}
+
+.coach-meal-grams input {
+  width: 42px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #241f18;
+  font: inherit;
+  font-weight: 700;
+  text-align: right;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.coach-meal-grams input::-webkit-outer-spin-button,
+.coach-meal-grams input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.coach-meal-kcal {
+  flex: none;
+  width: 74px;
+  color: #a89e8a;
+  font-size: 11px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.coach-meal-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: #241f18;
+  color: #a89e8a;
+  font-size: 11px;
+}
+
+.coach-meal-macros b {
+  color: #241f18;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.coach-meal-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0;
+  color: #5b4a2c;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.coach-meal-comment svg {
+  flex: none;
+  margin-top: 1px;
+  color: #b8893b;
+}
+
+.coach-meal-question {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: #241f18;
+  color: #6d4f16;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.coach-meal-assumptions {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #8a8071;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.coach-meal-assumptions li {
+  position: relative;
+  padding-left: 10px;
+  overflow-wrap: anywhere;
+}
+
+.coach-meal-assumptions li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #c4b28e;
+}
+
+.coach-meal-caveat {
+  margin: 0;
+  color: #a89e8a;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.coach-meal-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 1px;
+}
+
+.coach-meal-log {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #241f18;
+  color: #241f18;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.coach-meal-log.done {
+  background: #efe8dc;
+  color: #5d5445;
+}
+
+.coach-meal-slot {
+  color: #a89e8a;
+  font-size: 11px;
+}
+
+@media (max-width: 360px) {
+  .coach-meal-kcal {
+    width: 64px;
+  }
+
+  .coach-meal-title b {
+    font-size: 13px;
+  }
+}

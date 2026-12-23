@@ -1,5 +1,5 @@
 import { emptyProfile, exportJson, initialState, loadState, parseImported, saveState } from '../src/store.js';
-import { buildEntries, daySquares, exerciseHistory, rangeStats, tonnageCaveat } from '../src/engine/logbook.js';
+import { buildEntries, calendarPart, CALENDAR_PARTS, daySquares, exerciseHistory, rangeStats, tonnageCaveat } from '../src/engine/logbook.js';
 import { buildDays, dietScopeNote, dietTargets, macroLines, macroTargets, rangeDiet, verdict } from '../src/engine/diet.js';
 import { estimateMeal, FOOD_HINTS, searchFoods } from '../src/engine/foodHints.js';
 import { mealPlans } from '../src/engine/mealPlan.js';
@@ -824,17 +824,17 @@ head('AG 每天一格上的部位名：折成大类、只留两个 · 空格和�
     const agEntries = buildEntries([], agLogs, agActs);
     const push = agEntries.find((e) => e.date === '2026-10-19');
     const squat = agEntries.find((e) => e.date === '2026-10-18');
-    want('卧推那天折成 胸 + 肩（三角前束归肩，核心不进格子）', push.parts.join('/'), '胸/肩');
-    want('深蹲那天折成 大腿 + 臀（股四头、腘绳都算大腿）', squat.parts.join('/'), '大腿/臀');
+    want('卧推那天折成 胸 + 肩（三角前束归肩）', push.parts.join('/'), '胸/肩');
+    want('深蹲那天折成 腿 + 腹（臀并进腿，核心、腹斜肌统一叫腹）', squat.parts.join('/'), '腿/腹');
     want('一天最多两个部位，格子才写得下', String(push.parts.length), '2');
     const manual = agEntries.find((e) => e.date === '2026-10-16');
-    want('手记时点了部位 → 格子上写的就是那两个', manual.parts.join('/'), '肩/核心');
-    want('手记自己点的核心不会被词表当成顺带练的丢掉', String(manual.parts.includes('核心')), 'true');
+    want('手记时点了部位 → 格子上写的就是那两个', manual.parts.join('/'), '肩/腹');
+    want('手记自己点的核心不会被词表当成顺带练的丢掉', String(manual.parts.includes('腹')), 'true');
     const agSquares = daySquares(agEntries, '2026-10-19', 2);
     want('没记的日子 parts 是空数组', JSON.stringify(agSquares.find((s) => s.tone === 'none').parts), '[]');
     const cardioSq = agSquares.find((s) => s.date === '2026-10-17');
-    want('纯有氧的日子不硬凑部位', cardioSq.parts.length + '/' + cardioSq.tone, '0/done');
-    want('格子上直接写出手记时点的那两个部位', agSquares.find((s) => s.date === '2026-10-16').parts.join('+'), '肩+核心');
+    want('纯有氧的日子折成 氧', cardioSq.parts.join('/') + '/' + cardioSq.tone, '氧/done');
+    want('格子上直接写出手记时点的那两个部位', agSquares.find((s) => s.date === '2026-10-16').parts.join('+'), '肩+腹');
     line('  格子内容：' + agSquares.map((s) => `${Number(s.day)}日 ${s.tone} [${s.parts.join('+') || '-'}] ${s.sets}组/${s.cardioMin}分`).join(' · '));
     line('  判据不符的项：' + (miss.length ? '\n    · ' + miss.join('\n    · ') : '没有'));
 }
@@ -966,7 +966,7 @@ head('AI 今天自由练（有目标也能切）+ 手动记的运动和普通记
     const liftAct = { id: 'ai1', date: dayIso, name: '哑铃自己练了半小时', minutes: 30, kind: 'lift', feel: null, areas: ['胸', '手臂'], exIds: [], note: '', ts: dayIso + 'T20:00:00.000Z' };
     const onlyLift = daySquares(buildEntries([], [], [liftAct]), '2026-10-19', 3).find((s) => s.date === dayIso);
     want('手动记的一条自己练也能让格子变色，和不手动记的同一个色', onlyLift.tone, 'done');
-    want('格子上写得出自己点的部位', onlyLift.parts.join('+'), '胸+手臂');
+    want('格子上写得出自己点的部位（手臂简称臂）', onlyLift.parts.join('+'), '胸+臂');
     want('格子数得出手动记的条数（分钟不再上格子）', String(onlyLift.actCount) + '/' + String(onlyLift.cardioMin), '1/0');
     const bothActs = [
         liftAct,
@@ -1003,13 +1003,13 @@ head('AK 记录里选动作：部位按动作折、有氧看动作、老记录�
         ...over
     });
     const squatDay = buildEntries([], [], [mkAct('k1', '2026-10-20', '杠铃后蹲', 40, { exIds: ['back-squat'], kind: 'lift' })])[0];
-    want('只选了动作、没点部位 → 部位按动作的肌肉折', squatDay.parts.join('/'), '大腿/臀');
+    want('只选了动作、没点部位 → 部位按动作的肌肉折', squatDay.parts.join('/'), '腿/腹');
     want('力量动作不进攻氧分钟', String(squatDay.cardioMin), '0');
     const rowDay = buildEntries([], [], [mkAct('k2', '2026-10-20', '椭圆机', 30, { exIds: ['elliptical'], kind: 'cardio' })])[0];
     want('选了有氧动作 → 算进有氧分钟', String(rowDay.cardioMin), '30');
-    want('有氧动作的「心肺」不硬凑部位，格子照样变色', rowDay.parts.length + '/' + daySquares([rowDay], '2026-10-20', 1).find((s) => s.date === '2026-10-20').tone, '0/done');
+    want('有氧动作的「心肺」折成 氧，格子照样变色', rowDay.parts.join('/') + '/' + daySquares([rowDay], '2026-10-20', 1).find((s) => s.date === '2026-10-20').tone, '氧/done');
     const oldDay = buildEntries([], [], [mkAct('k3', '2026-10-19', '江边慢跑', 50, { kind: 'cardio' })])[0];
-    want('老记录没选动作，还是按 kind 判有氧', oldDay.cardioMin + '/' + oldDay.parts.length, '50/0');
+    want('老记录没选动作，还是按 kind 判有氧', oldDay.cardioMin + '/' + oldDay.parts.join('/'), '50/氧');
     const ballDay = buildEntries([], [], [mkAct('k4', '2026-10-18', '羽毛球双打', 60, { areas: ['腿'] })])[0];
     want('库里没有的照样写名字，部位用点的', ballDay.title + '/' + ballDay.parts.join('/'), '羽毛球双打/腿');
     const kd = dateForRole('推');
@@ -1692,5 +1692,42 @@ head('BA 周计划层：日期铺排、拖拽换天、点进去改动作');
     saveState({ ...initialState(), weekPlan: wp });
     want('周计划层落盘再读还在', loadState().weekPlan?.weekStart, ws);
     want('手改坏的周计划整层丢掉', String(parseImported(JSON.stringify({ profile: emptyProfile(), weekPlan: { weekStart: 3, days: [] } })).weekPlan), 'null');
+    line('  判据不符的项：' + (miss.length ? '\n    · ' + miss.join('\n    · ') : '没有'));
+}
+head('BA 记录页日历上的部位只叫：胸、背、肩、臂、腹、腿、氧、运动');
+{
+    const miss = [];
+    const want = (label, got, exp) => {
+        if (got !== exp)
+            miss.push(`${label}: 实际 ${got} / 期望 ${exp}`);
+        line(`  ${got === exp ? '✔' : '✘'} ${label} = ${got}（期望 ${exp}）`);
+    };
+    want('八个称呼和顺序固定', CALENDAR_PARTS.join(''), '胸背肩臂腹腿氧运动');
+    want('同义说法折进八个称呼', ['腹斜肌', '核心', '臀部', '有氧', '心肺', '全身', '手臂', '二头', '三头'].map((x) => calendarPart(x)).join('/'), '腹/腹/腿/氧/氧/运动/臂/臂/臂');
+    want('手臂、二头、三头都简称臂', ['手臂', '二头', '三头', '三头长头', '肱桡'].map(calendarPart).join('/'), '臂/臂/臂/臂/臂');
+    const allowed = new Set(CALENDAR_PARTS);
+    const bad = [];
+    const seen = new Set();
+    for (const ex of EXERCISES) {
+        const parts = buildEntries([], [mkLog(ex.id, '2026-10-20', 0, 40, 10, 8, 0)], [])[0].parts;
+        for (const p of parts) {
+            seen.add(p);
+            if (!allowed.has(p))
+                bad.push(`${ex.id}:${p}`);
+        }
+    }
+    want('动作库每个动作折出来的日期部位都在允许称呼里', bad.slice(0, 10).join(',') || 'none', 'none');
+    want('动作库能折出七个部位/有氧类', [...seen].sort((a, b) => CALENDAR_PARTS.indexOf(a) - CALENDAR_PARTS.indexOf(b)).join('/'), '胸/背/肩/臂/腹/腿/氧');
+    const one = (exId) => buildEntries([], [mkLog(exId, '2026-10-20', 0, 40, 10, 8, 0)], [])[0].parts.join('/');
+    want('卧推：胸+肩（三头归臂，但只取前两位）', one('bench-press'), '胸/肩');
+    want('深蹲：腿+腹（臀并进腿，核心写腹）', one('back-squat'), '腿/腹');
+    want('卷腹：腹', one('crunch'), '腹');
+    want('跑步机：氧', one('treadmill-incline'), '氧');
+    const areaDay = (areas) => buildEntries([], [], [{ id: 'a', date: '2026-10-20', name: '手记', minutes: 20, kind: 'lift', areas, exIds: [], note: '', ts: '2026-10-20T10:00:00.000Z' }])[0].parts.join('/');
+    want('手点的核心、臀改叫 腹、腿', areaDay(['核心', '臀']), '腹/腿');
+    want('手点的有氧改叫 氧', areaDay(['有氧']), '氧');
+    want('手点的手臂简称臂', areaDay(['手臂']), '臂');
+    want('篮球整项运动折成运动', buildEntries([], [], [{ id: 'b', date: '2026-10-20', name: '篮球', minutes: 60, kind: 'sport', areas: [], exIds: [], note: '', ts: '2026-10-20T10:00:00.000Z' }])[0].parts.join('/'), '运动');
+    want('纯有氧手记折成 氧', buildEntries([], [], [{ id: 'c', date: '2026-10-20', name: '慢跑', minutes: 30, kind: 'cardio', areas: [], exIds: [], note: '', ts: '2026-10-20T10:00:00.000Z' }])[0].parts.join('/'), '氧');
     line('  判据不符的项：' + (miss.length ? '\n    · ' + miss.join('\n    · ') : '没有'));
 }

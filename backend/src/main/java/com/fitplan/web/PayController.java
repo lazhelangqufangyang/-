@@ -50,12 +50,14 @@ public class PayController {
         int amountCent = PayService.toCent(cfg.getPriceYuan());
         String outTradeNo = PayService.newOutTradeNo();
         account.createOrder(outTradeNo, AccountService.userIdOf(user), cfg.getDays(), amountCent);
+        // 没配公网地址就传空：不带 notify_url，订单靠 /api/pay/order/refresh 主动查单确认
+        String notifyUrl = props.notifyBase().isBlank() ? "" : props.notifyBase() + "/api/pay/notify";
         String url = pay.payUrl(
             outTradeNo,
             amountCent,
             cfg.getSubject(),
-            props.trimmedFront() + "/#/settings/account",
-            props.notifyBase() + "/api/pay/notify",
+            props.trimmedFront() + "/#/settings/member",
+            notifyUrl,
             request.getHeader("User-Agent"));
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("url", url);

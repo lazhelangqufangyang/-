@@ -1,0 +1,166 @@
+/* 鍏ㄧ珯缁熶竴鍙嶉锛氳鍐呯姸鎬併€佸姞杞姐€侀鏋躲€佹挙閿€鏉°€傚彇鍊煎彧璧?design tokens銆?*/
+
+.inline-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-sunken);
+  color: var(--text-dim);
+}
+
+.inline-status-icon {
+  flex: none;
+  display: inline-flex;
+  margin-top: 1px;
+  color: currentColor;
+}
+
+.inline-status-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.inline-status-body b {
+  display: block;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.inline-status-body b + span {
+  display: block;
+  margin-top: 2px;
+}
+
+.inline-status-body > span:not(:last-child) {
+  display: block;
+}
+
+.inline-status-action {
+  flex: none;
+}
+
+.inline-status.is-info {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.inline-status.is-success {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.inline-status.is-success .inline-status-body b {
+  color: var(--ok);
+}
+
+.inline-status.is-warning {
+  border-color: var(--warn-line);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.inline-status.is-warning .inline-status-body b {
+  color: var(--warn);
+}
+
+.inline-status.is-danger {
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.inline-status.is-danger .inline-status-body b {
+  color: var(--danger);
+}
+
+.fspin {
+  flex: none;
+  animation: fspin-rotate 0.9s linear infinite;
+}
+
+@keyframes fspin-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--bg-sunken) 25%, var(--bg-raise) 50%, var(--bg-sunken) 75%);
+  background-size: 200% 100%;
+  animation: fspin-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes fspin-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* 搴曢儴鎾ら攢鏉★細涓€娆″彧鍑轰竴鏉★紝8 绉掕嚜鍔ㄦ敹锛涗篃鍙墜鍔ㄥ叧 */
+.app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 86px);
+  z-index: 96;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(92vw, 420px);
+  padding: 10px 12px 10px 16px;
+  border-radius: 999px;
+  background: rgba(11, 18, 16, 0.95);
+  color: #f5efe2;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+}
+
+.app-toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-toast button {
+  appearance: none;
+  flex: none;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f5efe2;
+  font: inherit;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.app-toast button:active {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fspin,
+  .skeleton-line {
+    animation: none;
+  }
+}

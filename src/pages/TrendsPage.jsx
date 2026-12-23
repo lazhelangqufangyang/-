@@ -299,7 +299,6 @@ export default function TrendsPage({ state, onBack, onSaveMeasure }) {
       <header className="tr-head">
         <button type="button" className="tr-back" onClick={onBack} aria-label="返回记录">‹</button>
         <div className="tr-title">
-          <small>TRENDS & REVIEW</small>
           <h1>趋势与周报</h1>
         </div>
         <span className={`tr-plan${isPro ? ' pro' : ''}`}>

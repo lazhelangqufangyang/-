@@ -51,7 +51,7 @@ const LIMITED_PATTERNS = new Set([
   'calfRaise',
 ]);
 
-const NONE_PATTERNS = new Set(['legIso', 'core', 'cardio']);
+const NONE_PATTERNS = new Set(['legIso', 'core', 'cardio', 'powerClean', 'powerPull']);
 
 const GENERIC = {
   mode: 'rep',

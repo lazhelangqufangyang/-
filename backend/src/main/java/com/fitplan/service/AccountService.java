@@ -344,6 +344,14 @@ public class AccountService {
         return null;
     }
 
+    /**
+     * 前端本机工作区用的匿名账号键：按内部 user id 派生，同一账号在哪台设备都稳定，
+     * 又不用把内部 id 直接发出去。它只用来区分本机存档，不是登录凭证。
+     */
+    public static String accountKeyOf(long userId) {
+        return hashToken("fitplan-account:" + userId).substring(0, 24);
+    }
+
     public static String hashToken(String token) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F7F2E8" />
+<link rel="icon" href="/images/icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>下载安卓版 · 练</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 22px) 18px calc(env(safe-area-inset-bottom, 0px) + 28px);
+    background: radial-gradient(120% 80% at 50% 0%, #fdf6e8 0%, #f7f2e8 52%, #f2ece0 100%);
+    color: #171512;
+    font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    min-height: 100dvh;
+  }
+  .wrap { max-width: 430px; margin: 0 auto; }
+
+  .head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .logo {
+    flex: none; width: 74px; height: 74px; border-radius: 20px;
+    background: #171512; display: grid; place-items: center;
+    box-shadow: 0 16px 28px -16px #171512;
+  }
+  .logo svg { width: 40px; height: 40px; }
+  .head h1 { margin: 0; font-size: 22px; letter-spacing: -0.6px; }
+  .head p { margin: 4px 0 0; color: #6f675a; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+  .card {
+    margin-bottom: 11px; padding: 15px 16px;
+    border: 1px solid #e6dcc7; border-radius: 18px;
+    background: #fffdf8; box-shadow: 0 12px 26px -24px #7a5a1e;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 13.5px; letter-spacing: -0.2px; }
+  .card p { margin: 0; color: #6f675a; font-size: 12.5px; }
+
+  .dl {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    width: 100%; min-height: 56px; margin: 14px 0 4px;
+    border-radius: 16px; text-decoration: none;
+    background: linear-gradient(135deg, #e0bc72, #c99b41 52%, #b5862f);
+    color: #1b1509; font-weight: 850; font-size: 16px;
+    box-shadow: 0 14px 26px -16px #00000073, inset 0 1px 0 #fff0cf99;
+  }
+  .dl:active { transform: scale(0.985); }
+
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px dashed #ece2cf; }
+  .steps li:last-child { border-bottom: 0; }
+  .num {
+    flex: none; width: 21px; height: 21px; margin-top: 2px;
+    border-radius: 50%; background: #171512; color: #f3e4c4;
+    display: grid; place-items: center; font-size: 11px; font-weight: 800;
+  }
+  .steps b { display: block; font-size: 13.5px; }
+  .steps small { display: block; margin-top: 1px; color: #8a8272; font-size: 11.5px; line-height: 1.5; }
+
+  .warn {
+    display: flex; gap: 9px; margin-bottom: 11px; padding: 12px 14px;
+    border: 1px solid #e9c9a2; border-radius: 15px;
+    background: #fdf3e6; color: #8a5a1e; font-size: 12.5px; line-height: 1.55;
+  }
+  .warn b { color: #7a4a12; }
+  .foot { margin-top: 14px; text-align: center; color: #8a8272; font-size: 11px; line-height: 1.7; }
+  .foot a { color: #8a6423; }
+  .hide { display: none !important; }
+  .meta { display: flex; gap: 10px; margin-top: 8px; color: #8a8272; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .meta span { padding: 3px 8px; border: 1px solid #ece2cf; border-radius: 7px; background: #fffdf8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#f3e4c4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5v5M7.5 7v10M16.5 7v10M20 9.5v5M7.5 12h9"/>
+      </svg>
+    </div>
+    <div>
+      <h1>练 · 安卓版</h1>
+      <p id="sub">v1.0.0 · 25 KB · 2026-12-14</p>
+    </div>
+  </div>
+
+  <div id="wxTip" class="warn hide">
+    <span>⚠︎</span>
+    <span><b>微信/钉钉里下不了安装包</b><br />点右上角「⋯」→「在浏览器打开」，再点下面的按钮。</span>
+  </div>
+
+  <div class="card">
+    <h2>下载安装包</h2>
+    <p>装完桌面就有「练」，点开即用，没有地址栏。</p>
+    <a class="dl" href="/download/lian-1.0.0.apk" download="练-1.0.0.apk" rel="noopener">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>
+      下载安装包
+    </a>
+    <div class="meta"><span>Android 7.0+</span><span>25 KB</span><span>已签名</span></div>
+  </div>
+
+  <div class="card">
+    <h2>装的时候会看到这两步</h2>
+    <ul class="steps">
+      <li><span class="num">1</span><span><b>允许安装未知来源应用</b><small>系统会问一次「是否允许从此来源安装」，点允许</small></span></li>
+      <li><span class="num">2</span><span><b>点「安装」</b><small>装完点「打开」就到首页了</small></span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>说明</h2>
+    <p>· 以后有新版本，下载新的安装包直接覆盖安装就行（同一个签名）。</p>
+    <p>· iOS 装不了 apk，iPhone 请用「添加到主屏幕」：<a href="/install.html" style="color:#8a6423">看步骤</a></p>
+    <p>· 壳里的数据和浏览器里的不共享；登录账号后数据会从服务器同步。</p>
+  </div>
+
+  <p class="foot">
+    也可以不装：<a href="/">直接打开网页版</a>
+  </p>
+</div>
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  if (/MicroMessenger|DingTalk/i.test(ua)) {
+    document.getElementById('wxTip').classList.remove('hide');
+  }
+  var a = document.querySelector('.dl');
+  a.addEventListener('click', function () { /* 交给浏览器下载 */ });
+})();
+</script>
+</body>
+</html>

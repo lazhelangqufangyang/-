@@ -14,3 +14,17 @@ sandbox/
 
 # 数据库备份留在本机，不进版本库
 backups/
+
+# 支付宝应用私钥：只在本机，绝不进版本库
+server/*.pem
+
+server/.deploy.json
+.deploy-manifest.tmp
+
+# local build/debug artifacts
+dist.tgz
+src.zip
+*.qoder.site
+server/_probe.txt
+qa/*.png
+qa/*.jpg

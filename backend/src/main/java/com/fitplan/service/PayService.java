@@ -34,12 +34,12 @@ public class PayService {
         this.alipay = alipay;
     }
 
-    /** 收款这一侧缺什么：跟登录共用应用凭据，另外要求 notify 能被支付宝访问到。 */
+    /**
+     * 收款这一侧缺什么：跟登录共用应用凭据。
+     * notify_url 是可选参数——没有公网回调地址时不带它，到账改由主动查单确认。
+     */
     public List<String> payMissing() {
         List<String> missing = new ArrayList<>(alipay.alipayMissing());
-        if (FitplanProperties.isBlank(props.notifyBase())) {
-            missing.add("FITPLAN_PUBLIC_BASE（支付宝异步通知要打得到的公网地址）");
-        }
         double price = props.getPay().getPriceYuan();
         if (!Double.isFinite(price) || price <= 0) {
             missing.add("FITPLAN_PRO_PRICE_YUAN（要是个大于 0 的数）");
@@ -88,7 +88,10 @@ public class PayService {
         base.put("sign_type", "RSA2");
         base.put("timestamp", alipay.timestamp());
         base.put("version", "1.0");
-        base.put("notify_url", notifyUrl);
+        // 没配公网回调地址就不带 notify_url：支付宝不会回调，到账靠主动查单
+        if (notifyUrl != null && !notifyUrl.isBlank()) {
+            base.put("notify_url", notifyUrl);
+        }
         base.put("return_url", returnUrl);
         base.put("biz_content", bizContent);
         base.put("sign", alipay.sign(AlipayClient.canonical(base)));

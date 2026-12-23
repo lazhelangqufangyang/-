@@ -5,10 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/gen-icons.mjs && vite build",
+    "build": "node scripts/gen-icons.mjs && vite build --configLoader native",
     "preview": "vite preview --port 8082",
+    "qa:coach": "node qa/coach-test.js",
+    "qa:method": "node qa/method-test.mjs",
     "api": "java -jar backend/target/fitplan-api.jar",
     "api:build": "mvn -f backend/pom.xml -s backend/settings.xml -DskipTests package",
+    "deploy": "node scripts/deploy.mjs",
+    "deploy:watch": "node scripts/watch-deploy.mjs",
     "tunnel": "D:/Tools/cloudflared.exe tunnel --no-autoupdate --url http://127.0.0.1:8787"
   },
   "dependencies": {
@@ -20,12 +24,14 @@
     "react-dom": "^19.3.1",
     "swiper": "^14.4.0",
     "tailwindcss": "^4.3.5",
+    "thinking-orbs": "^0.3.2",
     "three": "^0.185.1"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "ssh2": "^1.17.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.4"
   }
