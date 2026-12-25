@@ -171,7 +171,7 @@
   flex-direction: column;
   height: 100dvh;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--bg);
   padding: calc(10px + env(safe-area-inset-top, 0px)) 0 calc(72px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
