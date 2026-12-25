@@ -500,6 +500,7 @@ body:has(.splash) {
 
 @media (max-width: 640px) {
   /* 窄屏保留斯巴达站在文字后方，和桌面端保持一致的开场识别 */
+  .sp-figure { left: calc(50% + 20px); }
   .boot-meta { display: none; }
   .boot-ghost { opacity: 0.6; }
   .boot-progress { max-width: none; }

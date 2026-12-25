@@ -205,7 +205,7 @@ export default function ActionCardDeck({ cards, onOpen, onRemove, onAdd }) {
             : '左右拖、点牌看计划';
 
     return (<section className={`ac-deck${dragging ? ' is-dragging' : ''}${still ? ' is-still' : ''}${cards.length ? '' : ' is-empty'}`} aria-label="今天的动作牌">
-      <img className="ac-deck-hero" src="/images/helmet-card.jpg" alt="" aria-hidden="true" decoding="async"/>
+        <img className="ac-deck-hero" src="/images/storm.jpg" alt="" aria-hidden="true" decoding="async"/>
       <div className="ac-grid" aria-hidden="true"/>
       <div className="ac-top">
         <span className="ac-eyebrow">今天的动作</span>

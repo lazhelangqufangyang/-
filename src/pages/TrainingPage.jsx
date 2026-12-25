@@ -329,7 +329,7 @@ export default function TrainingPage({
           {!heroError ? (
             <img
               className="free-compact-hero"
-              src="/images/storm.jpg"
+              src="/images/helmet-card.jpg"
               alt=""
               aria-hidden="true"
               decoding="async"
