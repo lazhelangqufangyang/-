@@ -23,8 +23,12 @@ export default function WorkoutSummaryCard({ logs = [], activities = [], profile
       ...activities.filter((a) => weekSet.has(a.date)).map((a) => a.date)
     ]);
     const todayActs = activities.filter((a) => a.date === today);
-    const plannedDays = Array.isArray(weekPlan?.days) && weekPlan.days.length > 0
-      ? weekPlan.days.filter((d) => d && !d.rest).length
+    // weekPlan.days 是按日期分组的对象；只有还没有周计划时才回退到档案里的可练天数。
+    const weekDays = weekPlan?.days
+      ? (Array.isArray(weekPlan.days) ? weekPlan.days : Object.values(weekPlan.days))
+      : null;
+    const plannedDays = weekDays
+      ? weekDays.filter((d) => d && !d.rest).length
       : (Array.isArray(profile?.weekdays) ? profile.weekdays.length : 0);
 
     // 今日容量与组数
@@ -70,7 +74,7 @@ export default function WorkoutSummaryCard({ logs = [], activities = [], profile
 
   const pct = stats.plannedDays > 0
     ? Math.min(100, Math.round((stats.doneDays / stats.plannedDays) * 100))
-    : 0;
+    : stats.doneDays > 0 ? 100 : 0;
   const r = 18;
   const c = 2 * Math.PI * r;
   const offset = c * (1 - pct / 100);
@@ -116,7 +120,7 @@ export default function WorkoutSummaryCard({ logs = [], activities = [], profile
           </p>
         ) : (
           <p className="ws-sub">
-            {stats.focus ? `今日计划：${stats.focus}，记下第一组即可更新战报` : '完成今天第一组记录，这里会自动生成战报'}
+            {stats.focus ? `今日计划：${stats.focus}，记下一组或一条运动记录即可更新战报` : '记下一组训练或一条运动记录，这里会自动更新战报'}
           </p>
         )}
 
