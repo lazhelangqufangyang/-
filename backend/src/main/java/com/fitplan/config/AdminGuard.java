@@ -29,7 +29,7 @@ public class AdminGuard implements HandlerInterceptor {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
-        if (!admin.enabled() || !admin.ipAllowed(request.getRemoteAddr())) {
+        if (!admin.enabled() || !admin.ipAllowed(clientIp(request))) {
             notFound(response);
             return false;
         }
@@ -63,5 +63,17 @@ public class AdminGuard implements HandlerInterceptor {
         response.setStatus(HttpServletResponse.SC_NOT_FOUND);
         response.setContentType("application/json;charset=UTF-8");
         response.getWriter().write("{\"error\":\"没有这个接口\"}");
+    }
+
+    /** 仅当直连来源是本机回环（Nginx 反代）时才读取 X-Real-IP，避免客户端伪造 */
+    private static String clientIp(HttpServletRequest request) {
+        String remote = request.getRemoteAddr();
+        if ("127.0.0.1".equals(remote) || "::1".equals(remote) || "0:0:0:0:0:0:0:1".equals(remote)) {
+            String realIp = request.getHeader("X-Real-IP");
+            if (realIp != null && !realIp.isBlank()) {
+                return realIp.trim();
+            }
+        }
+        return remote;
     }
 }

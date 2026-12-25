@@ -279,8 +279,16 @@ export default function AdjustBoardPage({
         </div>
 
         <div className="ab-list">
-          {items.map((ex) => (<div key={ex.id} className={`ab-row${over === `ex:${sel}:${ex.id}` ? ' over' : ''}`} data-drop={`ex:${sel}:${ex.id}`}>
-              <span className="ab-grip" role="button" tabIndex={0} aria-label={`拖动 ${ex.name}`} onPointerDown={(e) => startDrag(e, 'ex', sel, ex.id, ex.name)}>
+          {items.map((ex, idx) => (<div key={ex.id} className={`ab-row${over === `ex:${sel}:${ex.id}` ? ' over' : ''}`} data-drop={`ex:${sel}:${ex.id}`}>
+              <span className="ab-grip" role="button" tabIndex={0} aria-label={`拖动 ${ex.name}（可用上下方向键调整顺序）`} onPointerDown={(e) => startDrag(e, 'ex', sel, ex.id, ex.name)} onKeyDown={(e) => {
+                if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                e.preventDefault();
+                const target = e.key === 'ArrowUp' ? idx - 1 : idx + 1;
+                if (target < 0 || target >= ids.length) return;
+                const next = [...ids];
+                [next[idx], next[target]] = [next[target], next[idx]];
+                onEditDays?.({ [sel]: next });
+              }}>
                 <Icon name="grip" size={16}/>
               </span>
               <span className="ab-area">{areaOf(ex)}</span>

@@ -404,7 +404,7 @@ body:has(.logbook-page) .tabbar button[aria-current='page'] .ico {
 
 /* ---------- 页面吸底 ---------- */
 .rec-bottom-space {
-  height: 76px;
+  height: 128px;
 }
 
 .rec-dock {
@@ -412,7 +412,7 @@ body:has(.logbook-page) .tabbar button[aria-current='page'] .ico {
   z-index: 25;
   left: 14px;
   right: 14px;
-  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 8px);
+  bottom: calc(var(--tabbar-h, 58px) + env(safe-area-inset-bottom, 0px) + 26px);
   max-width: var(--rail-reading);
   margin: 0 auto;
   display: flex;
@@ -426,9 +426,9 @@ body:has(.logbook-page) .tabbar button[aria-current='page'] .ico {
   z-index: -1;
   left: -18px;
   right: -18px;
-  bottom: -12px;
-  height: 86px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95) 44%, #fff 100%);
+  bottom: -10px;
+  height: 72px;
+  background: linear-gradient(180deg, rgba(247, 242, 232, 0), rgba(247, 242, 232, 0.88) 52%, rgba(247, 242, 232, 0.96) 100%);
   pointer-events: none;
 }
 
@@ -1004,4 +1004,88 @@ body:has(.logbook-page) .tabbar button[aria-current='page'] .ico {
 .rec-trends-pill:active {
   transform: scale(0.95);
   background: #f3ede2;
+}
+
+/* 比例与字号优化：日历格子改为自适应宽高比，练的部位标签更大更清晰 */
+.rec-grid {
+  gap: 4px;
+}
+
+.rec-day {
+  height: auto;
+  aspect-ratio: 1 / 1.12;
+  min-height: 54px;
+  max-height: 66px;
+  padding: 4px 1px 5px;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 14px;
+}
+
+.rec-day-num {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rec-day-tags {
+  height: auto;
+  min-height: 20px;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.rec-day-tag {
+  width: auto;
+  min-width: 19px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.rec-detail-tag {
+  font-size: 13px;
+  font-weight: 800;
+  padding: 3px 9px;
+}
+
+.rec-group-head {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* 日历方案 2：保留原风景季候底图 + 柔雾磨砂提亮，确保数字和部位标清晰利落 */
+.rec-cal {
+  overflow: hidden;
+  border: 1px solid rgba(255, 253, 248, 0.22);
+  box-shadow: 0 14px 32px -18px rgba(15, 18, 22, 0.45);
+}
+.rec-cal::before {
+  backdrop-filter: blur(10px) saturate(1.08);
+  -webkit-backdrop-filter: blur(10px) saturate(1.08);
+  background: linear-gradient(
+    180deg,
+    rgba(22, 24, 28, 0.42) 0%,
+    rgba(22, 24, 28, 0.34) 55%,
+    rgba(18, 20, 24, 0.46) 100%
+  );
+}
+.rec-cal-title,
+.rec-cal-week span,
+.rec-day-num {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
+}
+.rec-day.selected {
+  background: rgba(255, 253, 248, 0.18);
+  border: 1px solid rgba(230, 196, 118, 0.48);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.rec-day.today .rec-day-num {
+  box-shadow: 0 2px 10px rgba(201, 162, 75, 0.55);
 }

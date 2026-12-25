@@ -73,6 +73,7 @@ main.screen {
 
 .tabbar {
   position: fixed;
+  z-index: 40;
   bottom: 0;
   left: 0;
   right: 0;
@@ -198,4 +199,34 @@ main.screen {
   background: var(--accent-soft);
   color: var(--accent-deep);
 }
-
+
+/* 跨机型统一比例：窄屏满宽、宽屏/折叠屏居中锁定 430px 手机比例，避免元素被拉歪 */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  min-height: 100dvh;
+}
+
+.app,
+.app-shell {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin-left: auto;
+  margin-right: auto;
+  overflow-x: clip;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 0px);
+}
+
+.tabbar {
+  width: 100%;
+  max-width: 430px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 10px);
+}

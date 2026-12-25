@@ -8,7 +8,7 @@ import useAdminLogin from '../hooks/useAdminLogin.js';
  * 开发环境在同一张卡里提供「用户 / 管理员」两个登录标签，方便测试。
  * 训练记录必须登录后使用，所以这里不再提供「先不登录」的入口。
  */
-export default function LoginPage({ onLoggedIn }) {
+export default function LoginPage({ onLoggedIn, onGuest }) {
     const [mode, setMode] = useState('user');
     const admin = useAdminLogin(() => {
         window.location.hash = '#/admin';
@@ -18,13 +18,13 @@ export default function LoginPage({ onLoggedIn }) {
       <div className="login-box">
         <aside className="login-visual">
           <div className="login-visual-copy">
-            <div className="login-logo">练</div>
-            <h1>周框架与今日清单</h1>
-            <p>把「想练成什么样」翻成一份周框架，每天生成一张按顺序往下做的清单。</p>
+            <div className="login-logo">破</div>
+            <h1>破晓 · 科学训练</h1>
+            <p>破晓 · 把「想练成什么样」翻成今天就能做的清单。</p>
             <div className="login-chips">
               <span>周框架</span>
               <span>逐组记录</span>
-              <span>动作检查</span>
+              <span>饮食追踪</span>
             </div>
           </div>
         </aside>
@@ -66,6 +66,14 @@ export default function LoginPage({ onLoggedIn }) {
                 </button>
               </>) : (<>
                 <AccountCard variant="login" onLoggedIn={onLoggedIn}/>
+                {onGuest ? (<div className="login-guest-wrap" style={{ marginTop: 14, textAlign: 'center' }}>
+                    <button type="button" className="login-back" onClick={onGuest}>
+                      游客体验 · 先看看
+                    </button>
+                    <div className="login-note" style={{ marginTop: 6 }}>
+                      游客数据仅存本机，随时可在「个人 → 账号」登录同步
+                    </div>
+                  </div>) : null}
               </>)}
           </div>
         </main>

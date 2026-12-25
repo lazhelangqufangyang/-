@@ -128,11 +128,18 @@ public class PasswordAuthController {
 
     /** 穿透和反向代理后面拿真实来客地址要靠这个头；它只用来当限流键，不参与任何判断 */
     private static String remoteIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
+        String remote = request.getRemoteAddr();
+        if ("127.0.0.1".equals(remote) || "::1".equals(remote) || "0:0:0:0:0:0:0:1".equals(remote)) {
+            String realIp = request.getHeader("X-Real-IP");
+            if (realIp != null && !realIp.isBlank()) {
+                return realIp.trim();
+            }
+            String forwarded = request.getHeader("X-Forwarded-For");
+            if (forwarded != null && !forwarded.isBlank()) {
+                return forwarded.split(",")[0].trim();
+            }
         }
-        return request.getRemoteAddr();
+        return remote;
     }
 
     private static String key(HttpServletRequest request, String loginName) {

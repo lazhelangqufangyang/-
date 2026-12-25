@@ -57,4 +57,17 @@
   --shadow-sm: 0 1px 2px rgba(23, 21, 18, 0.04), 0 2px 8px rgba(23, 21, 18, 0.04);
   --shadow: 0 1px 2px rgba(23, 21, 18, 0.04), 0 10px 26px rgba(23, 21, 18, 0.06);
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-}
+}
+
+/* 破晓统一视觉收口：1 底 + 1 主 + 1 点缀 */
+:root {
+  --bg: #f7f2e8;
+  --surface: #fffdf8;
+  --line: #e6dcc7;
+  --ink: #171512;
+  --ink-muted: #6b6254;
+  --brand: #234739;
+  --brand-soft: #eef5f1;
+  --accent: #c9a24b;
+  --accent-deep: #7a5a1e;
+}

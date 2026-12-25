@@ -830,3 +830,13 @@ export function exercisePlace(ex) {
         return 'cardio';
     return (ex?.equipment ?? []).length > 0 && ex.equipment.some((e) => !['哑铃', '自重', '壶铃', '弹力带'].includes(e)) ? 'gym' : 'home';
 }
+
+export {
+    TRAINING_MODES,
+    modesOfExercise,
+    isHypertrophyOnly,
+    goalFitOfExercise,
+    selectedPathsOf,
+    selectedGoalsOf,
+    filterExercisesForProfile
+} from './exerciseFilters.js';

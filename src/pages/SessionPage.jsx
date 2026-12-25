@@ -167,7 +167,8 @@ export default function SessionPage({ sheet, profile, settings, logs, activityLo
         const p = slot.setPlan[setIdx];
         const prev = logMap.get(setKey(slot.id, setIdx));
         setCutArmed(null);
-        setDraftWeight(p.weightKg != null ? String(p.weightKg) : '');
+        const initWeight = prev?.weightKg ?? p.weightKg;
+        setDraftWeight(initWeight != null ? String(initWeight) : '');
         setDraftReps(String(prev?.reps ?? p.reps));
         setDraftRpe(prev?.rpe ?? null);
         setDropSteps(p.drop

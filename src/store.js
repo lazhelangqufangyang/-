@@ -273,10 +273,19 @@ function slim(state) {
     };
 }
 export function saveState(state, account = activeAccountKey()) {
-    localStorage.setItem(workspaceStorageKey(account), JSON.stringify(slim(state)));
+    try {
+        localStorage.setItem(workspaceStorageKey(account), JSON.stringify(slim(state)));
+        return true;
+    } catch {
+        return false;
+    }
 }
 export function exportJson(state) {
-    return JSON.stringify({ ...slim(state), exportedAt: new Date().toISOString() }, null, 2);
+    const clean = slim(state);
+    if (clean.settings && typeof clean.settings === 'object') {
+        clean.settings = { ...clean.settings, apiKey: '' };
+    }
+    return JSON.stringify({ ...clean, exportedAt: new Date().toISOString() }, null, 2);
 }
 /** 导入时只接受已知字段，未知结构直接拒绝而不是塞进状态 */
 export function parseImported(json) {

@@ -47,150 +47,13 @@
   border-radius: 16px;
   padding: 4px;
   margin: 8px 0 20px;
-}
-
-.train-seg-thumb {
-  position: absolute;
-  z-index: 0;
-  top: 4px;
-  left: 4px;
-  width: calc(50% - 4px);
-  height: calc(100% - 8px);
-  border-radius: 12px;
-  background: #fffdf8;
-  box-shadow: 0 1px 2px rgba(22, 24, 29, 0.05), 0 5px 14px rgba(22, 24, 29, 0.08);
-  transition: transform 280ms var(--ease);
-}
-
-.train-seg-thumb.free {
-  transform: translateX(100%);
-}
-
-.train-seg button {
-  position: relative;
-  z-index: 1;
-  appearance: none;
-  border: 0;
-  background: transparent;
-  min-height: 44px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
-  color: #6f675a;
-  cursor: pointer;
-  transition: color 200ms var(--ease), transform 140ms var(--ease);
-}
-
-.train-seg button.on {
-  color: var(--train-ink);
-  font-weight: 800;
-}
-
-.train-seg button:active {
-  transform: scale(0.95);
-}
-
-/* ---------- 周历条 ---------- */
+}/* ---------- 周历条 ---------- */
 .week-strip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px;
   margin: 0 0 20px;
-}
-
-.week-day {
-  appearance: none;
-  min-width: 0;
-  min-height: 78px;
-  padding: 8px 2px;
-  border: 1px solid transparent;
-  border-radius: 16px;
-  background: #f7f2e8;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 2px;
-  cursor: pointer;
-  transition: background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease), transform 140ms var(--ease);
-}
-
-.week-day.selected {
-  background: #fffdf8;
-  border-color: #e6e8ed;
-  box-shadow: var(--shadow-sm);
-}
-
-.week-day.today.selected {
-  background: linear-gradient(180deg, #fff7f8 0%, #fff 72%);
-  border-color: #f4c9cf;
-}
-
-.week-day:active {
-  transform: scale(0.95);
-}
-
-.week-day-name {
-  font-size: 11px;
-  font-weight: 600;
-  color: #9aa0aa;
-  line-height: 1.2;
-}
-
-.week-day-num {
-  width: 31px;
-  height: 31px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 16px;
-  font-weight: 700;
-  color: #2b2e36;
-  letter-spacing: -0.4px;
-  line-height: 1;
-}
-
-.week-day.today .week-day-num {
-  background: var(--accent-fill);
-  color: var(--accent-ink);
-  box-shadow: 0 4px 11px rgba(184, 137, 59, 0.32);
-}
-
-.week-day.selected:not(.today) {
-  border-color: #d9dce3;
-}
-
-.week-day.selected:not(.today) .week-day-num {
-  background: #1d1e24;
-  color: #fff;
-  box-shadow: 0 3px 9px rgba(22, 24, 29, 0.16);
-}
-
-.week-day.selected:not(.today) .week-day-role {
-  color: #4f5560;
-}
-
-.week-day-role {
-  font-size: 11px;
-  line-height: 1.2;
-  font-weight: 600;
-  color: #7f8590;
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.week-day.today .week-day-role {
-  color: var(--accent-deep);
-}
-
-.week-day.rest .week-day-role {
-  color: #b1b5be;
-}
-
-/* ---------- 今日计划 ---------- */
+}/* ---------- 今日计划 ---------- */
 .plan-today {
   margin-bottom: 24px;
 }
@@ -1869,28 +1732,7 @@ body:has(.training-home)::after {
 
 .plan-today.is-today .plan-meta-line .mini-chip.accent {
   margin-left: auto;
-}
-
-.week-strip {
-  gap: 8px;
-}
-
-.week-day {
-  border-radius: 16px;
-  background: #f5f6f9;
-}
-
-.week-day.today.selected {
-  background: linear-gradient(180deg, #fff2f4 0%, #ffffff 78%);
-  border-color: #f6c9d0;
-  box-shadow: 0 10px 22px rgba(184, 137, 59, 0.09);
-}
-
-.week-day.selected {
-  box-shadow: 0 10px 22px rgba(22, 24, 29, 0.07);
-}
-
-.slot-card {
+}.slot-card {
   border-radius: 24px;
   box-shadow: 0 8px 20px rgba(22, 24, 29, 0.05);
 }
@@ -2307,6 +2149,4 @@ body:has(.theme-obsidian) .tabbar button[aria-current='page'] .ico {
   border-color: #e3d2ae;
   color: #7a5a1e;
 }
-
-
 

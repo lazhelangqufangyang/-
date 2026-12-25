@@ -1193,4 +1193,66 @@ export const EXTRA_EXERCISES = [
         avoid: ['shoulder', 'lowBack'],
         form: '高翻接前架，再屈膝上挺把杠送到头顶，站稳后放下'
     })
+    ,
+    // ---- 居家自重 (home) ----
+    X({ id: 'bw-squat', name: '徒手深蹲', muscles: ['股四头', '臀', '核心'], pattern: 'squat', kind: 'compound', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 60, reps: 15, sets: 3, form: '双脚略宽于肩，下蹲至大腿平行地面，膝盖顺脚尖方向' }),
+    X({ id: 'jump-squat', name: '深蹲跳', muscles: ['股四头', '臀', '小腿'], pattern: 'squat', kind: 'cardio', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 60, reps: 12, sets: 3, caution: { knee: '落地屈膝缓冲，膝不适改为徒手深蹲' }, form: '下蹲蓄力后垂直蹬地跳起，落地轻盈屈膝缓冲' }),
+    X({ id: 'wall-sit', name: '靠墙静蹲', muscles: ['股四头', '臀'], pattern: 'squat', kind: 'isolation', heavy: false, equipment: ['自重'], unit: 'sec', restSec: 60, reps: 45, sets: 3, form: '背部贴墙，大腿接近平行地面，膝盖不超过脚尖' }),
+    X({ id: 'pike-pushup', name: '派克俯卧撑', muscles: ['肩', '三头', '核心'], pattern: 'overheadPress', kind: 'compound', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 75, reps: 8, sets: 3, form: '髋部抬高呈倒 V 字，头顶斜向下靠近地面再推起' }),
+    X({ id: 'diamond-pushup', name: '钻石俯卧撑', muscles: ['三头', '胸', '核心'], pattern: 'benchPress', kind: 'compound', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 75, reps: 10, sets: 3, form: '双手拇指与食指相触呈菱形，肘贴近身体下放推起' }),
+    X({ id: 'doorframe-row', name: '门框划船', muscles: ['背', '二头'], pattern: 'row', kind: 'compound', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 60, reps: 12, sets: 3, form: '双手抓稳门框或结实桌沿，身体后倾收肩胛拉胸靠近' }),
+    X({ id: 'bw-bulgarian', name: '徒手保加利亚分腿蹲', muscles: ['股四头', '臀'], pattern: 'squat', kind: 'compound', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 75, reps: 10, sets: 3, form: '后脚垫高在沙发或椅子上，前脚下蹲稳定重心' }),
+    X({ id: 'reverse-crunch', name: '反向卷腹', muscles: ['核心'], pattern: 'core', kind: 'isolation', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 45, reps: 15, sets: 3, form: '仰卧屈膝，用下腹发力将骨盆轻卷离地，控制下放' }),
+    X({ id: 'mountain-climber', name: '登山跑', muscles: ['核心', '肩', '股四头'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['自重'], unit: 'sec', restSec: 45, reps: 30, sets: 3, form: '高平板姿势稳定核心，双膝交替快速向胸前蹬抬' }),
+    X({ id: 'high-knees', name: '原地高抬腿', muscles: ['股四头', '核心', '小腿'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['自重'], unit: 'sec', restSec: 45, reps: 30, sets: 3, form: '上身挺直，双膝交替抬至与髋同高，前脚掌轻快落地' }),
+    X({ id: 'jumping-jack', name: '开合跳', muscles: ['心肺', '肩', '小腿'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['自重'], unit: 'sec', restSec: 45, reps: 40, sets: 3, form: '双脚开合跳同时双手过顶击掌，保持均匀呼吸节奏' }),
+    X({ id: 'russian-twist', name: '俄罗斯转体', muscles: ['核心'], pattern: 'core', kind: 'isolation', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 45, reps: 20, sets: 3, form: '坐姿微后倾抬脚，胸廓带动双手左右匀速转动触地' }),
+    X({ id: 'bear-crawl', name: '熊爬', muscles: ['核心', '肩', '股四头'], pattern: 'core', kind: 'compound', heavy: false, equipment: ['自重'], unit: 'sec', restSec: 60, reps: 30, sets: 3, form: '四点支撑膝盖微离地，对侧手脚同步小步平稳爬行' }),
+    X({ id: 'plank-shoulder-tap', name: '平板肩轻点', muscles: ['核心', '肩'], pattern: 'core', kind: 'isolation', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 45, reps: 16, sets: 3, form: '高平板姿势锁紧骨盆不晃动，双手交替轻点对侧肩头' }),
+    X({ id: 'superman-hold', name: '超人式背伸展', muscles: ['下背', '臀', '背'], pattern: 'hinge', kind: 'isolation', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 45, reps: 12, sets: 3, form: '俯卧同时轻抬胸口与大腿，顶峰停顿 1 秒感受下背收紧' }),
+    X({ id: 'bicycle-crunch', name: '仰卧单车卷腹', muscles: ['核心'], pattern: 'core', kind: 'isolation', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 45, reps: 20, sets: 3, form: '仰卧双手扶耳，对侧肘膝交替靠近，避免用手掰脖子' }),
+    X({ id: 'wall-angel', name: '靠墙天使', muscles: ['肩', '上背'], pattern: 'mobility', kind: 'mobility', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 30, reps: 10, sets: 2, form: '后背与手肘贴墙上下滑动，改善圆肩与肩活动度' }),
+    X({ id: 'cat-cow', name: '猫牛式脊柱流动', muscles: ['核心', '下背', '胸椎'], pattern: 'mobility', kind: 'mobility', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 30, reps: 10, sets: 2, form: '四点跪姿随呼吸交替塌腰抬头与拱背低头' }),
+
+    // ---- 跑步 / 快走 (run) ----
+    X({ id: 'easy-jog', name: '轻松慢跑', muscles: ['心肺', '股四头', '小腿'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['跑道/户外'], unit: 'min', restSec: 0, reps: 30, sets: 1, form: '配速保持能完整说话（RPE 5-6），小步高频前脚掌/全脚掌自然着地' }),
+    X({ id: 'tempo-run', name: '节奏跑', muscles: ['心肺', '股四头', '臀'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['跑道/户外'], unit: 'min', restSec: 0, reps: 20, sets: 1, form: '维持乳酸阈值附近微喘但可控的配速，核心稳定避免塌腰' }),
+    X({ id: 'fartlek-run', name: '法特莱克变速跑', muscles: ['心肺', '股四头', '腘绳肌'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['跑道/户外'], unit: 'min', restSec: 0, reps: 25, sets: 1, form: '慢跑中穿插 30–60 秒自由加速，快慢交替提升心肺弹性' }),
+    X({ id: 'interval-400m', name: '400 米间歇冲刺跑', muscles: ['心肺', '臀', '腘绳肌'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['跑道/户外'], unit: 'reps', restSec: 90, reps: 6, sets: 1, form: '每组 400 米约 85–90% 强度跑完，间歇慢走恢复心率' }),
+    X({ id: 'hill-sprint', name: '坡道冲刺', muscles: ['臀', '股四头', '小腿'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['跑道/户外'], unit: 'reps', restSec: 90, reps: 6, sets: 1, form: '选 5–8% 坡度，积极抬膝摆臂全力跑 15–20 秒后走下休息' }),
+    X({ id: 'lsd-run', name: '长距离有氧跑 (LSD)', muscles: ['心肺', '小腿', '核心'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['跑道/户外'], unit: 'min', restSec: 0, reps: 45, sets: 1, form: '低心率稳态慢跑，建立毛细血管与有氧耐力底座' }),
+    X({ id: 'brisk-walk', name: '户外快走', muscles: ['心肺', '臀', '小腿'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['跑道/户外'], unit: 'min', restSec: 0, reps: 35, sets: 1, form: '步频加快、双臂自然摆动，适合减脂日与主动恢复' }),
+
+    // ---- 球类专项 (sport) ----
+    X({ id: 'basketball-scrimmage', name: '篮球全场合练', muscles: ['心肺', '股四头', '臀'], pattern: 'sport', kind: 'cardio', heavy: false, equipment: ['球场'], unit: 'min', restSec: 0, reps: 40, sets: 1, form: '赛前做好踝膝激活，注意变向落地减速缓冲' }),
+    X({ id: 'basketball-agility', name: '篮球变向敏捷步', muscles: ['股四头', '臀', '小腿'], pattern: 'sport', kind: 'cardio', heavy: false, equipment: ['球场'], unit: 'reps', restSec: 60, reps: 8, sets: 3, form: '压低重心滑步急停，脚步快速蹬地变向启动' }),
+    X({ id: 'box-jump', name: '跳箱爆发跳', muscles: ['股四头', '臀', '小腿'], pattern: 'sport', kind: 'compound', heavy: false, equipment: ['跳箱'], unit: 'reps', restSec: 90, reps: 5, sets: 4, caution: { knee: '每跳下一次都走下来，不要直接跳下伤跟腱' }, form: '屈髋蓄力摆臂全力跳上箱面，双脚全掌轻柔稳落' }),
+    X({ id: 'vertical-jump-drill', name: '原地摸高弹跳', muscles: ['股四头', '臀', '小腿'], pattern: 'sport', kind: 'cardio', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 75, reps: 8, sets: 3, form: '全力下蹲摆臂垂直起跳触高，充分休息保质量' }),
+    X({ id: 'medball-chest-pass', name: '药球胸前爆发推', muscles: ['胸', '肩', '核心'], pattern: 'sport', kind: 'compound', heavy: false, equipment: ['药球'], unit: 'reps', restSec: 60, reps: 8, sets: 3, form: '沉髋转体把药球向前爆发推出，发展上肢爆发力' }),
+    X({ id: 'medball-slam', name: '药球砸地', muscles: ['背', '核心', '肩'], pattern: 'sport', kind: 'cardio', heavy: false, equipment: ['药球'], unit: 'reps', restSec: 60, reps: 10, sets: 3, form: '高举过顶收紧核心全力砸向地面，顺势屈髋接球' }),
+    X({ id: 'badminton-footwork', name: '羽毛球米字步', muscles: ['心肺', '股四头', '臀'], pattern: 'sport', kind: 'cardio', heavy: false, equipment: ['球场'], unit: 'sec', restSec: 60, reps: 45, sets: 4, form: '从中心垫步启动至六点位置弓步回中，保持低重心' }),
+    X({ id: 'tennis-baseline', name: '网球底线多球移动', muscles: ['心肺', '核心', '肩'], pattern: 'sport', kind: 'cardio', heavy: false, equipment: ['球场'], unit: 'min', restSec: 0, reps: 30, sets: 1, form: '小碎步调整站位转髋击球，保持肩袖放松' }),
+    X({ id: 'soccer-shuttle', name: '足球折返冲刺', muscles: ['心肺', '腘绳肌', '臀'], pattern: 'sport', kind: 'cardio', heavy: false, equipment: ['球场'], unit: 'reps', restSec: 75, reps: 6, sets: 2, form: '急停转身压低重心蹬地加速，强化变向爆发力' }),
+    X({ id: 'agility-ladder', name: '敏捷梯脚步训练', muscles: ['小腿', '核心', '心肺'], pattern: 'sport', kind: 'cardio', heavy: false, equipment: ['敏捷梯'], unit: 'reps', restSec: 45, reps: 6, sets: 3, form: '前脚掌轻快点地交替进出梯格，眼睛看前方不低头' }),
+
+    // ---- 游泳 (swim) ----
+    X({ id: 'swim-freestyle', name: '自由泳持续游', muscles: ['心肺', '背', '肩'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['泳池'], unit: 'min', restSec: 0, reps: 30, sets: 1, form: '身体保持流线型长轴滚动，高肘抱水均匀换气' }),
+    X({ id: 'swim-breaststroke', name: '蛙泳轻松游', muscles: ['心肺', '胸', '臀'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['泳池'], unit: 'min', restSec: 0, reps: 30, sets: 1, form: '蹬夹腿后留出短滑行时间，动作舒缓护关节' }),
+    X({ id: 'swim-kickboard', name: '自由泳打腿板训练', muscles: ['股四头', '臀', '核心'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['泳池'], unit: 'reps', restSec: 45, reps: 4, sets: 1, form: '双手扶板沉肩，用大腿带动小腿鞭状小幅打水' }),
+    X({ id: 'swim-interval-50', name: '间歇 50 米冲刺游', muscles: ['心肺', '背', '核心'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['泳池'], unit: 'reps', restSec: 60, reps: 8, sets: 1, form: '50 米较快节奏游完，池边调整呼吸 45–60 秒' }),
+    X({ id: 'aqua-jog', name: '水中慢跑康复', muscles: ['心肺', '臀', '股四头'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['泳池'], unit: 'min', restSec: 0, reps: 25, sets: 1, form: '水深齐胸慢跑，零冲击适合膝踝恢复期保持心肺' }),
+
+    // ---- 太极 / 散步 / 康复养护 (taichi) ----
+    X({ id: 'easy-walk', name: '户外舒缓散步', muscles: ['心肺', '下肢'], pattern: 'walk', kind: 'cardio', heavy: false, equipment: ['自重'], unit: 'min', restSec: 0, reps: 30, sets: 1, form: '放松肩颈保持自然呼吸，适合饭后与恢复日' }),
+    X({ id: 'taichi-24', name: '太极二十四式', muscles: ['核心', '臀', '平衡'], pattern: 'mobility', kind: 'mobility', heavy: false, equipment: ['自重'], unit: 'min', restSec: 0, reps: 20, sets: 1, form: '松肩沉肘、重心平稳转换，兼顾平衡与心身放松' }),
+    X({ id: 'baduanjin', name: '八段锦全套', muscles: ['胸椎', '核心', '下肢'], pattern: 'mobility', kind: 'mobility', heavy: false, equipment: ['自重'], unit: 'min', restSec: 0, reps: 15, sets: 1, form: '动作柔和连贯配合深呼吸，舒缓久坐僵硬' }),
+    X({ id: 'thoracic-rotation', name: '胸椎灵活性旋转', muscles: ['胸椎', '肩'], pattern: 'mobility', kind: 'mobility', heavy: false, equipment: ['自重'], unit: 'reps', restSec: 30, reps: 10, sets: 2, form: '四点跪姿一手轻扶耳后，带动胸廓缓慢打开旋转' }),
+    X({ id: 'hip-flexor-stretch', name: '髋屈肌弓步拉伸', muscles: ['髋部', '臀'], pattern: 'mobility', kind: 'mobility', heavy: false, equipment: ['自重'], unit: 'sec', restSec: 20, reps: 40, sets: 2, form: '单膝跪地微收骨盆前移，感受后腿前侧柔和伸展' }),
+    X({ id: 'band-external-rot', name: '弹力带肩袖外旋', muscles: ['肩'], pattern: 'mobility', kind: 'isolation', heavy: false, equipment: ['弹力带'], unit: 'reps', restSec: 45, reps: 15, sets: 2, form: '大臂夹紧躯干，小臂缓慢向外旋转稳定肩关节' }),
+
+    // ---- 骑行 / 爬山 (cycle) ----
+    X({ id: 'road-cycling', name: '户外公路骑行', muscles: ['心肺', '股四头', '臀'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['自行车'], unit: 'min', restSec: 0, reps: 45, sets: 1, form: '踏频稳定在 80–95 rpm，上身放松减少肩颈耸起' }),
+    X({ id: 'indoor-climb-ride', name: '室内功率骑行（爬坡）', muscles: ['股四头', '臀', '心肺'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['动感单车'], unit: 'min', restSec: 0, reps: 30, sets: 1, form: '阻力循序上调，坐姿稳踩配合站姿摇车冲坡' }),
+    X({ id: 'hiking-trail', name: '郊外徒步爬山', muscles: ['心肺', '股四头', '臀'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['户外'], unit: 'min', restSec: 0, reps: 60, sets: 1, form: '上坡小步匀速，下坡屈膝缓冲保护膝盖，可选用登山杖' }),
+    X({ id: 'stair-climb', name: '登高阶梯训练', muscles: ['臀', '股四头', '心肺'], pattern: 'cardio', kind: 'cardio', heavy: false, equipment: ['户外'], unit: 'min', restSec: 0, reps: 20, sets: 1, form: '全脚掌发力上蹬，下楼建议乘电梯减少膝关节冲击' })
 ];

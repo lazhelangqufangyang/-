@@ -37,10 +37,13 @@ public class RecordsService {
     private static final Set<String> MEAL_SLOTS = Set.of("breakfast", "lunch", "dinner", "snack");
 
     private static final String[] PROFILE_COLUMNS = {
-        "sex", "age", "height_cm", "weight_kg", "body_fat_pct", "experience_years", "last_solid_block",
+        "sex", "age", "height_cm", "weight_kg", "body_fat_pct",
+        "waist_cm", "hip_cm", "chest_cm", "arm_cm", "shoulder_cm", "thigh_cm", "calf_cm",
+        "experience_years", "last_solid_block",
         "injuries", "injuries_answered", "commercial_gym", "extra_equipment", "weekdays", "session_minutes",
         "goal_wish", "goal", "sleep_hours", "daily_steps", "diet_restrictions", "no_cardio", "home_only",
-        "avoid_names", "day_areas", "method", "method_picks", "onboarded", "favorites",
+        "avoid_names", "day_areas", "method", "method_picks", "paths", "sport", "goal_keys",
+        "onboarded", "favorites",
         "week_plan", "symptom_logs", "readiness_logs", "session_logs"
     };
 
@@ -69,7 +72,7 @@ public class RecordsService {
         "note", "logged_ts"
     };
 
-    private static final String[] MEASURE_COLUMNS = {"log_id", "day_date", "weight_kg", "waist_cm", "note", "logged_ts"};
+    private static final String[] MEASURE_COLUMNS = {"log_id", "day_date", "weight_kg", "waist_cm", "hip_cm", "chest_cm", "arm_cm", "shoulder_cm", "thigh_cm", "calf_cm", "note", "logged_ts"};
 
     private record TableDef(String key, String table, String order, String label, String[] columns,
                             Function<JsonNode, Object[]> shape,
@@ -228,6 +231,13 @@ public class RecordsService {
             num(at(p, "heightCm"), "身高", 400, 0, false, false),
             num(at(p, "weightKg"), "体重", 500, 0, false, false),
             num(at(p, "bodyFatPct"), "体脂率", 70, 0, false, false),
+            num(at(p, "waistCm"), "腰围", 300, 0, false, false),
+            num(at(p, "hipCm"), "臀围", 300, 0, false, false),
+            num(at(p, "chestCm"), "胸围", 300, 0, false, false),
+            num(at(p, "armCm"), "臂围", 150, 0, false, false),
+            num(at(p, "shoulderCm"), "肩围", 300, 0, false, false),
+            num(at(p, "thighCm"), "大腿围", 200, 0, false, false),
+            num(at(p, "calfCm"), "小腿围", 150, 0, false, false),
             num(at(p, "experienceYears"), "训练年限", 999, 0, false, false),
             JsonUtil.truthy(at(p, "lastSolidBlock"))
                 ? dateStr(at(p, "lastSolidBlock"), "上次认真练完一轮的日期") : null,
@@ -248,6 +258,9 @@ public class RecordsService {
             jsonOr(at(p, "dayAreas"), JsonUtil.object()),
             text(at(p, "method"), "训练方式", 20, false),
             jsonIfArray(at(p, "methodPicks"), JsonUtil.array()),
+            jsonIfArray(at(p, "paths"), JsonUtil.array()),
+            text(at(p, "sport"), "球类专项", 40, false),
+            jsonIfArray(at(p, "goalKeys"), JsonUtil.array()),
             truthyFlag(at(state, "onboarded")),
             jsonIfArray(at(state, "favorites"), JsonUtil.array()),
             jsonNullable(at(state, "weekPlan")),
@@ -356,14 +369,27 @@ public class RecordsService {
     private static Object[] measureValues(JsonNode m) {
         Object weight = num(at(m, "weightKg"), "体重", 500, 0, false, false);
         Object waist = num(at(m, "waistCm"), "腰围", 300, 0, false, false);
-        if (weight == null && waist == null) {
-            throw bad("体重和腰围总得填一个，两个都空着的打卡没什么可存的");
+        Object hip = num(at(m, "hipCm"), "臀围", 300, 0, false, false);
+        Object chest = num(at(m, "chestCm"), "胸围", 300, 0, false, false);
+        Object arm = num(at(m, "armCm"), "臂围", 150, 0, false, false);
+        Object shoulder = num(at(m, "shoulderCm"), "肩围", 300, 0, false, false);
+        Object thigh = num(at(m, "thighCm"), "大腿围", 200, 0, false, false);
+        Object calf = num(at(m, "calfCm"), "小腿围", 150, 0, false, false);
+        if (weight == null && waist == null && hip == null && chest == null
+                && arm == null && shoulder == null && thigh == null && calf == null) {
+            throw bad("体重或围度至少填一项再保存打卡");
         }
         return new Object[] {
             id(at(m, "id"), "打卡 id", 40),
             dateStr(at(m, "date"), "打卡日期"),
             weight,
             waist,
+            hip,
+            chest,
+            arm,
+            shoulder,
+            thigh,
+            calf,
             text(at(m, "note"), "备注", 1000, false),
             tsStr(at(m, "ts"), "记下这条的时间")
         };
@@ -378,6 +404,13 @@ public class RecordsService {
         out.put("heightCm", n(r.get("height_cm")));
         out.put("weightKg", n(r.get("weight_kg")));
         out.put("bodyFatPct", n(r.get("body_fat_pct")));
+        out.put("waistCm", n(r.get("waist_cm")));
+        out.put("hipCm", n(r.get("hip_cm")));
+        out.put("chestCm", n(r.get("chest_cm")));
+        out.put("armCm", n(r.get("arm_cm")));
+        out.put("shoulderCm", n(r.get("shoulder_cm")));
+        out.put("thighCm", n(r.get("thigh_cm")));
+        out.put("calfCm", n(r.get("calf_cm")));
         out.put("experienceYears", n(r.get("experience_years")));
         out.put("lastSolidBlock", r.get("last_solid_block"));
         out.put("injuries", jsonValue(r.get("injuries"), JsonUtil.array()));
@@ -397,6 +430,9 @@ public class RecordsService {
         out.put("dayAreas", jsonValue(r.get("day_areas"), JsonUtil.object()));
         out.put("method", r.get("method"));
         out.put("methodPicks", jsonValue(r.get("method_picks"), JsonUtil.array()));
+        out.put("paths", jsonValue(r.get("paths"), JsonUtil.array()));
+        out.put("sport", r.get("sport"));
+        out.put("goalKeys", jsonValue(r.get("goal_keys"), JsonUtil.array()));
         return out;
     }
 
@@ -494,6 +530,12 @@ public class RecordsService {
         out.put("date", r.get("day_date"));
         out.put("weightKg", n(r.get("weight_kg")));
         out.put("waistCm", n(r.get("waist_cm")));
+        out.put("hipCm", n(r.get("hip_cm")));
+        out.put("chestCm", n(r.get("chest_cm")));
+        out.put("armCm", n(r.get("arm_cm")));
+        out.put("shoulderCm", n(r.get("shoulder_cm")));
+        out.put("thighCm", n(r.get("thigh_cm")));
+        out.put("calfCm", n(r.get("calf_cm")));
         out.put("note", r.get("note") == null ? "" : r.get("note"));
         out.put("ts", r.get("logged_ts"));
         return out;

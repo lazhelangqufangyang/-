@@ -7,7 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 全额退款（V1）：支付宝确认退钱之后，本地才动权益。
@@ -20,10 +20,12 @@ public class RefundService {
 
     private final AlipayClient alipay;
     private final JdbcTemplate jdbc;
+    private final TransactionTemplate tx;
 
-    public RefundService(AlipayClient alipay, JdbcTemplate jdbc) {
+    public RefundService(AlipayClient alipay, JdbcTemplate jdbc, TransactionTemplate tx) {
         this.alipay = alipay;
         this.jdbc = jdbc;
+        this.tx = tx;
     }
 
     public RefundOutcome refund(Map<String, Object> order, String reason) {
@@ -72,28 +74,30 @@ public class RefundService {
      * 本地落账：订单闸门只允许一次，然后把本单购买的天数从到期日里扣回去。
      * 用户叠加买过多单时，退哪单扣哪单的天数，不按先后推断。
      */
-    @Transactional
     public boolean completeRefund(Map<String, Object> order, int refundCent, String reason) {
-        String outTradeNo = String.valueOf(order.get("out_trade_no"));
-        int hit = jdbc.update(
-            "UPDATE orders SET refund_status = 'refunded', refund_cent = ?, refunded_at = NOW(),"
-                + " refund_request_no = ? WHERE out_trade_no = ? AND refund_status = 'none' AND status = 'paid'",
-            refundCent, outTradeNo, outTradeNo);
-        if (hit == 0) {
-            return false;
-        }
-        long userId = ((Number) order.get("user_id")).longValue();
-        int days = ((Number) order.get("days")).intValue();
-        jdbc.update(
-            "UPDATE users SET plan_expires_at = DATE_SUB(plan_expires_at, INTERVAL ? DAY)"
-                + " WHERE id = ? AND plan_expires_at IS NOT NULL",
-            days, userId);
-        jdbc.update(
-            "UPDATE users SET plan = 'free', plan_expires_at = NULL"
-                + " WHERE id = ? AND (plan_expires_at IS NULL OR plan_expires_at <= NOW())",
-            userId);
-        log.info("[pay] 已退款 {}（{} 分，{} 天），用户 {}", outTradeNo, refundCent, days, userId);
-        return true;
+        Boolean ok = tx.execute(status -> {
+            String outTradeNo = String.valueOf(order.get("out_trade_no"));
+            int hit = jdbc.update(
+                "UPDATE orders SET refund_status = 'refunded', refund_cent = ?, refunded_at = NOW(),"
+                    + " refund_request_no = ? WHERE out_trade_no = ? AND refund_status = 'none' AND status = 'paid'",
+                refundCent, outTradeNo, outTradeNo);
+            if (hit == 0) {
+                return false;
+            }
+            long userId = ((Number) order.get("user_id")).longValue();
+            int days = ((Number) order.get("days")).intValue();
+            jdbc.update(
+                "UPDATE users SET plan_expires_at = DATE_SUB(plan_expires_at, INTERVAL ? DAY)"
+                    + " WHERE id = ? AND plan_expires_at IS NOT NULL",
+                days, userId);
+            jdbc.update(
+                "UPDATE users SET plan = 'free', plan_expires_at = NULL"
+                    + " WHERE id = ? AND (plan_expires_at IS NULL OR plan_expires_at <= NOW())",
+                userId);
+            log.info("[pay] 已退款 {}（{} 分，{} 天），用户 {}", outTradeNo, refundCent, days, userId);
+            return true;
+        });
+        return Boolean.TRUE.equals(ok);
     }
 
     private static String text(JsonNode node, String field) {

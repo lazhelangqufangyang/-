@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { User } from 'lucide-react';
-import { loadState, saveState } from './store.js';
+import { activeAccountKey, loadState, setActiveAccountKey, initialState, saveState } from './store.js';
 import { buildFramework } from './engine/week.js';
 import { addPlannedSet, buildSheet, cutPlannedSet, moveSlot, swapSlotExercise, toggleDropSet, wantAreasOf } from './engine/day.js';
 import { buildWeekPlan, fwForWeek, mondayOf, moveDay, planKey, setDayExercises } from './engine/weekplan.js';
@@ -82,8 +82,12 @@ function TabIco({ name }) {
 const ROUTES = ['train', 'coach', 'moves', 'log', 'diet', 'settings', 'session', 'pick', 'plan', 'planbuild', 'trends'];
 /** 不登录也能进的页面：登录、首次改密和管理端自己的登录入口 */
 const GUEST_ROUTES = ['login', 'change-password', 'admin'];
+const GUEST_MODE_KEY = 'poxiao.guestMode';
+function isGuestActive() {
+    try { return sessionStorage.getItem(GUEST_MODE_KEY) === '1'; } catch { return false; }
+}
 /** 设置里的模块，每个都是一个子页面 */
-const SETTINGS_MODULES = ['profile', 'account', 'data', 'safety'];
+const SETTINGS_MODULES = ['profile', 'account', 'data', 'safety', 'member'];
 /** 饮食里的四个视图，各自是一条子页面地址 */
 const DIET_MODULES = ['today', 'food', 'week', 'history'];
 const TITLES = {
@@ -99,7 +103,7 @@ const TITLES = {
     'settings/safety': '安全边界'
 };
 function normalize(hash, onboarded) {
-    const segs = (hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+    const segs = (hash || '').replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);
     const head = segs[0] ?? '';
     // 分步表单要能自己走进去：首屏点了「自动生成训练清单」就是这儿
     if (head === 'setup')
@@ -131,33 +135,26 @@ function normalize(hash, onboarded) {
     return ROUTES.includes(head) ? head : 'train';
 }
 export default function App() {
-    // 每次重新进入应用都放斯巴达开屏：管理端、登录页、首次改密页直接进目标页
+    // 每次全新打开会话只放一次开屏；切后台、拍照、点别处绝不再反复弹出
     const [splash, setSplash] = useState(() => {
         if (isAdminHash())
             return 0;
-        // 直接打开登录/改密地址时不放开场，手机和桌面都一样
         if (/^#\/(login|change-password)\b/.test(window.location.hash))
             return 0;
         if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('__dev'))
             return 0;
+        try {
+            if (sessionStorage.getItem('poxiao.splashShown') === '1')
+                return 0;
+        } catch {}
         return 1;
     });
-    // 切到后台再回来也重放开屏；应用被系统回收后重开，则会走上面的初始值再放一次。
-    useEffect(() => {
-        let wentBackground = false;
-        const onVisibility = () => {
-            if (document.visibilityState === 'hidden') {
-                wentBackground = true;
-                return;
-            }
-            if (!wentBackground || document.visibilityState !== 'visible' || isAdminHash())
-                return;
-            wentBackground = false;
-            setSplash((n) => (n || 0) + 1);
-        };
-        document.addEventListener('visibilitychange', onVisibility);
-        return () => document.removeEventListener('visibilitychange', onVisibility);
-    }, []);
+    const finishSplash = () => {
+        try {
+            sessionStorage.setItem('poxiao.splashShown', '1');
+        } catch {}
+        setSplash(0);
+    };
     // 直接打开 #/admin 时不放用户开屏；从别处跳到管理端时也把开屏收掉
     useEffect(() => {
         const onHash = () => {
@@ -168,7 +165,7 @@ export default function App() {
         return () => window.removeEventListener('hashchange', onHash);
     }, []);
     return (<>
-      {splash ? <SplashPage key={splash} onEnter={() => setSplash(0)} /> : null}
+      {splash ? <SplashPage key={splash} onEnter={finishSplash} /> : null}
       <AppInner />
     </>);
 }
@@ -216,7 +213,7 @@ function AppInner() {
     const [route, setRoute] = useState(() => {
         const next = normalize(window.location.hash, entered);
         // 没登录就先把人挡在登录页：管理员和登录/改密页本身除外
-        if (!isLoggedIn && !GUEST_ROUTES.includes(next)) {
+        if (!isLoggedIn && !isGuestActive() && !GUEST_ROUTES.includes(next)) {
             history.replaceState(null, '', '#/login');
             return 'login';
         }
@@ -248,7 +245,7 @@ function AppInner() {
                 navDepthRef.current = Math.max(0, depth);
             let next = normalize(window.location.hash, state.onboardingDone || isLoggedIn);
             // 令牌没了还想去训练页：直接改回登录页，别把应用界面露出来
-            if (!sessionToken() && !GUEST_ROUTES.includes(next)) {
+            if (!sessionToken() && !isGuestActive() && !GUEST_ROUTES.includes(next)) {
                 history.replaceState(null, '', '#/login');
                 next = 'login';
             }
@@ -278,7 +275,7 @@ function AppInner() {
     }, [state]);
     const go = useCallback((href, options = {}) => {
         // 没有令牌时只放行登录/改密/管理端，其余地址一律回登录页
-        if (!sessionToken() && !GUEST_ROUTES.includes(normalize(href, true)))
+        if (!sessionToken() && !isGuestActive() && !GUEST_ROUTES.includes(normalize(href, true)))
             href = '#/login';
         // 每次进入新页面都留一条历史，返回键按一下就回到刚才那一页；
         // 完成流程时可用 replace 收掉中间页，避免返回时在两层之间来回跳。
@@ -337,7 +334,19 @@ function AppInner() {
         let cancelled = false;
         readSession()
             .then((s) => {
-            if (!cancelled && s?.mustChangePassword)
+            if (cancelled)
+                return;
+            // 老版本只存了 token，没存账号工作区键；刷新后先用服务端返回的账号键对齐，
+            // 否则会把游客工作区误当成已登录账号的数据展示。
+            const serverKey = String(s?.accountKey ?? '').trim();
+            if (serverKey && serverKey !== activeAccountKey()) {
+                setActiveAccountKey(serverKey);
+                const scoped = loadState(serverKey);
+                setState(scoped);
+                if (!scoped.onboardingDone && route === 'train')
+                    go('#/setup', { replace: true });
+            }
+            if (s?.mustChangePassword)
                 go('#/change-password');
         })
             .catch((e) => {
@@ -345,6 +354,9 @@ function AppInner() {
             if (cancelled || e?.status !== 401)
                 return;
             setSessionToken(null);
+            try { saveState(state); } catch {}
+            setActiveAccountKey('');
+            setState(initialState());
             setIsLoggedIn(false);
             go('#/login');
         });
@@ -480,7 +492,7 @@ function AppInner() {
             ...s,
             profile,
             // 从设置里的「我的档案」进来改数据时，沿用原来框架的开始日期，不然第几周会被清零
-            framework: s.framework && framework ? { ...framework, id: s.framework.id, startDate: s.framework.startDate } : framework,
+            framework: s.framework && framework ? { ...framework, id: s.framework.id, startDate: s.framework.startDate, createdAt: s.framework.createdAt ?? framework.createdAt } : framework,
             onboardingDone: true
         }));
         go('#/train', { replace: true });
@@ -698,7 +710,29 @@ function AppInner() {
         });
     }, []);
     const addLogs = useCallback((logs) => {
-        setState((s) => ({ ...s, setLogs: [...s.setLogs, ...logs] }));
+        setState((s) => {
+            const incoming = new Map();
+            const extra = [];
+            for (const l of logs ?? []) {
+                if (l && l.sheetId != null && l.slotId != null && l.setIdx != null) {
+                    incoming.set(`${l.sheetId}|${l.slotId}|${l.setIdx}`, l);
+                } else if (l) {
+                    extra.push(l);
+                }
+            }
+            const next = s.setLogs.map((l) => {
+                const k = l && l.sheetId != null && l.slotId != null && l.setIdx != null
+                    ? `${l.sheetId}|${l.slotId}|${l.setIdx}`
+                    : null;
+                if (k && incoming.has(k)) {
+                    const replacement = incoming.get(k);
+                    incoming.delete(k);
+                    return replacement;
+                }
+                return l;
+            });
+            return { ...s, setLogs: [...next, ...incoming.values(), ...extra] };
+        });
     }, []);
     const addActivity = useCallback((a) => {
         setState((s) => ({ ...s, activityLogs: [...s.activityLogs, a] }));
@@ -811,9 +845,19 @@ function AppInner() {
     }
     // 独立登录页：整屏，不套底部导航；登录成功后回运动页
     if (route === 'login') {
-        return (<LoginPage onLoggedIn={() => {
+        return (<LoginPage onLoggedIn={(acctKey) => {
+                try { sessionStorage.removeItem(GUEST_MODE_KEY); } catch { /* ignore */ }
+                if (acctKey) setActiveAccountKey(acctKey);
+                const nextState = loadState();
+                setState(nextState);
                 setIsLoggedIn(true);
-                go('#/train', { replace: true });
+                go(nextState.onboardingDone ? '#/train' : '#/setup', { replace: true });
+            }} onGuest={() => {
+                try { sessionStorage.setItem(GUEST_MODE_KEY, '1'); } catch { /* ignore */ }
+                setActiveAccountKey('');
+                const guestState = loadState();
+                setState(guestState);
+                go(guestState.onboardingDone ? '#/train' : '#/welcome', { replace: true });
             }}/>);
     }
     // 首次登录强制改密：整屏独立，改完才回运动页
@@ -826,7 +870,7 @@ function AppInner() {
     // 「我的档案」搬进设置了，但它本身是整屏的分步表单，跟训练执行页一样不套底部导航
     if (route === 'settings/profile') {
         return (<OnboardingPage initial={state.profile} settings={state.settings} favorites={state.favorites} editing onExit={() => goBack('#/settings')} onDone={(profile, _goal, framework) => {
-                setState((s) => ({ ...s, profile, framework: framework ?? null }));
+                setState((s) => ({ ...s, profile, framework: s.framework && framework ? { ...framework, id: s.framework.id, startDate: s.framework.startDate, createdAt: s.framework.createdAt ?? framework.createdAt } : (framework ?? null) }));
                 goBack('#/settings');
             }}/>);
     }
@@ -862,7 +906,7 @@ function AppInner() {
             {tab === 'coach' ? (<CoachPage state={state} onApply={applyCoach} onGo={go} ask={askParam}/>) : null}
             {tab === 'moves' ? (<MovesPage picked={pickedToday} onTogglePick={togglePick} favorites={state.favorites} onToggleFavorite={toggleFavorite} recPicked={recPick ? recPick.exIds : null} recDate={recPick?.date ?? ''} onToggleRecPick={toggleRecPick} onFinishRecPick={endRecPick} dayPicked={dayPick ? dayPick.ids : null} dayDate={dayPick?.date ?? ''} onToggleDayPick={toggleDayPick} onFinishDayPick={finishDayPick} planPicked={planPick ? planPick.ids : null} onTogglePlanPick={togglePlanPick} onFinishPlanPick={finishPlanPick}/>) : null}
             {tab === 'log' ? (<RecordPage sheets={state.sheets} logs={state.setLogs} activities={state.activityLogs} recPick={recPick} onStartPick={startRecPick} onToggleRecPick={toggleRecPick} onPickDone={endRecPick} onDismissPick={clearRecPick} onAdd={addActivityFromLog} onRemove={removeActivity} onRemoveExercise={removeExercise} onGoToday={() => go('#/train')} onOpenTrends={() => go('#/trends')}/>) : null}
-            {tab === 'diet' ? (<DietPage profile={state.profile} meals={state.mealLogs} sub={route.split('/')[1] ?? ''} onGo={go} onAdd={addMeal} onRemove={removeMeal} onGoToday={() => go('#/train')} onGoProfile={() => go('#/settings/profile')}/>) : null}
+            {tab === 'diet' ? (<DietPage profile={state.profile} meals={state.mealLogs} activities={state.activityLogs} setLogs={state.setLogs} sub={route.split('/')[1] ?? ''} onGo={go} onAdd={addMeal} onRemove={removeMeal} onGoToday={() => go('#/train')} onGoProfile={() => go('#/settings/profile')}/>) : null}
             {tab === 'settings' ? (route === 'settings'
                 ? <ProfilePage key={isLoggedIn ? 'auth' : 'guest'} isLoggedIn={isLoggedIn} onLogin={() => go('#/settings/account')} onLogout={handleLogout} onOpenModule={(module) => go(`#/settings/${module}`)} logs={state.setLogs} activityLogs={state.activityLogs} sheets={state.sheets} bodyProfile={state.profile}/>
                 : (<SettingsPage state={state} sub={route.split('/')[1]} onGo={go} onSave={saveSettings} onImport={importState} onLoggedOut={handleLogout}/>)) : null}

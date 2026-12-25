@@ -6,6 +6,8 @@ import com.fitplan.config.FitplanProperties;
 import com.fitplan.service.AccountService;
 import com.fitplan.service.AlipayClient;
 import com.fitplan.service.JsonUtil;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
@@ -35,17 +37,29 @@ public class AuthController {
         }
         String state = AlipayClient.randomState();
         account.putState(state);
+        response.addHeader("Set-Cookie", "fitplan_oauth_state=" + state + "; Path=/api/auth/alipay/callback; HttpOnly; SameSite=Lax; Max-Age=600");
         redirect(response, alipay.authorizeUrl(state));
     }
 
     @GetMapping("/api/auth/alipay/callback")
     public void callback(@RequestParam(value = "auth_code", required = false) String authCode,
                          @RequestParam(value = "state", required = false) String state,
+                         HttpServletRequest request,
                          HttpServletResponse response) throws IOException {
         if (authCode == null || authCode.isEmpty()) {
             throw new ApiException(400, "回调里没有 auth_code，可能是你在授权页取消了。");
         }
-        if (!account.takeState(state == null ? "" : state)) {
+        String cookieState = null;
+        if (request.getCookies() != null) {
+            for (Cookie c : request.getCookies()) {
+                if ("fitplan_oauth_state".equals(c.getName())) {
+                    cookieState = c.getValue();
+                    break;
+                }
+            }
+        }
+        response.addHeader("Set-Cookie", "fitplan_oauth_state=; Path=/api/auth/alipay/callback; HttpOnly; SameSite=Lax; Max-Age=0");
+        if (state == null || state.isEmpty() || !state.equals(cookieState) || !account.takeState(state)) {
             throw new ApiException(400, "state 对不上或已过期，这次登录不接。回设置页重新点登录。");
         }
         JsonNode tokenRes = alipay.oauthToken(authCode);

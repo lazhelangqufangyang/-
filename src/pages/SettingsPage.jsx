@@ -3,6 +3,7 @@ import { exportJson, parseImported, STORAGE_KEY } from '../store.js';
 import { apiBaseCustom, apiBaseLabel, loginBadge, readPlan, sessionToken, setApiBase } from '../api/account.js';
 import { clearCloudRecords, countLines, pullRecords, pushRecords, receiptText } from '../api/records.js';
 import AccountCard from '../components/AccountCard.jsx';
+import MemberPage from './MemberPage.jsx';
 import InstallPwa from '../components/InstallPwa.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.tsx';
 import { Button, Card, Field, Notice } from '../components/ui.jsx';
@@ -10,7 +11,7 @@ import { Button, Card, Field, Notice } from '../components/ui.jsx';
 const MODULES = [
     { key: 'profile', href: '#/settings/profile', title: '我的档案', desc: '身体数据、运动方式、想练成什么样、每周可练时间，都在四屏问答里改', ico: '☺' },
     { key: 'account', href: '#/settings/account', title: '账号', desc: '账号密码或支付宝授权登录；云端只认账号和订阅，记录要你自己点上传', ico: '◎' },
-    { key: 'data', href: '#/settings/data', title: '数据与备份', desc: '导出 JSON、导入 JSON、Pro 云端整份备份和拉回、清空本机数据', ico: '≣' },
+    { key: 'data', href: '#/settings/data', title: '数据与备份', desc: '导出 JSON、导入 JSON、云端整份备份和拉回、清空本机数据', ico: '≣' },
     { key: 'safety', href: '#/settings/safety', title: '安全边界', desc: '这个应用不做什么：不诊断、不冲极限、不断食', ico: '⚠' }
 ];
 export default function SettingsPage({ state, sub, onGo, onSave, onImport, onLoggedOut }) {
@@ -28,6 +29,10 @@ export default function SettingsPage({ state, sub, onGo, onSave, onImport, onLog
             alive = false;
         };
     }, [sub]);
+    if (sub === 'member')
+        return (<Sub title="会员与订阅" onGo={onGo}>
+        <MemberPage onGo={onGo} onLoggedOut={onLoggedOut}/>
+      </Sub>);
     if (sub === 'account')
         return (<Sub title="账号" onGo={onGo}>
         <AccountCard onLoggedOut={onLoggedOut}/>

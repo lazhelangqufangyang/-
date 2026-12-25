@@ -326,6 +326,24 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     assetsInlineLimit: 0,
-    sourcemap: false
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          const norm = id.replace(/\\/g, '/');
+          if (norm.includes('/node_modules/react/') || norm.includes('/node_modules/react-dom/') || norm.includes('/node_modules/scheduler/')) {
+            return 'vendor';
+          }
+          if (norm.includes('/node_modules/lucide-react/') || norm.includes('/node_modules/framer-motion/')) {
+            return 'ui';
+          }
+          if (norm.includes('/node_modules/swiper/')) {
+            return 'swiper';
+          }
+          return undefined;
+        }
+      }
+    }
   }
 });

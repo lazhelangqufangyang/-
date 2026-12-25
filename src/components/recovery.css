@@ -1,12 +1,12 @@
-/* 杩愬姩椤甸《閮ㄧ殑璺ㄥぉ鎭㈠寤鸿锛氳交鍗?+ 鍒嗘鎺у埗鍣紝闀胯В閲婃敹杩涖€岀湅渚濇嵁銆嶃€?*/
+/* 运动页顶部的跨天恢复建议：轻卡 + 分段控制器，长解释收进「看依据」 */
 .recovery-card {
   margin: 0 0 10px;
   padding: 14px 16px 12px;
   border: 1px solid #e4dccd;
   border-radius: 16px;
-  background: #241f18;
+  background: #fffdf8;
   color: #241f18;
-  box-shadow: 0 8px 22px rgba(74, 58, 30, 0.045);
+  box-shadow: 0 8px 22px rgba(74, 58, 30, 0.055);
   font-family: inherit;
   font-size: 13px;
   line-height: 1.45;
@@ -14,22 +14,22 @@
 
 .recovery-card.is-normal {
   border-color: #d6e2cb;
-  background: linear-gradient(160deg, #f8fbf4, #241f18 58%);
+  background: linear-gradient(160deg, #f8fbf4, #fffdf8 58%);
 }
 
 .recovery-card.is-watch {
   border-color: #e8d8b4;
-  background: linear-gradient(160deg, #fcf8ee, #241f18 58%);
+  background: linear-gradient(160deg, #fcf8ee, #fffdf8 58%);
 }
 
 .recovery-card.is-reduce {
   border-color: #e6cb95;
-  background: linear-gradient(160deg, #241f186e5, #241f18 62%);
+  background: linear-gradient(160deg, #fcf5e8, #fffdf8 62%);
 }
 
 .recovery-card.is-rest {
   border-color: #e8b8a8;
-  background: linear-gradient(160deg, #241f180eb, #241f18 62%);
+  background: linear-gradient(160deg, #fdf0ec, #fffdf8 62%);
 }
 
 .recovery-card.is-rest-day {
@@ -86,12 +86,12 @@
 
 .rc-summary {
   margin: 5px 0 0;
-  color: #c9bda4;
+  color: #6f675a;
   font-size: 12.5px;
   line-height: 1.45;
 }
 
-/* 浠婂ぉ / 鏄庡ぉ / 鍚庡ぉ锛氳交閲忓垎娈垫帶鍒跺櫒锛屽彧楂樹寒褰撳墠椤?*/
+/* 今天 / 明天 / 后天：轻量分段控制器 */
 .rc-segment {
   display: flex;
   gap: 2px;
@@ -114,7 +114,7 @@
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #a89e8a;
+  color: #857a68;
   font: inherit;
   font-size: 12px;
   font-weight: 650;
@@ -129,7 +129,7 @@
 }
 
 .rc-seg.on {
-  background: #241f18;
+  background: #ffffff;
   color: #241f18;
   box-shadow: 0 1px 3px rgba(23, 21, 18, 0.1);
 }
@@ -166,10 +166,10 @@
   color: #8a8172;
 }
 
-/* 浠婃棭鐘舵€侊細妯悜鑳跺泭鏍囩 */
+/* 今早状态：横向胶囊标签 */
 .rc-readiness {
   display: flex;
-  gap: 5px;
+  gap: 6px;
   margin-top: 10px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -187,11 +187,11 @@
   align-items: center;
   gap: 4px;
   min-height: 34px;
-  padding: 4px 9px;
-  border: 1px solid #e9e0cf;
+  padding: 4px 10px;
+  border: 1px solid #e7dfd0;
   border-radius: 999px;
-  background: #241f18;
-  color: #c9bda4;
+  background: #fffdf8;
+  color: #6f675a;
   font: inherit;
   font-size: 12px;
   line-height: 1.2;
@@ -227,7 +227,7 @@
   font-weight: 600;
 }
 
-/* 灞曞紑鍚庣殑渚濇嵁涓庡～鍐欏尯 */
+/* 展开后的依据与填写区 */
 .rc-detail {
   margin-top: 12px;
   padding-top: 11px;
@@ -244,7 +244,7 @@
 .rc-reasons {
   margin: 6px 0 0;
   padding-left: 16px;
-  color: #a89e8a;
+  color: #6f675a;
   font-size: 12px;
   line-height: 1.55;
 }
@@ -260,7 +260,6 @@
   line-height: 1.45;
 }
 
-/* 娆＄骇鎸夐挳锛氫笉鍐嶇敤閲戣壊涓绘寜閽牱寮忥紝椤甸潰鍙暀銆屽紑濮嬭缁冦€嶄竴涓富鎸夐挳 */
 .rc-apply {
   appearance: none;
   display: inline-flex;
@@ -271,7 +270,7 @@
   padding: 8px 14px;
   border: 1px solid #d9bd82;
   border-radius: 10px;
-  background: #241f18;
+  background: #fff9ec;
   color: #7a5a1e;
   font: inherit;
   font-size: 12.5px;
@@ -280,7 +279,7 @@
 }
 
 .rc-apply:active {
-  background: #241f18;
+  background: #f6eddb;
 }
 
 .rc-applied {
@@ -312,7 +311,7 @@
   align-items: center;
   gap: 6px;
   margin-top: 7px;
-  color: #a89e8a;
+  color: #6f675a;
   font-size: 12px;
 }
 
@@ -336,7 +335,7 @@
   padding: 4px 9px;
   border: 1px solid #e3d6be;
   border-radius: 999px;
-  background: #241f18;
+  background: #fffdf8;
   color: #4a4238;
   font: inherit;
   font-size: 12px;
@@ -371,8 +370,8 @@
   }
 
   .rc-ready-pill {
-    padding-left: 5px;
-    padding-right: 5px;
+    padding-left: 6px;
+    padding-right: 6px;
     gap: 3px;
     font-size: 11.5px;
   }
@@ -384,56 +383,4 @@
   .rc-check-row > span {
     flex-basis: 40px;
   }
-}
-
-/* 恢复建议卡落在浅色训练页里：补回可读的底色和文字色。 */
-.recovery-card {
-  background: #fffdf8;
-  color: #241f18;
-}
-
-.recovery-card.is-normal {
-  background: linear-gradient(160deg, #f8fbf4, #fffdf8 58%);
-}
-
-.recovery-card.is-watch {
-  background: linear-gradient(160deg, #fcf8ee, #fffdf8 58%);
-}
-
-.recovery-card.is-reduce {
-  background: linear-gradient(160deg, #fcf5e8, #fffdf8 62%);
-}
-
-.recovery-card.is-rest {
-  background: linear-gradient(160deg, #fdf0ec, #fffdf8 62%);
-}
-
-.rc-summary,
-.rc-reasons,
-.rc-check-row {
-  color: #6f675a;
-}
-
-.rc-seg {
-  color: #857a68;
-}
-
-.rc-seg.on {
-  background: #fff;
-  color: #241f18;
-}
-
-.rc-ready-pill {
-  border-color: #e7dfd0;
-  background: #fffdf8;
-  color: #6f675a;
-}
-
-.rc-apply,
-.rc-apply:active {
-  background: #fff9ec;
-}
-
-.rc-options button {
-  background: #fffdf8;
 }

@@ -18,6 +18,7 @@ import { logOut, readSession, sessionToken, setSessionToken } from '../api/accou
 import PersonalRecord from '../components/PersonalRecord';
 import LogoutConfirmDialog from '../components/profile/LogoutConfirmDialog';
 import ProfileSettingsSheet from '../components/profile/ProfileSettingsSheet';
+import BodyMeasurementsCard from '../components/profile/BodyMeasurementsCard';
 import HorizontalAccordion from '../components/ui/HorizontalAccordion';
 import { BADGES, computeBadges } from '../engine/badges.js';
 import type { SettingsModule } from '../components/profile/profileTypes';
@@ -28,6 +29,15 @@ export type BodyProfile = {
   age?: number | null;
   heightCm?: number | null;
   weightKg?: number | null;
+  bodyFatPct?: number | null;
+  waistCm?: number | null;
+  armCm?: number | null;
+  chestCm?: number | null;
+  hipCm?: number | null;
+  thighCm?: number | null;
+  calfCm?: number | null;
+  goalKeys?: string[];
+  goals?: Array<string | { kindKey?: string; key?: string }>;
   goalWish?: string;
   goal?: { kindKey?: string } | null;
 };
@@ -162,8 +172,25 @@ export default function ProfilePage({
 
   const height = bodyProfile?.heightCm ?? null;
   const weight = bodyProfile?.weightKg ?? null;
-  const goalText =
-    GOAL_LABELS[bodyProfile?.goal?.kindKey ?? ''] || bodyProfile?.goalWish?.trim() || '';
+  const goalLabels = useMemo(() => {
+    const keys: string[] = [];
+    if (Array.isArray(bodyProfile?.goalKeys)) keys.push(...bodyProfile.goalKeys);
+    if (Array.isArray(bodyProfile?.goals)) {
+      bodyProfile.goals.forEach((g) => {
+        const k = typeof g === 'string' ? g : (g?.kindKey ?? g?.key ?? '');
+        if (k) keys.push(k);
+      });
+    }
+    if (bodyProfile?.goal?.kindKey) keys.push(bodyProfile.goal.kindKey);
+    const labels = Array.from(new Set(keys))
+      .map((k) => GOAL_LABELS[k] || '')
+      .filter(Boolean);
+    if (!labels.length && bodyProfile?.goalWish?.trim()) {
+      labels.push(bodyProfile.goalWish.trim());
+    }
+    return labels;
+  }, [bodyProfile?.goalKeys, bodyProfile?.goals, bodyProfile?.goal?.kindKey, bodyProfile?.goalWish]);
+  const goalText = goalLabels.join(' · ');
 
   const missing = useMemo(() => {
     const out: string[] = [];
@@ -312,7 +339,11 @@ export default function ProfilePage({
                         </div>
                         <div className="min-w-0 rounded-xl border border-[#EFE6D6] bg-[#F8F3E9] p-3">
                           <div className="text-[10px] font-bold tracking-[0.08em] text-[#6F675A]">目标</div>
-                          <div className="mt-1.5 truncate text-base font-extrabold leading-none">{goalText || '--'}</div>
+                          <div className="mt-1.5 flex flex-wrap gap-1">
+                            {goalLabels.length ? goalLabels.map((lbl) => (
+                              <span key={lbl} className="rounded-md bg-[#EFE5CF] px-1.5 py-0.5 text-[11px] font-extrabold leading-tight text-[#5F4517]">{lbl}</span>
+                            )) : <span className="text-base font-extrabold leading-none">--</span>}
+                          </div>
                         </div>
                       </div>
 
@@ -331,6 +362,20 @@ export default function ProfilePage({
                         </button>
                       )}
                     </section>
+
+                    <BodyMeasurementsCard
+                      initial={{
+                        heightCm: bodyProfile?.heightCm ?? null,
+                        weightKg: bodyProfile?.weightKg ?? null,
+                        bodyFatPct: bodyProfile?.bodyFatPct ?? null,
+                        waistCm: bodyProfile?.waistCm ?? null,
+                        armCm: bodyProfile?.armCm ?? null,
+                        chestCm: bodyProfile?.chestCm ?? null,
+                        hipCm: bodyProfile?.hipCm ?? null,
+                        thighCm: bodyProfile?.thighCm ?? null,
+                        calfCm: bodyProfile?.calfCm ?? null,
+                      }}
+                    />
                     </div>
                   ),
                 },

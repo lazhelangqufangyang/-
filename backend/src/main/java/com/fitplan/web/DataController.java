@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,6 +27,7 @@ public class DataController {
 
     private final AccountService account;
     private final RecordsService records;
+    private final ConcurrentHashMap<Long, Object> userLocks = new ConcurrentHashMap<>();
 
     public DataController(AccountService account, RecordsService records) {
         this.account = account;
@@ -61,19 +63,25 @@ public class DataController {
             throw new ApiException(400, "请求体不是合法 JSON。");
         }
         long userId = AccountService.userIdOf(user);
-        if (!"1".equals(force) && stamp != null && !stamp.isBlank()) {
-            Instant cloud = records.cloudStamp(userId);
-            Instant seen = parse(stamp);
-            if (cloud != null && seen != null && cloud.isAfter(seen)) {
-                throw new ApiException(409, "云端这一份在你上次看过之后又被传过一次（" + JsonUtil.iso(cloud)
-                    + "）。先「从云端拉回」看看那份，还是确定用本机这份覆盖？确认覆盖就在地址后面加 force=1 再传。");
+        Object lock = userLocks.computeIfAbsent(userId, k -> new Object());
+        Map<String, Object> saved;
+        String syncedAt;
+        synchronized (lock) {
+            if (!"1".equals(force) && stamp != null && !stamp.isBlank()) {
+                Instant cloud = records.cloudStamp(userId);
+                Instant seen = parse(stamp);
+                if (cloud != null && seen != null && cloud.isAfter(seen)) {
+                    throw new ApiException(409, "云端这一份在你上次看过之后又被传过一次（" + JsonUtil.iso(cloud)
+                        + "）。先「从云端拉回」看看那份，还是确定用本机这份覆盖？确认覆盖就在地址后面加 force=1 再传。");
+                }
             }
+            saved = records.replaceRecords(userId, data);
+            syncedAt = JsonUtil.isoNow();
         }
-        Map<String, Object> saved = records.replaceRecords(userId, data);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("ok", true);
         out.put("saved", saved);
-        out.put("syncedAt", JsonUtil.isoNow());
+        out.put("syncedAt", syncedAt);
         return out;
     }
 

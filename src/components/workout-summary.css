@@ -1,0 +1,72 @@
+.ws-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  border: 1px solid #e6dcc7;
+  border-radius: 18px;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px -18px rgba(23, 21, 18, 0.25);
+}
+.ws-ring-wrap {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.ws-ring-wrap svg {
+  position: absolute;
+  inset: 0;
+}
+.ws-ring-num {
+  font-size: 11px;
+  font-weight: 800;
+  color: #171512;
+  letter-spacing: -0.02em;
+}
+.ws-body {
+  min-width: 0;
+  flex: 1;
+}
+.ws-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #171512;
+}
+.ws-ico {
+  color: #c9a24b;
+}
+.ws-sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: #6b6254;
+  line-height: 1.4;
+}
+.ws-sub b {
+  color: #234739;
+  font-weight: 800;
+}
+.ws-pr-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.ws-pr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f6e7c2 0%, #e6c476 100%);
+  color: #4a3408;
+  font-size: 10.5px;
+  font-weight: 800;
+}

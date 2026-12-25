@@ -571,6 +571,9 @@ fw, input, logs, date, opts = {}) {
             sets = 4;
         if (deload)
             sets = Math.max(2, sets - 1);
+        const daySetsCut = Number(day?.setsCut) || 0;
+        if (daySetsCut > 0)
+            sets = Math.max(1, sets - daySetsCut);
         if (overlap && isMain)
             sets = Math.max(2, sets - 1);
         // 加组（优先部位 / 你点名要练它）只适用于框架日：现排的一天动作数是我按这一天装得下的量自己挑的，再加就一定太多

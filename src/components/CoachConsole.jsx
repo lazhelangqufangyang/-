@@ -110,7 +110,7 @@ function CoachText({ text }) {
  * 教练的交互本体：底部弹层和「教练」Tab 共用这一份。
  * 命令走本地解析与预览；问题才走 /api/ai/chat；照片走 /api/ai/meal-photo。
  */
-export default function CoachConsole({ active = true, state, onApply, onGo, onBusyChange, onPhaseChange, variant = 'sheet', initialText = '', photoMode = false }) {
+export default function CoachConsole({ active = true, state, onApply, onGo, onBusyChange, onPhaseChange, variant = 'sheet', initialText = '', photoMode = false, quickAsks = [], onPickQuick }) {
     const [text, setText] = useState('');
     // 饮食页带过来的问题：只预填，不自动发送（AI 次数留给用户自己按）
     useEffect(() => {
@@ -723,6 +723,31 @@ export default function CoachConsole({ active = true, state, onApply, onGo, onBu
           <Camera size={13} aria-hidden="true"/>
           先拍一张这一餐，我来估热量和营养。
         </p>) : null}
+
+        {quickAsks.length > 0 ? (
+          <div style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '0 1px 2px' }} aria-label="根据今日状态推荐的提问">
+            {quickAsks.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => onPickQuick?.(q)}
+                style={{
+                  flex: 'none',
+                  border: '1px solid #e6dcc7',
+                  background: '#fffdf8',
+                  color: '#234739',
+                  borderRadius: 999,
+                  padding: '6px 12px',
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         <div className={`coach-input${photoHint && !photo ? ' photo-armed' : ''}`}>
           <button type="button" className="coach-photo-btn" aria-label="拍照估热量" disabled={busyAny} onClick={() => openPhotoPicker('camera')}>

@@ -128,6 +128,8 @@ public class AccountService {
     public void changePassword(long userId, String passwordHash) {
         jdbc.update("UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?",
             passwordHash, userId);
+        // 改密后立即撤销旧会话，防止旧令牌继续访问账号
+        jdbc.update("DELETE FROM sessions WHERE user_id = ?", userId);
     }
 
     public void touchLogin(long userId) {

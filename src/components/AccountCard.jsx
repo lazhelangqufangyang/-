@@ -3,6 +3,7 @@ import PasswordInput from './PasswordInput.jsx';
 import { InlineStatus } from './Feedback.jsx';
 import ConfirmDialog from './ConfirmDialog.tsx';
 import { checkHealth, closeAccount, createProOrder, logOut, orderStatus, readPlan, readSession, refreshOrder, sessionToken, signInHref, signInWithPassword } from '../api/account.js';
+import { setActiveAccountKey } from '../store.js';
 /** 跳去收银台之前记下这一单，回来时用它查一次到账 */
 const ORDER_KEY = 'fitplan.order';
 function when(v) {
@@ -40,8 +41,12 @@ export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' 
                 window.location.hash = '#/change-password';
                 return;
             }
+            const nextKey = String(res?.accountKey || res?.user?.accountKey || res?.user?.id || name.trim().toLowerCase() || '');
+            if (nextKey) {
+                setActiveAccountKey(nextKey);
+            }
             await refresh();
-            onLoggedIn?.();
+            onLoggedIn?.(nextKey);
         }
         catch (e) {
             setAuthMsg(e.message);
@@ -160,6 +165,7 @@ export default function AccountCard({ onLoggedIn, onLoggedOut, variant = 'card' 
         catch (e) {
             failed = `退出没成：${e.message}`;
         }
+        setActiveAccountKey('');
         setAcct(null);
         setPlan(null);
         setBusy(false);

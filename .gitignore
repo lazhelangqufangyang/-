@@ -24,7 +24,11 @@ server/.deploy.json
 # local build/debug artifacts
 dist.tgz
 src.zip
+*.zip
 *.qoder.site
 server/_probe.txt
 qa/*.png
 qa/*.jpg
+
+# local reference snapshots (not part of the app build)
+/docs/src/

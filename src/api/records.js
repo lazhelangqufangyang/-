@@ -2,7 +2,7 @@
  * 记录的进出云端。整份传、整份回：云端这一份就是按下「传到云端」那一刻这台设备上的全部。
  * 大模型 Key 不下设备，picked / pickedDate 是当天的界面状态，两者都不进云端。
  */
-import { parseImported } from '../store.js';
+import { activeAccountKey, parseImported } from '../store.js';
 import { requestJson } from './account.js';
 const TABLE_LABEL = {
     profiles: '档案',
@@ -17,11 +17,15 @@ function payloadOf(state) {
     return {
         profile: state.profile,
         framework: state.framework,
+        weekPlan: state.weekPlan ?? null,
         sheets: state.sheets,
         setLogs: state.setLogs,
         activityLogs: state.activityLogs,
         mealLogs: state.mealLogs,
         measureLogs: state.measureLogs,
+        symptomLogs: state.symptomLogs ?? [],
+        readinessLogs: state.readinessLogs ?? [],
+        sessionLogs: state.sessionLogs ?? [],
         onboarded: state.onboardingDone,
         favorites: state.favorites
     };
@@ -52,14 +56,24 @@ export function cloudToState(cloud, local) {
  * 后端拿它跟库里那份比一眼，就知道这两台设备里是不是有一台在拿旧覆盖新的。
  */
 const STAMP_KEY = 'fitplan.cloud';
-export function cloudStamp() {
-    return (localStorage.getItem(STAMP_KEY) ?? '').trim();
+function stampKeyFor(account = activeAccountKey()) {
+    return account ? `${STAMP_KEY}@${account}` : STAMP_KEY;
 }
-function rememberStamp(iso) {
-    if (iso)
-        localStorage.setItem(STAMP_KEY, iso);
-    else
-        localStorage.removeItem(STAMP_KEY);
+export function cloudStamp(account = activeAccountKey()) {
+    try {
+        return (localStorage.getItem(stampKeyFor(account)) ?? '').trim();
+    } catch {
+        return '';
+    }
+}
+function rememberStamp(iso, account = activeAccountKey()) {
+    try {
+        const key = stampKeyFor(account);
+        if (iso)
+            localStorage.setItem(key, iso);
+        else
+            localStorage.removeItem(key);
+    } catch {}
 }
 export function pushRecords(state, force = false) {
     const q = [];

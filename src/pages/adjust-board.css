@@ -32,7 +32,7 @@
   padding: 0 10px 0 6px;
   border: 1px solid #e6dcc7;
   border-radius: 10px;
-  background: #241f18;
+  background: #fffdf8;
   color: #a89e8a;
   font: inherit;
   font-size: 12px;
@@ -92,7 +92,7 @@
   padding: 7px 2px 6px;
   border: 1px solid #e6dcc7;
   border-radius: 13px;
-  background: #241f18;
+  background: #fffdf8;
   color: #a89e8a;
   font: inherit;
   touch-action: none;
@@ -101,7 +101,7 @@
 }
 
 .ab-day.rest {
-  background: #241f18;
+  background: #fffdf8;
   color: #a89e8a;
 }
 
@@ -115,9 +115,9 @@
 }
 
 .ab-day.on {
-  border-color: #241f18;
-  background: #241f18;
-  color: #f3e4c4;
+  border-color: #234739;
+  background: #234739;
+  color: #fffdf8;
 }
 
 .ab-day.on.today::after {
@@ -167,7 +167,7 @@
   padding: 12px 12px 10px;
   border: 1px solid #e6dcc7;
   border-radius: 18px;
-  background: #241f18;
+  background: #fffdf8;
   box-shadow: 0 14px 28px -26px #7a5a1e;
 }
 
@@ -203,9 +203,9 @@
   gap: 4px;
   height: 32px;
   padding: 0 11px;
-  border: 1px solid #4a3d22;
+  border: 1px solid #e6dcc7;
   border-radius: 10px;
-  background: #241f18;
+  background: #fffdf8;
   color: #8a6423;
   font: inherit;
   font-size: 12px;
@@ -260,8 +260,8 @@
   width: 24px;
   height: 24px;
   border-radius: 7px;
-  background: #241f18;
-  color: #f3e4c4;
+  background: #fffdf8;
+  color: #7a5a1e;
   font-size: 11px;
   font-weight: 800;
 }
@@ -335,10 +335,10 @@
 
 .ab-smart {
   margin: 0 0 12px;
-  border: 1px solid #4a3d22;
+  border: 1px solid #e6dcc7;
   border-radius: 18px;
-  background: #241f18;
-  color: #f3ecdc;
+  background: #fffdf8;
+  color: #241f18;
   overflow: hidden;
   transition: box-shadow 160ms ease;
 }
@@ -380,7 +380,7 @@
 }
 
 .ab-smart-copy b {
-  color: #f3ecdc;
+  color: #241f18;
   font-size: 13.5px;
 }
 
@@ -423,16 +423,16 @@
   align-items: flex-start;
   gap: 1px;
   padding: 9px 10px;
-  border: 1px solid #4a3d22;
+  border: 1px solid #e6dcc7;
   border-radius: 12px;
-  background: #241f18;
-  color: #f3ecdc;
+  background: #fffdf8;
+  color: #241f18;
   font: inherit;
   text-align: left;
 }
 
 .ab-method b {
-  color: #f3ecdc;
+  color: #241f18;
   font-size: 12px;
   font-weight: 800;
 }
@@ -471,7 +471,7 @@
 }
 
 .ab-picks-count b {
-  color: #f3ecdc;
+  color: #241f18;
   font-size: 13px;
 }
 
@@ -509,7 +509,7 @@
   border: 1px solid #554836;
   border-radius: 8px;
   background: #1d1913;
-  color: #f3ecdc;
+  color: #241f18;
   font-size: 11px;
 }
 
@@ -533,7 +533,7 @@
   font: inherit;
   font-size: 13.5px;
   font-weight: 850;
-  box-shadow: 0 12px 22px -14px #00000073, inset 0 1px 0 #241f180cf99;
+  box-shadow: 0 12px 22px -14px #00000073, inset 0 1px 0 rgba(255, 240, 207, 0.6);
 }
 
 .ab-apply:active {
@@ -547,17 +547,17 @@
   line-height: 1.5;
 }
 
-/* ---------- 閹锋牕濮╅弮鎯扮閻偓閹靛瀵氶惃鍕毈閼宠泛娉?---------- */
+/* ---------- 拖动时跟随指针的小浮层 ---------- */
 
 .ab-ghost {
   position: fixed;
   z-index: 90;
   transform: translate(-50%, -120%);
   padding: 7px 12px;
-  border: 1px solid #4a3d22;
+  border: 1px solid #e6dcc7;
   border-radius: 11px;
-  background: #241f18;
-  color: #f3e4c4;
+  background: #fffdf8;
+  color: #7a5a1e;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -586,7 +586,7 @@
 .ab-title h1,
 .ab-panel-title b,
 .ab-row-main b {
-  color: #f3ecdc;
+  color: #241f18;
 }
 
 .ab-week,

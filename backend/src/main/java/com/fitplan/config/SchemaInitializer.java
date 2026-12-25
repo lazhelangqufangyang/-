@@ -80,6 +80,7 @@ public class SchemaInitializer {
             upgradeMealLogs();
             upgradeAiUsage();
             upgradeProfiles();
+            upgradeMeasureLogs();
             log.info("[fitplan-api] 建表就位（{}）", schema.toAbsolutePath());
         } catch (Exception e) {
             log.warn("[fitplan-api] 建表没跑完：{}", e.getMessage());
@@ -194,6 +195,29 @@ public class SchemaInitializer {
         addColumn("profiles", "symptom_logs", "JSON NULL COMMENT '训练时记过的刺痛记录' AFTER week_plan");
         addColumn("profiles", "readiness_logs", "JSON NULL COMMENT '每天的恢复自评：睡眠 / 酸痛 / 疲劳 / 压力' AFTER symptom_logs");
         addColumn("profiles", "session_logs", "JSON NULL COMMENT '力量训练的整次 RPE' AFTER readiness_logs");
+        addColumn("profiles", "paths", "JSON NULL COMMENT '运动途径（可多选）' AFTER method_picks");
+        addColumn("profiles", "sport", "VARCHAR(40) NULL COMMENT '球类专项运动 id' AFTER paths");
+        addColumn("profiles", "goal_keys", "JSON NULL COMMENT '目标多选 key 列表' AFTER sport");
+        addColumn("profiles", "waist_cm", "DECIMAL(5,1) NULL COMMENT '腰围（cm）' AFTER body_fat_pct");
+        addColumn("profiles", "hip_cm", "DECIMAL(5,1) NULL COMMENT '臀围（cm）' AFTER waist_cm");
+        addColumn("profiles", "chest_cm", "DECIMAL(5,1) NULL COMMENT '胸围（cm）' AFTER hip_cm");
+        addColumn("profiles", "arm_cm", "DECIMAL(5,1) NULL COMMENT '臂围（cm）' AFTER chest_cm");
+        addColumn("profiles", "shoulder_cm", "DECIMAL(5,1) NULL COMMENT '肩围（cm）' AFTER arm_cm");
+        addColumn("profiles", "thigh_cm", "DECIMAL(5,1) NULL COMMENT '大腿围（cm）' AFTER shoulder_cm");
+        addColumn("profiles", "calf_cm", "DECIMAL(5,1) NULL COMMENT '小腿围（cm）' AFTER thigh_cm");
+    }
+
+    /** 老库的身体围度打卡表只有体重和腰围：启动时补齐可选围度列，兼容多部位记录 */
+    private void upgradeMeasureLogs() {
+        if (columnType("measure_logs", "log_id") == null) {
+            return;
+        }
+        addColumn("measure_logs", "hip_cm", "DECIMAL(5,1) NULL AFTER waist_cm");
+        addColumn("measure_logs", "chest_cm", "DECIMAL(5,1) NULL AFTER hip_cm");
+        addColumn("measure_logs", "arm_cm", "DECIMAL(5,1) NULL AFTER chest_cm");
+        addColumn("measure_logs", "shoulder_cm", "DECIMAL(5,1) NULL AFTER arm_cm");
+        addColumn("measure_logs", "thigh_cm", "DECIMAL(5,1) NULL AFTER shoulder_cm");
+        addColumn("measure_logs", "calf_cm", "DECIMAL(5,1) NULL AFTER thigh_cm");
     }
 
     /** 返回该列的类型，列不存在返回 null */
